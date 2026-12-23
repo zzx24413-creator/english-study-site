@@ -266,13 +266,20 @@ function StudyApp() {
       const existing = prev.mistakes.find(m => m.itemId === itemId);
       let mistakes: MistakeRecord[];
       if (correct) {
-        const now = new Date().toISOString();
+        // Correct answers to words that were never missed should not create mistake records.
         if (!existing) {
-          mistakes = [...prev.mistakes, { itemId, wrongCount:0, correctStreak:1, priority:1, lastWrongAt:now, nextReviewAt:new Date(Date.now()+86400000).toISOString() }];
+          mistakes = prev.mistakes;
         } else {
           const streak = existing.correctStreak + 1;
-          const intervalDays = streak <= 1 ? 1 : streak === 2 ? 3 : streak === 3 ? 7 : streak === 4 ? 14 : 30;
-          mistakes = prev.mistakes.map(m => m.itemId === itemId ? { ...m, correctStreak:streak, priority:Math.max(1,m.priority-1), nextReviewAt:new Date(Date.now()+intervalDays*86400000).toISOString() } : m);
+          // Three consecutive correct reviews clear the item from the mistake queue.
+          if (streak >= 3) {
+            mistakes = prev.mistakes.filter(m => m.itemId !== itemId);
+          } else {
+            const intervalDays = streak === 1 ? 1 : 3;
+            mistakes = prev.mistakes.map(m => m.itemId === itemId
+              ? { ...m, correctStreak:streak, priority:Math.max(1,m.priority-1), nextReviewAt:new Date(Date.now()+intervalDays*86400000).toISOString() }
+              : m);
+          }
         }
       } else {
         const now = new Date().toISOString();
