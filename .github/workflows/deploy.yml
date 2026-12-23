@@ -42,6 +42,9 @@ jobs:
       - name: Type-check website
         run: pnpm run typecheck:libs && pnpm --filter @workspace/english-exam-study typecheck
 
+      - name: Test data safety and backup validation
+        run: pnpm run test:data-safety
+
       - name: Build website
         run: pnpm --filter @workspace/english-exam-study build
         env:
