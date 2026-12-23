@@ -820,7 +820,8 @@ export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advanc
   const options=[card,...shuffled].sort((a,b)=>a.term.localeCompare(b.term));
   const answer=choice===null?null:choice===card.id;
   const typedCorrect=typedAnswer.trim().toLocaleLowerCase()===card.term.trim().toLocaleLowerCase();
-  const sentencePrompt=card.example?card.example.replace(new RegExp(card.term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\const answer=choice===null?null:choice===card.id;
+  const sentenceIndex=card.example.toLocaleLowerCase().indexOf(card.term.toLocaleLowerCase());
+  const sentencePrompt=sentenceIndex>=0?card.example.slice(0,sentenceIndex)+'_____'+card.example.slice(sentenceIndex+card.term.length):'';
   const submitChoice='),'i'),'_____'):'';
   const submitChoice=(value:string)=>{
     if(choice!==null)return;
@@ -888,7 +889,7 @@ export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advanc
       <div className="study-navigation"><button className="study-nav-button study-nav-secondary" onClick={previous} aria-label={tr('上一个单词')}><ArrowLeft/><span>{tr("上一个")}</span></button><button className="study-nav-button study-nav-random" onClick={random}><Shuffle/><span>{tr("随机抽一个")}</span></button><button className="study-nav-button study-nav-primary" onClick={next}><span>{tr("下一个")}</span><ArrowRight/></button></div>
       <div className="study-pronounce-row"><PronunciationButton word={card.term} notify={notify}/><span>{tr("也可以点击卡片翻转查看释义")}</span></div>
     </div>
-    {mode!=='image-choice'&&mode!=='word-choice'&&<aside className="study-feedback-panel"><div><div className="eyebrow">{tr("记忆自测")}</div><strong>{tr("这次记住了吗？")}</strong><p>{tr("如实选择，系统会帮你安排复习。")}</p></div><div className="study-feedback-actions"><button className="button study-known" data-testid="button-mark-remembered" onClick={()=>advance(true)}><Check/> {tr("记住了")}</button><button className="button study-again" data-testid="button-mark-review" onClick={()=>advance(false)}><RotateCcw/> {tr("还不熟悉")}</button></div></aside>}
+    {mode!=='image-choice'&&mode!=='word-choice'&&<aside className="study-feedback-panel"><div><div className="eyebrow">{tr("记忆自测")}</div><strong>{tr("这次记住了吗？")}</strong><p>{tr("如实选择，系统会帮你安排复习。")}</p></div><div className="study-feedback-actions"><button className="button study-known" data-testid="button-mark-remembered" disabled={(mode==='spelling'||mode==='sentence')&&!typedChecked} onClick={()=>advance(true)}><Check/> {tr("记住了")}</button><button className="button study-again" data-testid="button-mark-review" disabled={(mode==='spelling'||mode==='sentence')&&!typedChecked} onClick={()=>advance(false)}><RotateCcw/> {tr("还不熟悉")}</button></div></aside>}
   </div>;
 }
 export function PracticePage({section,setSection,question,answer,choose,next,index}:{section:string;setSection:(v:string)=>void;question?:Exercise;answer:string|null;choose:(v:string)=>void;next:()=>void;index:number}) {
