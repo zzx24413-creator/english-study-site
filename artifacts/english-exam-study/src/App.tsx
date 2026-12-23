@@ -537,9 +537,13 @@ function StudyApp() {
         importedUrls[item.id] = item.memoryImage;
         return { ...item, memoryImage:'idb:'+imageKey };
       }));
+      const nextData = { ...restored, vocabulary:restoredVocabulary };
+      // Commit the compact data payload before deleting any previous image blobs.
+      // If localStorage is unavailable or full, the old data and old images remain untouched.
+      localStorage.setItem(storageKey, JSON.stringify(nextData));
       const oldImageKeys = data.vocabulary.filter(item => item.memoryImage?.startsWith('idb:')).map(item => item.memoryImage!.slice(4));
       setMemoryImageUrls(importedUrls);
-      setStorageWritable(true); setData({ ...restored, vocabulary:restoredVocabulary }); setCardIndex(0); setFlipped(false);
+      setStorageWritable(true); setData(nextData); setCardIndex(0); setFlipped(false);
       void Promise.all(oldImageKeys.map(key => removeMemoryImage(key).catch(() => undefined)));
       setToast(language==='zh-CN'?'备份已导入，正在保存。请稍后刷新确认。':language==='ja'?'バックアップを読み込みました。保存中です。':'Backup imported and is being saved. Refresh after a moment to verify.');
     } catch (error) {
