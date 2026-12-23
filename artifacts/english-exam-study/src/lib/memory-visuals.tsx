@@ -168,12 +168,9 @@ function findCommonsPhoto(term: string): Promise<MemoryPhoto | undefined> {
       if (!response.ok) return undefined;
       const data = await response.json();
       const pages = Object.values(data?.query?.pages || []) as Array<any>;
-      const titlePattern = new RegExp(`(^|[^a-z])${term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function getMemoryPhoto(item: MemoryVisualItem): MemoryPhoto | undefined {
-  const term = item.term.trim().toLowerCase();
-  return memoryPhotos[term];
-}')}([^a-z]|$)`, 'i');
       for (const page of pages) {
-        if (!titlePattern.test(String(page.title || '').replace(/^File:/i, ''))) continue;
+        const titleTokens = String(page.title || '').replace(/^File:/i, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ');
+        if (!titleTokens.includes(term)) continue;
         const info = page.imageinfo?.[0];
         const metadata = info?.extmetadata || {};
         const license = stripHtml(String(metadata.LicenseShortName?.value || ''));
