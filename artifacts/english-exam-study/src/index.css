@@ -863,3 +863,13 @@ html[data-theme="dark"] .exam-reading-passage p,html[data-theme="dark"] .exam-au
 html[data-theme="dark"] .exam-subjective-answer textarea{background:#1b2d43;border-color:#3b526d;color:#e0eafa}
 @media(prefers-color-scheme:dark){html[data-theme="system"] .exam-audio-panel,html[data-theme="system"] .exam-reading-passage,html[data-theme="system"] .exam-self-grade-note{background:#203650;border-color:#3a5270}html[data-theme="system"] .exam-subjective-answer textarea{background:#1b2d43;border-color:#3b526d;color:#e0eafa}}
 @media(max-width:650px){.exam-audio-panel{align-items:flex-start;flex-wrap:wrap}.exam-audio-panel>div:nth-child(2){flex:1 1 calc(100% - 60px)}.exam-audio-panel>.button{width:100%;justify-content:center}.exam-reading-passage{padding:14px}.exam-subjective-answer textarea{min-height:150px}.cet-exam-choice-grid{grid-template-columns:1fr}}
+
+
+.install-settings-panel{align-items:flex-start}
+.install-settings-action{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:420px;margin-left:auto}
+.install-settings-action>p{font-size:12px;line-height:1.75;color:#71849b;margin:0}
+.install-status{font-size:13px;font-weight:700;color:#268257;padding:10px 0}
+.image-choice-option img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #dce8f6}
+html[data-theme="dark"] .install-settings-action>p{color:#b2c3d7}
+html[data-theme="dark"] .image-choice-option img{border-color:#435a76}
+@media(max-width:700px){.install-settings-panel{flex-wrap:wrap}.install-settings-action{width:100%;max-width:none;margin-left:0}.install-settings-action>.button{width:100%;justify-content:center}}
