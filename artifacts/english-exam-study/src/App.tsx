@@ -81,7 +81,7 @@ const exerciseBank: Exercise[] = [
 ];
 
 const storageKey = 'daily-english-study-v1';
-const todayKey = () => new Date().toISOString().slice(0, 10);
+const todayKey = (date = new Date()) => { const y=date.getFullYear(); const m=String(date.getMonth()+1).padStart(2,'0'); const d=String(date.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; };
 const readSaved = (): SavedData => {
   try {
     const parsed = JSON.parse(localStorage.getItem(storageKey) || '{}') as Partial<SavedData>;
@@ -207,9 +207,14 @@ function StudyApp() {
       const existing = prev.mistakes.find(m => m.itemId === itemId);
       let mistakes: MistakeRecord[];
       if (correct) {
-        if (!existing) return { ...prev, logs: dailyLog(prev.logs, 1, 1, 25) };
-        const streak = existing.correctStreak + 1;
-        mistakes = streak >= 3 ? prev.mistakes.filter(m => m.itemId !== itemId) : prev.mistakes.map(m => m.itemId === itemId ? { ...m, correctStreak: streak, priority: Math.max(1, m.priority - 1), nextReviewAt: new Date(Date.now() + (streak === 1 ? 86400000 : 3 * 86400000)).toISOString() } : m);
+        const now = new Date().toISOString();
+        if (!existing) {
+          mistakes = [...prev.mistakes, { itemId, wrongCount:0, correctStreak:1, priority:1, lastWrongAt:now, nextReviewAt:new Date(Date.now()+86400000).toISOString() }];
+        } else {
+          const streak = existing.correctStreak + 1;
+          const intervalDays = streak <= 1 ? 1 : streak === 2 ? 3 : streak === 3 ? 7 : streak === 4 ? 14 : 30;
+          mistakes = prev.mistakes.map(m => m.itemId === itemId ? { ...m, correctStreak:streak, priority:Math.max(1,m.priority-1), nextReviewAt:new Date(Date.now()+intervalDays*86400000).toISOString() } : m);
+        }
       } else {
         const now = new Date().toISOString();
         mistakes = existing
