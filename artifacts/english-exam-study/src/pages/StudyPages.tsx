@@ -6,9 +6,9 @@ import { PhotoVocabularyImport, type PhotoVocabularyDraft } from '../components/
 export type VocabularyItem = { id:string; term:string; meaningZh:string; partOfSpeech:string; example:string; exampleZh:string; isCustom:boolean; category:'word'|'phrase'; memoryImage?:string };
 export type MistakeRecord = { itemId:string; wrongCount:number; correctStreak:number; priority:number; nextReviewAt:string; lastWrongAt:string };
 export type StudyLog = { date:string; reviewed:number; correct:number; seconds:number };
-export type ExamResult = { date:string; score:number; total:number; seconds:number };
+export type ExamResult = { date:string; score:number; total:number; seconds:number; fullPaper?:boolean; subjectiveSubmitted?:number; subjectiveTotal?:number };
 export type SavedData = { vocabulary:VocabularyItem[]; mistakes:MistakeRecord[]; logs:StudyLog[]; exams:ExamResult[] };
-export type Exercise = { section:string; prompt:string; answer:string; options:string[]; explanation:string };
+export type Exercise = { section:string; prompt:string; answer:string; options:string[]; explanation:string; kind?:'listening'|'reading'|'writing'|'translation'; passage?:string; audioText?:string; points?:number; subjective?:boolean };
 export type UserAnswer = { prompt:string; selected:string; answer:string; explanation:string };
 
 type UiLanguage = 'zh-CN' | 'en' | 'ja';
@@ -895,45 +895,57 @@ export function MistakesPage({mistakes,vocabulary,onRetry}:{mistakes:MistakeReco
   return <><PageHeading eyebrow="错题复习本" title="越是容易忘记，越值得多看一眼" subtitle="每一次重新练习，都会让单词变得更熟悉。"/><section className="grid home-metrics" style={{gridTemplateColumns:'repeat(2,1fr)'}}><Metric title="错题本词条" value={items.length} caption="需要再次巩固的单词和短语" icon={<Bookmark/>} testId="text-mistake-count"/><Metric title="今日待复习" value={due} caption="科学安排复习时间" icon={<Clock3/>} testId="text-mistakes-due"/></section><div className="panel"><div className="panel-pad" style={{paddingBottom:5}}><div className="section-head"><h2 className="section-title">{tr("待复习错题")}</h2><span className="priority">{tr("优先复习最需要巩固的词条")}</span></div></div>{items.length?items.map(({record,item})=><div className="mistake-row" key={record.itemId} data-testid={`row-mistake-${record.itemId}`}><div><div className="mistake-term">{item!.term} <span style={{font:'12px var(--app-font-sans)',color:'#839087'}}>· {item!.meaningZh}</span></div><div className="mistake-meta">{tr('答错')} {record.wrongCount} {tr('次')} · {tr('连续答对')} {record.correctStreak}/3 {tr('次')} · {new Date(record.nextReviewAt).getTime()<=Date.now()?tr('可以复习了'):`${tr('下次复习：')}${new Date(record.nextReviewAt).toLocaleDateString(locale())}`}</div></div><div style={{display:'flex',alignItems:'center',gap:10}}><span className="priority">{tr('优先级')} {record.priority}</span><button className="button secondary small" onClick={()=>item&&onRetry(item)} data-testid={`button-retry-${record.itemId}`}><RotateCcw/> {tr("再练一次")}</button></div></div>):<EmptyState icon={<Sparkles/>} title="目前还没有错题" text="暂时记不住的词条会出现在这里，方便你之后再次巩固。" href="/practice" action="开始练习"/>}</div><p className="page-subtitle" style={{marginTop:16}}>{tr("答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。")}</p></>;
 }
 
-export function ExamPage({active,seconds,duration,mode,questions,answers,setAnswers,start,finish,result,review}:{active:boolean;seconds:number;duration:number;mode:'course'|'cet4'|'cet6';questions:Exercise[];answers:(string|null)[];setAnswers:(v:(string|null)[])=>void;start:(level?:'course'|'cet4'|'cet6')=>void;finish:()=>void;result:ExamResult|null;review:UserAnswer[]}) {
+export function ExamPage({active,seconds,duration,mode,paperType,questions,answers,setAnswers,start,startFull,finish,result,review}:{active:boolean;seconds:number;duration:number;mode:'course'|'cet4'|'cet6';paperType:'vocabulary'|'full';questions:Exercise[];answers:(string|null)[];setAnswers:(v:(string|null)[])=>void;start:(level?:'course'|'cet4'|'cet6')=>void;startFull:(level:'cet4'|'cet6')=>void;finish:()=>void;result:ExamResult|null;review:UserAnswer[]}) {
   const [showReview,setShowReview]=useState(false);
   const [currentIndex,setCurrentIndex]=useState(0);
-  useEffect(()=>{if(active)setCurrentIndex(0);},[active,mode]);
-  const answered=answers.filter(Boolean).length;
+  const [audioPlaying,setAudioPlaying]=useState(false);
+  useEffect(()=>{if(active){setCurrentIndex(0);setShowReview(false);}},[active,mode,paperType]);
+  const answered=answers.filter(value=>Boolean(value?.trim())).length;
   const timer=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;
-  const title=mode==='cet4'?'CET-4 四级词汇专项练习':mode==='cet6'?'CET-6 六级词汇专项练习':'课本词汇练习';
+  const title=paperType==='full'?(mode==='cet6'?'CET-6 六级完整结构模拟卷':'CET-4 四级完整结构模拟卷'):mode==='cet4'?'CET-4 四级词汇专项练习':mode==='cet6'?'CET-6 六级词汇专项练习':'课本词汇练习';
   const current=questions[currentIndex];
-  const submit=()=>{const missing=answers.length-answered;if(missing>0&&!window.confirm(`还有 ${missing} 题未作答，确定现在交卷吗？`))return;finish();};
+  const objectiveCount=questions.filter(q=>!q.subjective).length;
+  const subjectiveCount=questions.filter(q=>q.subjective).length;
+  const submit=()=>{const missing=answers.filter(value=>!value?.trim()).length;if(missing>0&&!window.confirm(`还有 ${missing} 项未作答，确定现在交卷吗？`))return;finish();};
+  const playListening=()=>{
+    if(!current?.audioText||!('speechSynthesis' in window))return;
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(current.audioText);
+    utterance.lang='en-US';utterance.rate=0.86;
+    utterance.onstart=()=>setAudioPlaying(true);utterance.onend=()=>setAudioPlaying(false);utterance.onerror=()=>setAudioPlaying(false);
+    setAudioPlaying(true);window.speechSynthesis.speak(utterance);
+  };
   return <>
-    <PageHeading eyebrow="模拟考试" title="模拟卷与专项练习" subtitle="按当前学习目标选择练习，完成后查看答案和解析。"/>
+    <PageHeading eyebrow="模拟考试" title="模拟卷与专项练习" subtitle="完整结构模拟卷覆盖写作、听力、阅读和翻译；专项练习用于词汇巩固。"/>
     {active ? <div className="panel panel-pad">
-      <div className="section-head"><div><div className="eyebrow">{title} · 考试进行中</div><h2 className="section-title">已完成 {answered} / {questions.length} 题</h2></div><div className="timer" role="timer" aria-live="off">{timer}</div></div>
+      <div className="section-head"><div><div className="eyebrow">{title} · 考试进行中</div><h2 className="section-title">已完成 {answered} / {questions.length} 项</h2><p className="page-subtitle">{paperType==='full'?`客观题 ${objectiveCount} 题 · 主观题 ${subjectiveCount} 项`:`${questions.length} 道词汇选择题`}</p></div><div className="timer" role="timer" aria-live="off">{timer}</div></div>
       <div className="progress-line"><span style={{width:`${answered/Math.max(1,questions.length)*100}%`}}/></div>
       <div className="exam-workspace">
-        <aside className="exam-question-nav" aria-label="试题导航">
-          <strong>答题卡</strong>
-          <div className="exam-question-grid">{questions.map((_,i)=><button type="button" key={i} className={`exam-question-number ${answers[i]?'answered':''} ${currentIndex===i?'current':''}`} onClick={()=>setCurrentIndex(i)} aria-label={`第 ${i+1} 题${answers[i]?'，已作答':'，未作答'}`} aria-current={currentIndex===i?'step':undefined}>{i+1}</button>)}</div>
-          <div className="exam-question-legend"><span><i className="answered-dot"/>已作答</span><span><i className="current-dot"/>当前题</span></div>
-        </aside>
+        <aside className="exam-question-nav" aria-label="试题导航"><strong>答题卡</strong><div className="exam-question-grid">{questions.map((q,i)=><button type="button" key={i} className={`exam-question-number ${answers[i]?.trim()?'answered':''} ${currentIndex===i?'current':''} ${q.subjective?'subjective-number':''}`} onClick={()=>setCurrentIndex(i)} aria-label={`第 ${i+1} 项${answers[i]?.trim()?'，已作答':'，未作答'}`} aria-current={currentIndex===i?'step':undefined}>{i+1}</button>)}</div><div className="exam-question-legend"><span><i className="answered-dot"/>已作答</span><span><i className="current-dot"/>当前题</span></div></aside>
         <section className="exam-current-question" aria-live="polite">
-          {current&&<><div className="question-top"><span>{current.section||'综合练习'}</span><span>第 {currentIndex+1} / {questions.length} 题</span></div><div className="question-prompt">{current.prompt}</div><div className="option-list">{current.options.map((option,i)=><button type="button" key={option} className={`option ${answers[currentIndex]===option?'correct':''}`} onClick={()=>setAnswers(answers.map((v,j)=>j===currentIndex?option:v))}><span className="option-letter">{String.fromCharCode(65+i)}</span>{option}{answers[currentIndex]===option&&<Check size={17}/>}</button>)}</div></>}
+          {current&&<><div className="question-top"><span>{current.section||'综合练习'}{current.points?` · ${current.points}分`:''}</span><span>第 {currentIndex+1} / {questions.length} 项</span></div>
+            {current.kind==='listening'&&<div className="exam-audio-panel"><div className="exam-audio-icon">♫</div><div><strong>听力材料</strong><p>点击播放英语听力材料，可重复播放。建议先听材料，再回答问题。</p></div><button className="button" type="button" onClick={playListening} disabled={audioPlaying}>{audioPlaying?'正在播放…':'播放听力材料'}</button></div>}
+            {current.kind==='reading'&&current.passage&&<div className="exam-reading-passage"><strong>阅读材料</strong><p>{current.passage}</p></div>}
+            <div className="question-prompt">{current.prompt}</div>
+            {current.options.length>0?<div className="option-list">{current.options.map((option,i)=><button type="button" key={option} className={`option ${answers[currentIndex]===option?'correct':''}`} onClick={()=>setAnswers(answers.map((v,j)=>j===currentIndex?option:v))}><span className="option-letter">{String.fromCharCode(65+i)}</span>{option}{answers[currentIndex]===option&&<Check size={17}/>}</button>)}</div>:<div className="exam-subjective-answer"><label htmlFor={`exam-answer-${currentIndex}`}>{current.kind==='writing'?'在下方完成英语作文':'在下方输入英文译文'}</label><textarea id={`exam-answer-${currentIndex}`} rows={current.kind==='writing'?12:8} maxLength={5000} placeholder={current.kind==='writing'?'请在此输入作文…':'请在此输入英文翻译…'} value={answers[currentIndex]||''} onChange={e=>setAnswers(answers.map((v,j)=>j===currentIndex?e.target.value:v))}/><small>{(answers[currentIndex]||'').trim().split(/\s+/).filter(Boolean).length} 个英文单词 · 最多 5000 字符</small></div>}
+          </>}
           <div className="exam-page-actions"><button type="button" className="button secondary" disabled={currentIndex===0} onClick={()=>setCurrentIndex(i=>Math.max(0,i-1))}><ArrowLeft/> 上一题</button><button type="button" className="button secondary" disabled={currentIndex>=questions.length-1} onClick={()=>setCurrentIndex(i=>Math.min(questions.length-1,i+1))}>下一题 <ArrowRight/></button></div>
         </section>
       </div>
-      <div className="exam-submit-row"><span className="page-subtitle">可通过答题卡返回修改；未作答题目不会自动补答。</span><button className="button" onClick={submit}>检查并交卷 <ArrowRight/></button></div>
+      <div className="exam-submit-row"><span className="page-subtitle">可通过答题卡返回修改；主观题请尽量完成后再交卷。</span><button className="button" onClick={submit}>检查并交卷 <ArrowRight/></button></div>
     </div> : result ? <div className="panel panel-pad">
       <div className="eyebrow">{title} · {new Date(result.date).toLocaleString(locale())}</div>
-      <div className="section-head"><div><h2 className="section-title" style={{fontSize:30}}>{result.score} <span style={{color:'#9ba394'}}>/ {result.total}</span></h2><p className="page-subtitle">{result.score/result.total>=.8?'成绩不错！继续保持。':'看看解析，找到下一步提升方向。'} · 用时 {Math.floor(result.seconds/60)} 分钟</p></div><button className="button" onClick={()=>start(mode)}>再测一次</button></div>
-      <button className="button secondary small" onClick={()=>setShowReview(!showReview)}>{showReview?'收起答案解析':'查看答案解析'} <ArrowRight/></button>
-      {showReview&&<div className="exam-review">{review.map((r,i)=><div className="review-item" key={i}><strong>{i+1}. {r.prompt}</strong><p>你的答案：{r.selected} · 正确答案：{r.answer}</p><span>{r.explanation}</span></div>)}</div>}
+      <div className="section-head"><div><h2 className="section-title" style={{fontSize:30}}>{result.score} <span style={{color:'#9ba394'}}>/ {result.total}</span></h2><p className="page-subtitle">{result.fullPaper?`客观题得分（满分 ${result.total} 分）· 主观题已完成 ${result.subjectiveSubmitted||0}/${result.subjectiveTotal||2} 项，需按评分标准自评`:`正确率 ${result.total?Math.round(result.score/result.total*100):0}%`} · 用时 {Math.floor(result.seconds/60)} 分钟</p></div><button className="button" onClick={()=>paperType==='full'?startFull(mode==='cet6'?'cet6':'cet4'):start(mode)}>再测一次</button></div>
+      {result.fullPaper&&<div className="exam-self-grade-note"><strong>主观题自评说明</strong><p>写作与翻译尚不能由程序可靠判定分数。请查看你的原文和评分要点，按内容、结构、语言准确性逐项自评。客观题成绩不代表整套试卷最终总分。</p></div>}
+      <button className="button secondary small" onClick={()=>setShowReview(!showReview)}>{showReview?'收起答案与解析':'查看答案与解析'} <ArrowRight/></button>
+      {showReview&&<div className="exam-review">{review.map((r,i)=><div className="review-item" key={i}><strong>{i+1}. {r.prompt}</strong><p>你的作答：{r.selected}</p><p>参考答案 / 自评要点：{r.answer}</p><span>{r.explanation}</span></div>)}</div>}
     </div> : <div className="grid two-col">
       <div className="panel panel-pad"><div className="eyebrow">日常巩固 · 10 题 · 10 分钟</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>课本词汇专项练习</h2><p className="page-subtitle">从当前课本词库中抽题，适合日常检查掌握情况。</p><button className="button" style={{marginTop:18}} onClick={()=>start('course')}><GraduationCap/> 开始练习</button></div>
-      <div className="panel panel-pad"><div className="eyebrow">CET MOCK PAPERS</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>四六级词汇专项模拟卷</h2><p className="page-subtitle">当前提供词汇专项练习：每份 20 道随机题，限时 20 分钟。它不是完整四六级笔试，也不是官方历年真题。</p><div className="cet-exam-choice-grid"><button className="cet-exam-choice" onClick={()=>start('cet4')}><span>CET-4</span><strong>大学英语四级</strong><small>20 题 · 20 分钟</small></button><button className="cet-exam-choice" onClick={()=>start('cet6')}><span>CET-6</span><strong>大学英语六级</strong><small>20 题 · 20 分钟</small></button></div></div>
-      <div className="panel panel-pad cet-format-panel"><div className="eyebrow">正式考试结构参考</div><h2 className="section-title">完整试卷将按四大部分建设</h2><div className="cet-format-grid"><div><strong>写作</strong><span>短文写作 · 15%</span></div><div><strong>听力理解</strong><span>新闻 / 对话 / 篇章 · 约 25%</span></div><div><strong>阅读理解</strong><span>选词 / 匹配 / 仔细阅读 · 约 35%</span></div><div><strong>翻译</strong><span>汉译英段落 · 15%</span></div></div><p className="page-subtitle">正式考试时长：四级约 125 分钟，六级约 130 分钟。完整仿真卷会加入分模块计时、听力材料、主观题作答和分项分析。</p></div>
+      <div className="panel panel-pad"><div className="eyebrow">CET MOCK PAPERS</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>四六级完整结构模拟卷</h2><p className="page-subtitle">包含写作、听力、阅读和翻译，按考试时长组织。听力采用浏览器英语语音朗读；主观题提供评分要点，需自行核对。</p><div className="cet-exam-choice-grid"><div className="cet-exam-choice"><span>CET-4</span><strong>大学英语四级</strong><small>约 125 分钟 · 四个部分</small><button className="button" onClick={()=>startFull('cet4')}>开始完整模拟卷</button><button className="button secondary small" onClick={()=>start('cet4')}>词汇专项 20 题</button></div><div className="cet-exam-choice"><span>CET-6</span><strong>大学英语六级</strong><small>约 130 分钟 · 四个部分</small><button className="button" onClick={()=>startFull('cet6')}>开始完整模拟卷</button><button className="button secondary small" onClick={()=>start('cet6')}>词汇专项 20 题</button></div></div></div>
+      <div className="panel panel-pad cet-format-panel"><div className="eyebrow">完整试卷结构</div><h2 className="section-title">四大部分与分值参考</h2><div className="cet-format-grid"><div><strong>写作</strong><span>15%</span></div><div><strong>听力理解</strong><span>35%</span></div><div><strong>阅读理解</strong><span>35%</span></div><div><strong>翻译</strong><span>15%</span></div></div><p className="page-subtitle">本套为原创练习内容，不是官方真题。听力由浏览器语音合成播放，正式考试体验仍建议配合真实音频材料训练。</p></div>
     </div>}
   </>;
 }
-
 export function StatsPage({data}:{data:SavedData}) {
   const logs=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=localDayKey(d);return data.logs.find(l=>l.date===key)||{date:key,reviewed:0,correct:0,seconds:0};});
   const total=data.logs.reduce((s,l)=>s+l.reviewed,0),correct=data.logs.reduce((s,l)=>s+l.correct,0),accuracy=total?Math.round(correct/total*100):0,minutes=Math.round(data.logs.reduce((s,l)=>s+l.seconds,0)/60),max=Math.max(1,...logs.map(l=>l.reviewed)),history=[...data.logs].sort((a,b)=>b.date.localeCompare(a.date));
