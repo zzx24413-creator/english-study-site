@@ -753,6 +753,10 @@ const uiText: Record<string, { en: string; ja: string }> = {
   "个待复习词条": {
     "en": "entries due for review",
     "ja": "復習が必要な項目"
+  },
+  "今日复习": {
+    "en": "Due for review today",
+    "ja": "今日の復習"
   }
 };
 const tr = (value: string): string => { const language=uiLanguage(); return language==='zh-CN' ? value : (uiText[value]?.[language] || value); };
@@ -783,7 +787,7 @@ export function HomePage({ data,todayLog,due,vocabularyCount }: {data:SavedData;
 function Metric({title,value,caption,icon,testId}:{title:string;value:number;caption:string;icon:ReactNode;testId:string}){return <div className="panel metric"><div className="metric-top"><span>{tr(title)}</span><span className="metric-icon">{icon}</span></div><div className="metric-value" data-testid={testId}>{value}</div><div className="metric-caption">{tr(caption)}</div></div>}
 function QuickLink({href,title,text,testId}:{href:string;title:string;text:string;testId:string}){return <Link href={href} className="quick-link" data-testid={testId}><span><strong>{tr(title)}</strong><span>{tr(text)}</span></span><ArrowRight/></Link>}
 
-export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,next,random,notify}:{card?:VocabularyItem;index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void}) {
+export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,next,random,notify,reviewingDue=false}:{card?:VocabularyItem;index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void;reviewingDue?:boolean}) {
   if(!card)return <EmptyState icon={<BookOpen/>} title="词库还在等你" text="先添加一些单词，就可以开始学习啦。" href="/vocabulary" action="打开我的词库"/>;
   const flip=()=>setFlipped(!flipped);
   const progress=total?Math.round((index+1)/total*100):0;
@@ -795,7 +799,7 @@ export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,
         <div className="study-card-decoration study-card-decoration-one"/>
         <div className="study-card-decoration study-card-decoration-two"/>
         <div className="study-card-content" role="button" tabIndex={0} aria-label={tr('点击翻转单词卡片')} onClick={flip} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}}} data-testid="card-flashcard">
-          <div className="study-card-top"><span>{tr(card.isCustom?'我的单词':card.category==='phrase'?'常用短语':'课本重点词')}</span><span>NO. {String(index+1).padStart(2,'0')}</span></div>
+          <div className="study-card-top"><span>{reviewingDue?tr('今日复习'):tr(card.isCustom?'我的单词':card.category==='phrase'?'常用短语':'课本重点词')}</span><span>NO. {String(index+1).padStart(2,'0')}</span></div>
           <div className="study-illustration" aria-hidden="true"><span className="study-illustration-sun"/><span className="study-illustration-book">A+</span><span className="study-illustration-spark">✦</span></div>
           <div className="study-word-face">
             <h2 data-testid="text-flashcard-term">{card.term}</h2><span className="word-pos">{card.partOfSpeech}</span>
