@@ -374,7 +374,7 @@ export function PhotoVocabularyImport({ onSave, onClose }: {
         <div className="photo-row-list">
           {rows.map((row, index) => <article className={`photo-edit-row ${row.checked ? '' : 'is-unchecked'}`} key={row.id} data-testid={`row-photo-vocabulary-${index}`}>
             <label className="photo-check-label">
-              <input type="checkbox" checked={row.checked} onChange={event => setRows(current => current.map(item => item.id === row.id ? { ...item, checked: event.target.checked } : item))} aria-label={`将${row.term || `第 ${index + 1} 个词条`}加入词库`} data-testid={`checkbox-photo-item-${index}`}/>
+              <input type="checkbox" checked={row.checked} onChange={event => setRows(current => current.map(item => item.id === row.id ? { ...item, checked: event.target.checked } : item))} aria-label={photoLanguage()==='zh-CN'?`将${row.term || `第 ${index + 1} 个词条`}加入词库`:photoLanguage()==='ja'?`${row.term || `${index + 1}番目の項目`}を単語帳に追加`:`Add ${row.term || `entry ${index + 1}`} to vocabulary`} data-testid={`checkbox-photo-item-${index}`}/>
               <span className="photo-check-mark"><Check size={14}/></span>
             </label>
             <div className="photo-row-fields">
@@ -387,7 +387,7 @@ export function PhotoVocabularyImport({ onSave, onClose }: {
                 <select id={`photo-category-${row.id}`} value={row.category} onChange={event => updateRow(row.id, 'category', event.target.value)} data-testid={`select-photo-category-${index}`}><option value="word">{photoTr('单词')}</option><option value="phrase">{photoTr('短语')}</option></select>
                 <label className="photo-pos-label" htmlFor={`photo-pos-${row.id}`} >{photoTr('词性')}</label>
                 <input id={`photo-pos-${row.id}`} value={row.partOfSpeech} onChange={event => updateRow(row.id, 'partOfSpeech', event.target.value)} placeholder="Optional, e.g. noun, verb" data-testid={`input-photo-pos-${index}`}/>
-                <button type="button" className="icon-button photo-delete" aria-label={`移除${row.term || `第 ${index + 1} 个词条`}`} onClick={() => setRows(current => current.filter(item => item.id !== row.id))} data-testid={`button-remove-photo-row-${index}`}><Trash2/></button>
+                <button type="button" className="icon-button photo-delete" aria-label={photoLanguage()==='zh-CN'?`移除${row.term || `第 ${index + 1} 个词条`}`:photoLanguage()==='ja'?`${row.term || `${index + 1}番目の項目`}を削除`:`Remove ${row.term || `entry ${index + 1}`}`} onClick={() => setRows(current => current.filter(item => item.id !== row.id))} data-testid={`button-remove-photo-row-${index}`}><Trash2/></button>
               </div>
             </div>
           </article>)}
