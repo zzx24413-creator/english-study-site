@@ -621,3 +621,19 @@ body, .app-shell, .main-area { background:#f4f8fd !important; color:#2b3d55; }
   .panel-pad { padding:17px !important; }
   .mobile-nav { height:68px !important; padding-bottom:calc(5px + env(safe-area-inset-bottom)) !important; }
 }
+
+
+/* Final interaction polish */
+.button, .icon-button, .nav-link, .quick-link, .language-option { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.button.secondary:hover, .button.ghost:hover { background:#e3efff !important; color:#2869c5 !important; border-color:#cfe0f6 !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(67,132,211,.28); outline-offset:2px; }
+.page-heading { gap:22px; align-items:flex-end; margin-bottom:27px; }
+.page-heading h1 { letter-spacing:-.035em; line-height:1.2; }
+.page-subtitle { line-height:1.7; }
+.panel, .metric, .question-card, .vocab-row, .settings-panel { border-radius:18px; }
+.quick-link { border-radius:13px; padding:13px 14px; }
+.quick-link:hover { transform:translateY(-1px); box-shadow:0 5px 16px rgba(48,92,145,.06); }
+@media(max-width:700px) {
+  .page-heading { align-items:flex-start; gap:14px; margin-bottom:20px; }
+  .page-heading h1 { font-size:clamp(25px,7vw,31px); }
+}
