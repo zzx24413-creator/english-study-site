@@ -822,7 +822,7 @@ export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advanc
   const typedCorrect=typedAnswer.trim().toLocaleLowerCase()===card.term.trim().toLocaleLowerCase();
   const sentenceIndex=card.example.toLocaleLowerCase().indexOf(card.term.toLocaleLowerCase());
   const sentencePrompt=sentenceIndex>=0?card.example.slice(0,sentenceIndex)+'_____'+card.example.slice(sentenceIndex+card.term.length):'';
-  const submitChoice='),'i'),'_____'):'';
+
   const submitChoice=(value:string)=>{
     if(choice!==null)return;
     setChoice(value);
