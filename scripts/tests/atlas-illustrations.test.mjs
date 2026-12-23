@@ -9,7 +9,7 @@ const blockEnd = visualSource.indexOf('const wordAtlasIllustrations', blockStart
 assert.ok(blockStart >= 0 && blockEnd > blockStart, 'curated illustration manifest must exist');
 const manifestBlock = visualSource.slice(blockStart, blockEnd);
 const entries = [...manifestBlock.matchAll(/\['([a-z-]+)',\s*'([^']+)'\]/g)].map((match) => ({ term: match[1], sense: match[2] }));
-const normalize = (value) => String(value).replace(/[，,、；;：:\\s]/g, '').toLowerCase();
+const normalize = (value) => String(value).replace(/[，,、；;：:\s]/g, '').toLowerCase();
 
 test('curated illustration manifest has unique, well-formed word and sense pairs', () => {
   assert.ok(entries.length >= 100, 'unexpectedly small curated illustration manifest');
@@ -34,8 +34,8 @@ test('CET vocabulary senses do not conflict with curated illustration labels', (
 });
 
 test('Word Atlas attribution and fixed asset/source URL patterns remain present', () => {
-  assert.match(visualSource, /https:\\/\\/0xlei\\.tech\\/words\\/atlas\\/img\\/\$\{id\}\\.webp/);
-  assert.match(visualSource, /https:\\/\\/github\\.com\\/designfuchen\\/word-atlas\\/blob\\/main\\/public\\/atlas\\/img\\/\$\{id\}\\.webp/);
-  assert.match(visualSource, /Word Atlas contributors/);
-  assert.match(visualSource, /CC BY 4\\.0/);
+  assert.ok(visualSource.includes('url: \`https://0xlei.tech/words/atlas/img/\${id}.webp\`'));
+  assert.ok(visualSource.includes('sourceUrl: \`https://github.com/designfuchen/word-atlas/blob/main/public/atlas/img/\${id}.webp\`'));
+  assert.ok(visualSource.includes("author: 'Word Atlas contributors'"));
+  assert.ok(visualSource.includes("license: 'CC BY 4.0'"));
 });
