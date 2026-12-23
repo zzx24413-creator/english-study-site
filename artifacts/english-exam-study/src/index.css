@@ -873,3 +873,70 @@ html[data-theme="dark"] .exam-subjective-answer textarea{background:#1b2d43;bord
 html[data-theme="dark"] .install-settings-action>p{color:#b2c3d7}
 html[data-theme="dark"] .image-choice-option img{border-color:#435a76}
 @media(max-width:700px){.install-settings-panel{flex-wrap:wrap}.install-settings-action{width:100%;max-width:none;margin-left:0}.install-settings-action>.button{width:100%;justify-content:center}}
+
+
+/* Semantic picture cards: distinct, offline-safe visual cues for vocabulary */
+.memory-visual{
+  position:relative;isolation:isolate;display:grid;place-items:center;gap:8px;
+  width:100%;height:100%;min-height:150px;overflow:hidden;border-radius:inherit;
+  background:linear-gradient(145deg,#eaf3ff 0%,#f8fbff 58%,#e6f2ff 100%);
+  border:1px solid #dce9f8;
+}
+.memory-visual::before,.memory-visual::after{
+  content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
+}
+.memory-visual::before{width:170px;height:170px;right:-46px;top:-66px;background:#cfe3ff88}
+.memory-visual::after{width:120px;height:120px;left:-40px;bottom:-58px;background:#b8e3e588}
+.memory-visual-emoji{
+  display:grid;place-items:center;width:116px;height:116px;border-radius:34px;
+  background:linear-gradient(145deg,#ffffffd9,#ffffff88);
+  box-shadow:0 14px 30px #315d8c18,inset 0 1px 0 #ffffff;
+  font-size:76px;line-height:1;transform:rotate(-5deg);
+}
+.memory-visual-label{
+  position:absolute;left:13px;bottom:11px;padding:5px 9px;border-radius:999px;
+  background:#ffffffc9;color:#54789e;font-size:10px;font-weight:800;letter-spacing:.04em;
+}
+.memory-visual-orbit{position:absolute;border:1px solid #7ca9d344;border-radius:50%;pointer-events:none}
+.memory-visual-orbit-one{width:180px;height:180px;right:-24px;top:-70px}
+.memory-visual-orbit-two{width:110px;height:110px;left:-28px;bottom:-54px}
+.memory-visual-spark{position:absolute;color:#78a9d5;font-size:22px}
+.memory-visual-spark-one{right:22%;top:18%}
+.memory-visual-spark-two{left:23%;top:25%;font-size:15px}
+.memory-visual-scene-fruit,.memory-visual-scene-food{background:linear-gradient(145deg,#fff2e5,#fffaf3 65%,#fce8d7)}
+.memory-visual-scene-animal,.memory-visual-scene-nature,.memory-visual-scene-growth{background:linear-gradient(145deg,#e7f7ed,#f8fff9 65%,#dff2e7)}
+.memory-visual-scene-tech,.memory-visual-scene-science,.memory-visual-scene-math{background:linear-gradient(145deg,#e7f0ff,#f7faff 65%,#e1eaff)}
+.memory-visual-scene-health,.memory-visual-scene-emotion{background:linear-gradient(145deg,#ffeaf0,#fff8fa 65%,#fce3ed)}
+.memory-visual-scene-study,.memory-visual-scene-language,.memory-visual-scene-mind{background:linear-gradient(145deg,#f0eaff,#fbf9ff 65%,#ebe4ff)}
+.memory-visual-scene-transport,.memory-visual-scene-travel,.memory-visual-scene-world{background:linear-gradient(145deg,#e4f5fb,#f8fdff 65%,#d9eef7)}
+.memory-visual-scene-home,.memory-visual-scene-object{background:linear-gradient(145deg,#fff3df,#fffaf2 65%,#f9e8cc)}
+.memory-visual-scene-business,.memory-visual-scene-civic,.memory-visual-scene-safety{background:linear-gradient(145deg,#e9eff9,#fafcff 65%,#e0e8f5)}
+.memory-visual-scene-water,.memory-visual-scene-weather{background:linear-gradient(145deg,#e2f4ff,#f8fcff 65%,#d7ecff)}
+.memory-visual-scene-art,.memory-visual-scene-culture{background:linear-gradient(145deg,#fceafa,#fff9fe 65%,#f5e2f4)}
+.memory-visual.is-compact{min-height:88px;border-radius:13px}
+.memory-visual.is-compact .memory-visual-emoji{width:62px;height:62px;border-radius:19px;font-size:40px}
+.memory-visual.is-compact .memory-visual-label{left:6px;bottom:5px;padding:3px 6px;font-size:8px}
+.memory-visual.is-compact .memory-visual-orbit-one{width:95px;height:95px;right:-38px;top:-48px}
+.memory-visual.is-compact .memory-visual-orbit-two{width:60px;height:60px;left:-25px;bottom:-30px}
+.memory-visual.is-compact .memory-visual-spark{font-size:12px}
+.study-illustration .memory-visual{width:100%;height:100%;min-height:0;border:0;border-radius:inherit}
+.study-illustration .memory-visual-emoji{width:48px;height:48px;font-size:30px;border-radius:15px}
+.study-illustration .memory-visual-label{display:none}
+.visual-answer-option{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-height:142px}
+.visual-answer-option .memory-visual{height:104px;min-height:104px;flex:none}
+.visual-answer-option img{width:100%;height:104px;object-fit:cover;border-radius:12px}
+.visual-answer-option small{font-size:11px;line-height:1.4;text-align:center}
+html[data-theme="dark"] .memory-visual{border-color:#3a5270}
+html[data-theme="dark"] .memory-visual-label{background:#1c3048d9;color:#c2d9f4}
+html[data-theme="dark"] .memory-visual-emoji{background:linear-gradient(145deg,#ffffff24,#ffffff0d);box-shadow:0 14px 30px #0002,inset 0 1px 0 #ffffff24}
+html[data-theme="dark"] .memory-visual-scene-fruit,html[data-theme="dark"] .memory-visual-scene-food{background:linear-gradient(145deg,#493b32,#302c2a)}
+html[data-theme="dark"] .memory-visual-scene-animal,html[data-theme="dark"] .memory-visual-scene-nature,html[data-theme="dark"] .memory-visual-scene-growth{background:linear-gradient(145deg,#254436,#1d3329)}
+html[data-theme="dark"] .memory-visual-scene-tech,html[data-theme="dark"] .memory-visual-scene-science,html[data-theme="dark"] .memory-visual-scene-math{background:linear-gradient(145deg,#263d5d,#1d2e47)}
+html[data-theme="dark"] .memory-visual-scene-health,html[data-theme="dark"] .memory-visual-scene-emotion{background:linear-gradient(145deg,#503344,#392838)}
+html[data-theme="dark"] .memory-visual-scene-study,html[data-theme="dark"] .memory-visual-scene-language,html[data-theme="dark"] .memory-visual-scene-mind{background:linear-gradient(145deg,#3d3457,#2c2942)}
+html[data-theme="dark"] .memory-visual-scene-transport,html[data-theme="dark"] .memory-visual-scene-travel,html[data-theme="dark"] .memory-visual-scene-world{background:linear-gradient(145deg,#244555,#1d3545)}
+html[data-theme="dark"] .memory-visual-scene-home,html[data-theme="dark"] .memory-visual-scene-object{background:linear-gradient(145deg,#4b4030,#383126)}
+html[data-theme="dark"] .memory-visual-scene-business,html[data-theme="dark"] .memory-visual-scene-civic,html[data-theme="dark"] .memory-visual-scene-safety{background:linear-gradient(145deg,#303f54,#263346)}
+html[data-theme="dark"] .memory-visual-scene-water,html[data-theme="dark"] .memory-visual-scene-weather{background:linear-gradient(145deg,#24465d,#1d3548)}
+html[data-theme="dark"] .memory-visual-scene-art,html[data-theme="dark"] .memory-visual-scene-culture{background:linear-gradient(145deg,#4b3450,#38293f)}
+@media(max-width:600px){.visual-answer-option{min-height:128px}.visual-answer-option .memory-visual,.visual-answer-option img{height:90px;min-height:90px}}

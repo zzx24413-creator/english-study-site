@@ -10,7 +10,7 @@ import {
 
 type VocabularyItem = {
   id: string; term: string; meaningZh: string; partOfSpeech: string;
-  example: string; exampleZh: string; isCustom: boolean; category: 'word' | 'phrase'; memoryImage?:string;
+  example: string; exampleZh: string; isCustom: boolean; category: 'word' | 'phrase'; memoryImage?:string; imageCategory?:string;
 };
 type MistakeRecord = { itemId: string; wrongCount: number; correctStreak: number; priority: number; nextReviewAt: string; lastWrongAt: string };
 type StudyLog = { date: string; reviewed: number; correct: number; seconds: number };
@@ -19,6 +19,7 @@ type SavedData = { vocabulary: VocabularyItem[]; mistakes: MistakeRecord[]; logs
 type Exercise = { section: string; prompt: string; answer: string; options: string[]; explanation: string; itemId?: string; kind?:'listening'|'reading'|'writing'|'translation'; passage?:string; audioText?:string; points?:number; subjective?:boolean };
 type UserAnswer = { prompt: string; selected: string; answer: string; explanation: string };
 type CETWord = { term:string; meaning:string; phonetic:string; six:boolean; frequency:number; cefr:string; category:string; spelling:string };
+const cetCategoryByTerm = new Map((cetData.words as CETWord[]).map(word => [word.term.toLowerCase(), word.category]));
 
 const seedRows: Array<[string, string, string, string, string]> = [
   ['plague','瘟疫；困扰','noun / verb','The town was hit by a terrible plague.','小镇遭遇了一场可怕的瘟疫。'],
@@ -191,7 +192,7 @@ function StudyApp() {
     return () => window.clearTimeout(timer);
   }, [examActive, examSeconds]);
 
-  const vocab = data.vocabulary;
+  const vocab = useMemo(() => data.vocabulary.map(item => item.imageCategory ? item : ({ ...item, imageCategory: cetCategoryByTerm.get(item.term.toLowerCase()) })), [data.vocabulary]);
   const dueMistakes = data.mistakes.filter(m => new Date(m.nextReviewAt).getTime() <= Date.now());
   const dueIds = new Set(dueMistakes.map(m => m.itemId));
   // Put due review items at the front of the study queue without duplicating vocabulary.
@@ -336,7 +337,7 @@ function StudyApp() {
     const existing=new Set(data.vocabulary.map(item=>item.term.trim().toLowerCase()));
     const fresh=wordsToImport.filter(word=>word.term.trim()&&word.meaning.trim()&&!existing.has(word.term.trim().toLowerCase()));
     if(!fresh.length){setToast('所选词汇已全部在我的词库中，无需重复导入。');return;}
-    setData(prev=>{const terms=new Set(prev.vocabulary.map(item=>item.term.trim().toLowerCase()));const additions=fresh.filter(word=>!terms.has(word.term.trim().toLowerCase())).map(word=>({id:`cet-${word.term.toLowerCase()}`,term:word.term,meaningZh:word.meaning,partOfSpeech:'word',example:'',exampleZh:'',isCustom:true,category:'word' as const}));return additions.length?{...prev,vocabulary:[...prev.vocabulary,...additions]}:prev;});
+    setData(prev=>{const terms=new Set(prev.vocabulary.map(item=>item.term.trim().toLowerCase()));const additions=fresh.filter(word=>!terms.has(word.term.trim().toLowerCase())).map(word=>({id:`cet-${word.term.toLowerCase()}`,term:word.term,meaningZh:word.meaning,partOfSpeech:'word',example:'',exampleZh:'',isCustom:true,category:'word' as const,imageCategory:word.category}));return additions.length?{...prev,vocabulary:[...prev.vocabulary,...additions]}:prev;});
     setToast(`已导入 ${fresh.length} 个新词条，重复词汇已自动跳过。`);
   }
   function startExam(level:'course'|'cet4'|'cet6'='course') {
