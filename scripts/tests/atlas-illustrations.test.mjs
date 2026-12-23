@@ -59,3 +59,10 @@ test('illustration sense matching is conservative and never accepts reverse subs
   assert.match(visualSource, /return Boolean\(meaning && sense && meaning\.includes\(sense\)\)/);
   assert.doesNotMatch(visualSource, /sense\.includes\(meaning\)/);
 });
+
+
+test('every CET vocabulary row includes a local visual fallback without launching mass photo searches', () => {
+  assert.match(studySource, /<MemoryVisual item=\{\{term:word\.term,meaningZh:word\.meaning,imageCategory:word\.category,category:'word'\}\} compact allowPhotoLookup=\{false\} \/>/);
+  assert.match(visualSource, /allowPhotoLookup = true/);
+  assert.match(visualSource, /allowPhotoLookup && !activeUploadedPhoto/);
+});
