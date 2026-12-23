@@ -875,6 +875,30 @@ html[data-theme="dark"] .image-choice-option img{border-color:#435a76}
 @media(max-width:700px){.install-settings-panel{flex-wrap:wrap}.install-settings-action{width:100%;max-width:none;margin-left:0}.install-settings-action>.button{width:100%;justify-content:center}}
 
 
+/* Real-photo vocabulary cards: image-first, readable attribution, mobile-friendly crop */
+.memory-photo-visual{position:relative;isolation:isolate;width:100%;height:100%;min-height:150px;overflow:hidden;border-radius:inherit;background:#e8f0f8;border:1px solid #dce7f3}
+.memory-photo-visual>img{display:block;width:100%;height:100%;min-height:150px;object-fit:cover;object-position:center}
+.memory-photo-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:34px 14px 12px;color:#fff;background:linear-gradient(180deg,transparent 0%,rgba(12,27,43,.78) 100%)}
+.memory-photo-caption>span{display:grid;gap:3px;min-width:0}
+.memory-photo-caption strong{font-size:clamp(15px,2vw,20px);line-height:1.15;text-shadow:0 1px 3px #0008}
+.memory-photo-caption small{font-size:10px;line-height:1.4;color:#f0f5fa;overflow-wrap:anywhere}
+.memory-photo-caption a{flex:none;color:#fff;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.memory-photo-visual.is-compact,.memory-photo-visual.is-compact>img{min-height:88px}
+.memory-photo-visual.is-compact .memory-photo-caption{padding:24px 7px 6px;gap:5px}
+.memory-photo-visual.is-compact .memory-photo-caption strong{font-size:12px}
+.memory-photo-visual.is-compact .memory-photo-caption small{font-size:8px}
+.memory-photo-visual.is-compact .memory-photo-caption a{font-size:8px}
+.study-illustration .memory-photo-visual{height:100%;min-height:0;border:0;border-radius:inherit}
+.study-illustration .memory-photo-visual>img{min-height:0}
+.visual-answer-option .memory-photo-visual{height:104px;min-height:104px;flex:none;border-radius:12px}
+.visual-answer-option .memory-photo-visual>img{height:104px;min-height:104px}
+.visual-answer-option .memory-photo-caption{padding:18px 7px 5px}
+.visual-answer-option .memory-photo-caption strong{font-size:11px}
+.visual-answer-option .memory-photo-caption small{font-size:7px}
+.visual-answer-option .memory-photo-caption a{font-size:7px}
+html[data-theme="dark"] .memory-photo-visual{border-color:#435a76}
+@media(max-width:600px){.memory-photo-caption{padding:30px 10px 9px}.memory-photo-caption small{font-size:9px}}
+
 /* Semantic picture cards: distinct, offline-safe visual cues for vocabulary */
 .memory-visual{
   position:relative;isolation:isolate;display:grid;place-items:center;gap:8px;
