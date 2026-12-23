@@ -809,7 +809,7 @@ function memorySymbol(item: VocabularyItem) {
   ];
   return rules.find(([pattern])=>pattern.test(source))?.[1] || (item.category === 'phrase' ? '💬' : '🔎');
 }
-export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,next,random,notify,reviewingDue=false,onSaveImage}:{card?:VocabularyItem;index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void;reviewingDue?:boolean;onSaveImage:(itemId:string,dataUrl:string)=>void}) {
+export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advance,previous,next,random,notify,reviewingDue=false,onSaveImage}:{card?:VocabularyItem;vocabulary:VocabularyItem[];index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void;reviewingDue?:boolean;onSaveImage:(itemId:string,dataUrl:string)=>void}) {
   const [mode,setMode]=useState<'flashcard'|'image-first'|'image-choice'|'word-choice'>('flashcard');
   const [choice,setChoice]=useState<string|null>(null);
   const [revealed,setRevealed]=useState(false);
@@ -818,12 +818,8 @@ export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,
   const flip=()=>setFlipped(!flipped);
   const progress=total?Math.round((index+1)/total*100):0;
   const symbol=memorySymbol(card);
-  const distractors=Array.from(new Map([
-    ...([card,...([] as VocabularyItem[])]),
-  ].map(item=>[item.id,item])).values());
-  const candidates=(window as Window & {__studyVocabulary?:VocabularyItem[]}).__studyVocabulary || [card];
-  const pool=candidates.filter(item=>item.id!==card.id);
-  const shuffled=pool.sort((a,b)=>a.term.localeCompare(b.term)).slice(0,3);
+  const pool=vocabulary.filter(item=>item.id!==card.id);
+  const shuffled=[...pool].sort((a,b)=>a.term.localeCompare(b.term)).slice(0,3);
   const options=mode==='image-choice'
     ? [card,...shuffled].sort((a,b)=>a.term.localeCompare(b.term))
     : [card,...shuffled].sort((a,b)=>memorySymbol(a).localeCompare(memorySymbol(b)));
