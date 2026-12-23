@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const visualSource = await readFile(new URL('../../artifacts/english-exam-study/src/lib/memory-visuals.tsx', import.meta.url), 'utf8');
+const studySource = await readFile(new URL('../../artifacts/english-exam-study/src/pages/StudyPages.tsx', import.meta.url), 'utf8');
 const vocabulary = JSON.parse(await readFile(new URL('../../artifacts/english-exam-study/src/data/cet-vocabulary.json', import.meta.url), 'utf8'));
 const blockStart = visualSource.indexOf('const curatedAtlasSenses');
 const blockEnd = visualSource.indexOf('const wordAtlasIllustrations', blockStart);
@@ -46,4 +47,10 @@ test('user-uploaded images are supported by the shared visual component and take
   assert.match(visualSource, /kind === 'user'/);
   assert.match(visualSource, /setFailedUserImageUrl\(photo\.url\)/);
   assert.match(visualSource, /我的专属图片 · 本地保存/);
+});
+
+test('all study-card and image-choice views use the shared image fallback component', () => {
+  assert.match(studySource, /const visual=<MemoryVisual item=\{card\}\/>/);
+  assert.match(studySource, /<MemoryVisual item=\{item\} compact\/>/);
+  assert.doesNotMatch(studySource, /<img src=\{(?:card|item)\.memoryImage\}/);
 });
