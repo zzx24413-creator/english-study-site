@@ -380,10 +380,10 @@ export function PhotoVocabularyImport({ onSave, onClose }: {
             <div className="photo-row-fields">
               <div className="photo-field-grid">
                 <div className="field"><label htmlFor={`photo-term-${row.id}`} >{photoTr('英文单词或短语')}</label><input id={`photo-term-${row.id}`} value={row.term} onChange={event => updateRow(row.id, 'term', event.target.value)} placeholder="e.g. take part in" data-testid={`input-photo-term-${index}`}/></div>
-                <div className={`field ${row.checked && row.term.trim() && !row.meaningZh.trim() ? 'field-missing' : ''}`}><label htmlFor={`photo-meaning-${row.id}`}>中文释义</label><input id={`photo-meaning-${row.id}`} value={row.meaningZh} onChange={event => updateRow(row.id, 'meaningZh', event.target.value)} placeholder={photoTr('中文释义')} data-testid={`input-photo-meaning-${index}`}/>{row.checked && row.term.trim() && !row.meaningZh.trim() && <span className="photo-field-help">{photoTr('勾选保存前，请填写中文释义')}</span>}</div>
+                <div className={`field ${row.checked && row.term.trim() && !row.meaningZh.trim() ? 'field-missing' : ''}`}><label htmlFor={`photo-meaning-${row.id}`}>{photoTr('中文释义')}</label><input id={`photo-meaning-${row.id}`} value={row.meaningZh} onChange={event => updateRow(row.id, 'meaningZh', event.target.value)} placeholder={photoTr('中文释义')} data-testid={`input-photo-meaning-${index}`}/>{row.checked && row.term.trim() && !row.meaningZh.trim() && <span className="photo-field-help">{photoTr('勾选保存前，请填写中文释义')}</span>}</div>
               </div>
               <div className="photo-row-meta">
-                <label htmlFor={`photo-category-${row.id}`}>词条类型</label>
+                <label htmlFor={`photo-category-${row.id}`}>{photoTr('词条类型')}</label>
                 <select id={`photo-category-${row.id}`} value={row.category} onChange={event => updateRow(row.id, 'category', event.target.value)} data-testid={`select-photo-category-${index}`}><option value="word">{photoTr('单词')}</option><option value="phrase">{photoTr('短语')}</option></select>
                 <label className="photo-pos-label" htmlFor={`photo-pos-${row.id}`} >{photoTr('词性')}</label>
                 <input id={`photo-pos-${row.id}`} value={row.partOfSpeech} onChange={event => updateRow(row.id, 'partOfSpeech', event.target.value)} placeholder="Optional, e.g. noun, verb" data-testid={`input-photo-pos-${index}`}/>
