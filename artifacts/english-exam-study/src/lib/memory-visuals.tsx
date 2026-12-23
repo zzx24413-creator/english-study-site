@@ -135,38 +135,67 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
 const commonsPhotoCache = new Map<string, Promise<MemoryPhoto | undefined>>();
 
 function stripHtml(value: string): string {
-  return value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\\s+/g, ' ').trim();
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/\\s+/g, ' ')
+    .trim();
 }
 
-function findCommonsPhoto(term: string): Promise<MemoryPhoto | undefined> {
-  const cached = commonsPhotoCache.get(term);
+function normalizePhotoText(value: string): string[] {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\\s+/).filter(Boolean);
+}
+
+function findCommonsPhoto(term: string, meaningZh = ''): Promise<MemoryPhoto | undefined> {
+  const normalizedTerm = term.trim().toLowerCase();
+  const cached = commonsPhotoCache.get(normalizedTerm);
   if (cached) return cached;
 
   const lookup = (async (): Promise<MemoryPhoto | undefined> => {
+    // Search only ordinary English words/phrases. Avoid sending malformed or empty terms.
+    if (!/^[a-z][a-z -]{0,79}$/i.test(normalizedTerm)) return undefined;
+    const wantedTokens = normalizePhotoText(normalizedTerm);
+    if (!wantedTokens.length) return undefined;
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 7000);
     try {
       const params = new URLSearchParams({
         action: 'query',
         generator: 'search',
-        gsrsearch: `filemime:bitmap ${term}`,
+        gsrsearch: `filemime:bitmap "${normalizedTerm}"`,
         gsrnamespace: '6',
-        gsrlimit: '10',
+        gsrlimit: '12',
         prop: 'imageinfo',
         iiprop: 'url|extmetadata',
         iiurlwidth: '960',
         format: 'json',
         origin: '*',
       });
-      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
+        signal: controller.signal,
+      });
       if (!response.ok) return undefined;
       const data = await response.json();
       const pages = Object.values(data?.query?.pages || []) as Array<any>;
       for (const page of pages) {
-        const titleTokens = String(page.title || '').replace(/^File:/i, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ');
-        if (!titleTokens.includes(term)) continue;
         const info = page.imageinfo?.[0];
         const metadata = info?.extmetadata || {};
+        const title = String(page.title || '').replace(/^File:/i, '').replace(/_/g, ' ');
+        const searchable = [
+          title,
+          stripHtml(String(metadata.ObjectName?.value || '')),
+          stripHtml(String(metadata.ImageDescription?.value || '')),
+        ].join(' ');
+        const searchableTokens = normalizePhotoText(searchable);
+        // Every meaningful token must occur in the title or descriptive metadata.
+        if (!wantedTokens.every((token) => searchableTokens.includes(token))) continue;
+
         const license = stripHtml(String(metadata.LicenseShortName?.value || ''));
-        if (!/^(CC0|CC BY|CC BY-SA|Public domain)/i.test(license)) continue;
+        if (!/^(CC0|CC BY(?:-SA)?(?:\\s|$)|Public domain)/i.test(license)) continue;
         const url = info.thumburl || info.url;
         if (!url || !info.descriptionurl) continue;
         const author = stripHtml(String(metadata.Artist?.value || metadata.Credit?.value || 'Wikimedia Commons contributor'));
@@ -175,16 +204,18 @@ function findCommonsPhoto(term: string): Promise<MemoryPhoto | undefined> {
           sourceUrl: info.descriptionurl,
           author: author || 'Wikimedia Commons contributor',
           license,
-          alt: stripHtml(String(metadata.ObjectName?.value || page.title.replace(/^File:/i, '').replace(/_/g, ' '))),
+          alt: stripHtml(String(metadata.ObjectName?.value || title)),
         };
       }
     } catch {
-      // Network, CORS, or API failures deliberately fall back to the local visual.
+      // Network, timeout, CORS, or API failures fall back to the semantic illustration.
+    } finally {
+      window.clearTimeout(timeout);
     }
     return undefined;
   })();
 
-  commonsPhotoCache.set(term, lookup);
+  commonsPhotoCache.set(normalizedTerm, lookup);
   return lookup;
 }
 
@@ -219,7 +250,7 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
     setCommonsPhoto(undefined);
     setLookupFinished(Boolean(curatedPhoto));
     if (!curatedPhoto && term) {
-      findCommonsPhoto(term).then((result) => {
+      findCommonsPhoto(term, item.meaningZh).then((result) => {
         if (active) {
           setCommonsPhoto(result);
           setLookupFinished(true);
