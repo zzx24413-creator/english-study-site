@@ -141,15 +141,15 @@ function stripHtml(value: string): string {
     .replace(/&amp;/gi, '&')
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&quot;/gi, '"')
-    .replace(/\\s+/g, ' ')
+    .replace(/[ \t\r\n]+/g, ' ')
     .trim();
 }
 
 function normalizePhotoText(value: string): string[] {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\\s+/).filter(Boolean);
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/[ \t\r\n]+/).filter(Boolean);
 }
 
-function findCommonsPhoto(term: string, meaningZh = ''): Promise<MemoryPhoto | undefined> {
+function findCommonsPhoto(term: string): Promise<MemoryPhoto | undefined> {
   const normalizedTerm = term.trim().toLowerCase();
   const cached = commonsPhotoCache.get(normalizedTerm);
   if (cached) return cached;
@@ -195,7 +195,7 @@ function findCommonsPhoto(term: string, meaningZh = ''): Promise<MemoryPhoto | u
         if (!wantedTokens.every((token) => searchableTokens.includes(token))) continue;
 
         const license = stripHtml(String(metadata.LicenseShortName?.value || ''));
-        if (!/^(CC0|CC BY(?:-SA)?(?:\\s|$)|Public domain)/i.test(license)) continue;
+        if (!/^(CC0|CC BY(?:-SA)?(?:[ \t]|$)|Public domain)/i.test(license)) continue;
         const url = info.thumburl || info.url;
         if (!url || !info.descriptionurl) continue;
         const author = stripHtml(String(metadata.Artist?.value || metadata.Credit?.value || 'Wikimedia Commons contributor'));
@@ -250,7 +250,7 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
     setCommonsPhoto(undefined);
     setLookupFinished(Boolean(curatedPhoto));
     if (!curatedPhoto && term) {
-      findCommonsPhoto(term, item.meaningZh).then((result) => {
+      findCommonsPhoto(term).then((result) => {
         if (active) {
           setCommonsPhoto(result);
           setLookupFinished(true);
