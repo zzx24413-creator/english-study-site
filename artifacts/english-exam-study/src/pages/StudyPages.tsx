@@ -761,6 +761,13 @@ const uiText: Record<string, { en: string; ja: string }> = {
 };
 const tr = (value: string): string => { const language=uiLanguage(); return language==='zh-CN' ? value : (uiText[value]?.[language] || value); };
 const locale = () => uiLanguage();
+// Use local calendar dates consistently with the study logs created in App.tsx.
+const localDayKey = (date = new Date()) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 
 export function PageHeading({eyebrow,title,subtitle,action}: {eyebrow:string;title:string;subtitle:string;action?:ReactNode}) {
