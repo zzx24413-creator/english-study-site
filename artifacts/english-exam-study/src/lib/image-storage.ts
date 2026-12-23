@@ -12,43 +12,68 @@ const openImageDb = (): Promise<IDBDatabase> => new Promise((resolve, reject) =>
     const db = request.result;
     if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
   };
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => reject(request.error ?? new Error('无法打开图片存储'));
-  request.onblocked = () => reject(new Error('图片存储正在升级，请关闭其他打开的学习页面后重试'));
+  let settled = false;
+  request.onsuccess = () => {
+    const db = request.result;
+    db.onversionchange = () => db.close();
+    if (settled) { db.close(); return; }
+    settled = true;
+    resolve(db);
+  };
+  request.onerror = () => {
+    if (settled) return;
+    settled = true;
+    reject(request.error ?? new Error('无法打开图片存储'));
+  };
+  request.onblocked = () => {
+    if (settled) return;
+    settled = true;
+    reject(new Error('图片存储正在升级，请关闭其他打开的学习页面后重试'));
+  };
 });
 
 export const putMemoryImage = async (id: string, blob: Blob): Promise<void> => {
   const db = await openImageDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put({ id, blob } satisfies StoredImage);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('图片保存失败'));
-    tx.onabort = () => reject(tx.error ?? new Error('图片保存已取消'));
-  });
-  db.close();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ id, blob } satisfies StoredImage);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('图片保存失败'));
+      tx.onabort = () => reject(tx.error ?? new Error('图片保存已取消'));
+    });
+  } finally {
+    db.close();
+  }
 };
 
 export const getMemoryImage = async (id: string): Promise<Blob | null> => {
   const db = await openImageDb();
-  const result = await new Promise<StoredImage | undefined>((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id);
-    request.onsuccess = () => resolve(request.result as StoredImage | undefined);
-    request.onerror = () => reject(request.error ?? new Error('读取图片失败'));
-  });
-  db.close();
-  return result?.blob ?? null;
+  try {
+    const result = await new Promise<StoredImage | undefined>((resolve, reject) => {
+      const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id);
+      request.onsuccess = () => resolve(request.result as StoredImage | undefined);
+      request.onerror = () => reject(request.error ?? new Error('读取图片失败'));
+    });
+    return result?.blob ?? null;
+  } finally {
+    db.close();
+  }
 };
 
 export const removeMemoryImage = async (id: string): Promise<void> => {
   const db = await openImageDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('删除图片失败'));
-  });
-  db.close();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('删除图片失败'));
+      tx.onabort = () => reject(tx.error ?? new Error('删除图片已取消'));
+    });
+  } finally {
+    db.close();
+  }
 };
 
 export const dataUrlToBlob = async (dataUrl: string): Promise<Blob> => {
