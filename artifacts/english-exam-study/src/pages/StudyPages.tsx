@@ -60,7 +60,7 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "“千里之行，始于足下。”": {
     "en": "“A journey of a thousand miles begins with a single step.”",
-    "ja": "“A journey of a thousand miles begins with a single step.”"
+    "ja": "「千里の道も一歩から。」"
   },
   "— 送给今天的自己": {
     "en": "— A note to your future self",
