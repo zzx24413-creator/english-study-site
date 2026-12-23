@@ -940,3 +940,17 @@ html[data-theme="dark"] .memory-visual-scene-business,html[data-theme="dark"] .m
 html[data-theme="dark"] .memory-visual-scene-water,html[data-theme="dark"] .memory-visual-scene-weather{background:linear-gradient(145deg,#24465d,#1d3548)}
 html[data-theme="dark"] .memory-visual-scene-art,html[data-theme="dark"] .memory-visual-scene-culture{background:linear-gradient(145deg,#4b3450,#38293f)}
 @media(max-width:600px){.visual-answer-option{min-height:128px}.visual-answer-option .memory-visual,.visual-answer-option img{height:90px;min-height:90px}}
+
+/* Study data backup and restore */
+.data-backup-panel { grid-template-columns:44px minmax(0,1fr); }
+.backup-actions { grid-column:2; display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; width:100%; max-width:none; }
+.backup-actions .button { min-height:42px; }
+.backup-import-button { position:relative; overflow:hidden; cursor:pointer; }
+.backup-import-button input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.backup-storage-note { color:#bd6b2d !important; font-weight:700; }
+html[data-theme="dark"] .backup-storage-note { color:#f0b36e !important; }
+@media(max-width:700px) {
+  .data-backup-panel { grid-template-columns:36px minmax(0,1fr); }
+  .backup-actions { grid-column:1/-1; flex-direction:column; }
+  .backup-actions .button { width:100%; }
+}
