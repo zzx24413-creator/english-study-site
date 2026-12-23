@@ -251,7 +251,7 @@ function StudyApp() {
       setImageMigrationReady(true);
     };
     void migrateAndLoadImages().catch(() => setImageMigrationReady(true));
-    return () => { cancelled = true; };
+    return () => { cancelled = true; objectUrls.forEach(URL.revokeObjectURL); };
   }, []);
   useEffect(() => { if (!imageMigrationReady || !storageWritable) return; try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setStorageWritable(false); setToast(copy.storageError); } }, [data, storageWritable, imageMigrationReady]);
   useEffect(() => { if (!storageWritable) setToast(copy.storageError); }, [storageWritable, copy.storageError]);
