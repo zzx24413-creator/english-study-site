@@ -830,24 +830,38 @@ export function MistakesPage({mistakes,vocabulary,onRetry}:{mistakes:MistakeReco
 
 export function ExamPage({active,seconds,duration,mode,questions,answers,setAnswers,start,finish,result,review}:{active:boolean;seconds:number;duration:number;mode:'course'|'cet4'|'cet6';questions:Exercise[];answers:(string|null)[];setAnswers:(v:(string|null)[])=>void;start:(level?:'course'|'cet4'|'cet6')=>void;finish:()=>void;result:ExamResult|null;review:UserAnswer[]}) {
   const [showReview,setShowReview]=useState(false);
+  const [currentIndex,setCurrentIndex]=useState(0);
   const answered=answers.filter(Boolean).length;
   const timer=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;
-  const title=mode==='cet4'?'CET-4 四级词汇模拟卷':mode==='cet6'?'CET-6 六级词汇模拟卷':'课本词汇模拟练习';
+  const title=mode==='cet4'?'CET-4 四级词汇专项练习':mode==='cet6'?'CET-6 六级词汇专项练习':'课本词汇练习';
+  const current=questions[currentIndex];
+  const submit=()=>{const missing=answers.length-answered;if(missing>0&&!window.confirm(`还有 ${missing} 题未作答，确定现在交卷吗？`))return;finish();};
   return <>
     <PageHeading eyebrow="模拟考试" title="模拟卷与专项练习" subtitle="按当前学习目标选择练习，完成后查看答案和解析。"/>
     {active ? <div className="panel panel-pad">
-      <div className="section-head"><div><div className="eyebrow">{title} · 考试进行中</div><h2 className="section-title">已完成 {answered} / {questions.length} 题</h2></div><div className="timer">{timer}</div></div>
+      <div className="section-head"><div><div className="eyebrow">{title} · 考试进行中</div><h2 className="section-title">已完成 {answered} / {questions.length} 题</h2></div><div className="timer" role="timer" aria-live="off">{timer}</div></div>
       <div className="progress-line"><span style={{width:`${answered/Math.max(1,questions.length)*100}%`}}/></div>
-      <div className="grid" style={{gap:14,marginTop:22}}>{questions.map((q,i)=><div className="review-item" key={`${q.prompt}-${i}`}><strong>{i+1}. {q.prompt}</strong><div className="option-list" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))',marginTop:10}}>{q.options.map(option=><button key={option} className={`option ${answers[i]===option?'correct':''}`} style={{padding:10}} onClick={()=>setAnswers(answers.map((v,j)=>i===j?option:v))}>{option}</button>)}</div></div>)}</div>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:20}}><span className="page-subtitle">提交前可以随时修改答案。</span><button className="button" onClick={finish}>提交试卷 <ArrowRight/></button></div>
+      <div className="exam-workspace">
+        <aside className="exam-question-nav" aria-label="试题导航">
+          <strong>答题卡</strong>
+          <div className="exam-question-grid">{questions.map((_,i)=><button type="button" key={i} className={`exam-question-number ${answers[i]?'answered':''} ${currentIndex===i?'current':''}`} onClick={()=>setCurrentIndex(i)} aria-label={`第 ${i+1} 题${answers[i]?'，已作答':'，未作答'}`} aria-current={currentIndex===i?'step':undefined}>{i+1}</button>)}</div>
+          <div className="exam-question-legend"><span><i className="answered-dot"/>已作答</span><span><i className="current-dot"/>当前题</span></div>
+        </aside>
+        <section className="exam-current-question" aria-live="polite">
+          {current&&<><div className="question-top"><span>{current.section||'综合练习'}</span><span>第 {currentIndex+1} / {questions.length} 题</span></div><div className="question-prompt">{current.prompt}</div><div className="option-list">{current.options.map((option,i)=><button type="button" key={option} className={`option ${answers[currentIndex]===option?'correct':''}`} onClick={()=>setAnswers(answers.map((v,j)=>j===currentIndex?option:v))}><span className="option-letter">{String.fromCharCode(65+i)}</span>{option}{answers[currentIndex]===option&&<Check size={17}/>}</button>)}</div></>}
+          <div className="exam-page-actions"><button type="button" className="button secondary" disabled={currentIndex===0} onClick={()=>setCurrentIndex(i=>Math.max(0,i-1))}><ArrowLeft/> 上一题</button><button type="button" className="button secondary" disabled={currentIndex>=questions.length-1} onClick={()=>setCurrentIndex(i=>Math.min(questions.length-1,i+1))}>下一题 <ArrowRight/></button></div>
+        </section>
+      </div>
+      <div className="exam-submit-row"><span className="page-subtitle">可通过答题卡返回修改；未作答题目不会自动补答。</span><button className="button" onClick={submit}>检查并交卷 <ArrowRight/></button></div>
     </div> : result ? <div className="panel panel-pad">
       <div className="eyebrow">{title} · {new Date(result.date).toLocaleString(locale())}</div>
       <div className="section-head"><div><h2 className="section-title" style={{fontSize:30}}>{result.score} <span style={{color:'#9ba394'}}>/ {result.total}</span></h2><p className="page-subtitle">{result.score/result.total>=.8?'成绩不错！继续保持。':'看看解析，找到下一步提升方向。'} · 用时 {Math.floor(result.seconds/60)} 分钟</p></div><button className="button" onClick={()=>start(mode)}>再测一次</button></div>
       <button className="button secondary small" onClick={()=>setShowReview(!showReview)}>{showReview?'收起答案解析':'查看答案解析'} <ArrowRight/></button>
       {showReview&&<div className="exam-review">{review.map((r,i)=><div className="review-item" key={i}><strong>{i+1}. {r.prompt}</strong><p>你的答案：{r.selected} · 正确答案：{r.answer}</p><span>{r.explanation}</span></div>)}</div>}
     </div> : <div className="grid two-col">
-      <div className="panel panel-pad"><div className="eyebrow">日常巩固 · 10 题 · 10 分钟</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>课本词汇模拟练习</h2><p className="page-subtitle">从当前课本词库中抽题，适合日常检查掌握情况。</p><button className="button" style={{marginTop:18}} onClick={()=>start('course')}><GraduationCap/> 开始练习</button></div>
-      <div className="panel panel-pad"><div className="eyebrow">CET MOCK PAPERS</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>四六级词汇专项模拟卷</h2><p className="page-subtitle">每份 20 道随机词汇题，限时 20 分钟。根据词汇表自动组卷，非官方历年真题。</p><div className="cet-exam-choice-grid"><button className="cet-exam-choice" onClick={()=>start('cet4')}><span>CET-4</span><strong>大学英语四级</strong><small>20 题 · 20 分钟</small></button><button className="cet-exam-choice" onClick={()=>start('cet6')}><span>CET-6</span><strong>大学英语六级</strong><small>20 题 · 20 分钟</small></button></div></div>
+      <div className="panel panel-pad"><div className="eyebrow">日常巩固 · 10 题 · 10 分钟</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>课本词汇专项练习</h2><p className="page-subtitle">从当前课本词库中抽题，适合日常检查掌握情况。</p><button className="button" style={{marginTop:18}} onClick={()=>start('course')}><GraduationCap/> 开始练习</button></div>
+      <div className="panel panel-pad"><div className="eyebrow">CET MOCK PAPERS</div><h2 className="section-title" style={{fontSize:25,marginBottom:10}}>四六级词汇专项模拟卷</h2><p className="page-subtitle">当前提供词汇专项练习：每份 20 道随机题，限时 20 分钟。它不是完整四六级笔试，也不是官方历年真题。</p><div className="cet-exam-choice-grid"><button className="cet-exam-choice" onClick={()=>start('cet4')}><span>CET-4</span><strong>大学英语四级</strong><small>20 题 · 20 分钟</small></button><button className="cet-exam-choice" onClick={()=>start('cet6')}><span>CET-6</span><strong>大学英语六级</strong><small>20 题 · 20 分钟</small></button></div></div>
+      <div className="panel panel-pad cet-format-panel"><div className="eyebrow">正式考试结构参考</div><h2 className="section-title">完整试卷将按四大部分建设</h2><div className="cet-format-grid"><div><strong>写作</strong><span>短文写作 · 15%</span></div><div><strong>听力理解</strong><span>新闻 / 对话 / 篇章 · 约 25%</span></div><div><strong>阅读理解</strong><span>选词 / 匹配 / 仔细阅读 · 约 35%</span></div><div><strong>翻译</strong><span>汉译英段落 · 15%</span></div></div><p className="page-subtitle">正式考试时长：四级约 125 分钟，六级约 130 分钟。完整仿真卷会加入分模块计时、听力材料、主观题作答和分项分析。</p></div>
     </div>}
   </>;
 }
