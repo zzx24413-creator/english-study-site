@@ -1016,3 +1016,28 @@ html[data-theme="dark"] .memory-photo-visual{border-color:#3a5270}
   .memory-photo-visual.is-compact{min-height:90px}
   .visual-answer-option .memory-photo-visual,.visual-answer-option .memory-photo-visual>img{height:90px;min-height:90px}
 }
+
+
+/* Image-memory learning bridge: connect picture cue, meaning and usage. */
+.memory-bridge-word{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
+.memory-bridge-word h3{margin:0}
+.memory-bridge-word>span{padding:4px 9px;border-radius:20px;background:#e8f1fc;color:#6384a9;font-size:11px;font-weight:700}
+.image-memory-reveal .memory-bridge-meaning{margin:8px 0 14px;font-size:17px;font-weight:700;color:#355b83}
+.memory-bridge-cue{display:flex;align-items:center;gap:13px;padding:13px 15px;margin:12px 0;border:1px solid #d9e8f8;border-radius:14px;background:#fff;text-align:left}
+.memory-bridge-emoji{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:13px;background:#edf5ff;font-size:28px}
+.memory-bridge-cue>div{min-width:0}
+.memory-bridge-cue small,.memory-bridge-example>small{display:block;margin-bottom:4px;color:#7792b2;font-size:10px;font-weight:800;letter-spacing:.04em}
+.memory-bridge-cue strong{color:#315f91;font-size:14px}
+.memory-bridge-cue p{margin:4px 0 0;color:#71849a;font-size:12px;line-height:1.65}
+.memory-bridge-cue b{color:#376fae}
+.memory-bridge-example{padding:12px 14px;margin:12px 0;border-radius:13px;background:#edf5ff;text-align:left}
+.memory-bridge-example>p{margin:5px 0 0;color:#405e7e;font-size:13px;line-height:1.65}
+.memory-bridge-example .memory-bridge-example-zh{color:#8192a6;font-size:12px}
+html[data-theme="dark"] .memory-bridge-word>span{background:#29486b;color:#b8d1ef}
+html[data-theme="dark"] .image-memory-reveal .memory-bridge-meaning{color:#d4e5f8}
+html[data-theme="dark"] .memory-bridge-cue{background:#1d3049;border-color:#3a5473}
+html[data-theme="dark"] .memory-bridge-emoji{background:#29415f}
+html[data-theme="dark"] .memory-bridge-cue strong{color:#d2e5fa}
+html[data-theme="dark"] .memory-bridge-cue p,html[data-theme="dark"] .memory-bridge-example>p{color:#b0c2d8}
+html[data-theme="dark"] .memory-bridge-example{background:#1e3450}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .memory-bridge-cue{background:#1d3049;border-color:#3a5473}html[data-theme="system"] .memory-bridge-example{background:#1e3450}}
