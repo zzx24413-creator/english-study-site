@@ -132,6 +132,35 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
 };
 
 // Every vocabulary item gets an on-demand Commons lookup. Results are cached per session.
+
+type MemoryAsset = MemoryPhoto & { kind?: 'photo' | 'illustration' };
+
+// 第一批精选词光插画：仅使用与 CET 词义明确对应、且词光索引确认存在媒体文件的词条。
+// 插画由 Word Atlas contributors 发布，按 CC BY 4.0 使用；页面展示作者、来源和许可。
+const wordAtlasIllustrations: Record<string, MemoryAsset> = Object.fromEntries(
+  [
+    'library', 'clothes', 'body', 'born', 'juice', 'river', 'horse', 'lunch',
+    'elephant', 'town', 'picture', 'child', 'hat', 'hotel', 'nose', 'postcard',
+    'pet', 'fire', 'doctor', 'pizza', 'student', 'gym', 'guitar', 'sun',
+    'banana', 'camera', 'menu', 'door', 'smile', 'room', 'newspaper', 'boat',
+    'hospital', 'city', 'pig', 'football', 'station', 'plane', 'supermarket',
+    'kitchen', 'music', 'question', 'coffee', 'teacher', 'flower', 'house',
+    'water', 'bread', 'idea', 'tree', 'clock', 'chair', 'train', 'car',
+    'key', 'bank', 'computer', 'money', 'bird', 'mountain', 'book', 'rain',
+    'tool', 'brain', 'anger',
+  ].map((id) => [
+    id,
+    {
+      kind: 'illustration' as const,
+      url: `https://0xlei.tech/words/atlas/img/${id}.webp`,
+      sourceUrl: `https://github.com/designfuchen/word-atlas/blob/main/public/atlas/img/${id}.webp`,
+      author: 'Word Atlas contributors',
+      license: 'CC BY 4.0',
+      alt: `Word Atlas 为英文单词 ${id} 制作的记忆插画`,
+    },
+  ]),
+);
+
 const commonsPhotoCache = new Map<string, Promise<MemoryPhoto | undefined>>();
 
 function stripHtml(value: string): string {
@@ -241,15 +270,17 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   const visual = getMemoryVisual(item);
   const term = item.term.trim().toLowerCase();
   const curatedPhoto = getMemoryPhoto(item);
-  const [commonsPhoto, setCommonsPhoto] = useState<MemoryPhoto | undefined>();
+  const atlasIllustration = wordAtlasIllustrations[term];
+  const curatedAsset = curatedPhoto || atlasIllustration;
+  const [commonsPhoto, setCommonsPhoto] = useState<MemoryAsset | undefined>();
   const [photoFailed, setPhotoFailed] = useState(false);
-  const [lookupFinished, setLookupFinished] = useState(Boolean(curatedPhoto));
+  const [lookupFinished, setLookupFinished] = useState(Boolean(curatedAsset));
   useEffect(() => {
     let active = true;
     setPhotoFailed(false);
     setCommonsPhoto(undefined);
-    setLookupFinished(Boolean(curatedPhoto));
-    if (!curatedPhoto && term) {
+    setLookupFinished(Boolean(curatedAsset));
+    if (!curatedAsset && term) {
       findCommonsPhoto(term).then((result) => {
         if (active) {
           setCommonsPhoto(result);
@@ -258,16 +289,16 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
       });
     }
     return () => { active = false; };
-  }, [term, curatedPhoto?.url]);
+  }, [term, curatedAsset?.url]);
 
-  const photo = curatedPhoto || commonsPhoto;
+  const photo = curatedAsset || commonsPhoto;
 
   if (photo && !photoFailed) {
     return (
-      <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}真实图片`}>
+      <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}${photo.kind === 'illustration' ? '记忆插画' : '真实图片'}`}>
         <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => setPhotoFailed(true)} />
         <div className="memory-photo-caption">
-          <span><strong>{item.term}</strong><small>真实照片 · {photo.license} · {photo.author}</small></span>
+          <span><strong>{item.term}</strong><small>{photo.kind === 'illustration' ? '词光记忆插画' : '真实照片'} · {photo.license} · {photo.author}</small></span>
           <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>
         </div>
       </div>
