@@ -652,7 +652,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .cet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 12px}
 .cet-toolbar .search-wrap{flex:1;max-width:520px}
 .cet-word-list{display:grid;gap:8px}
-.cet-word-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(180px,2fr) auto;align-items:center;gap:18px;padding:14px 17px;border:1px solid #e7edf5;border-radius:13px;background:#fff}
+.cet-word-row{display:grid;grid-template-columns:76px minmax(120px,.9fr) minmax(180px,2fr) auto;align-items:center;gap:14px;padding:14px 17px;border:1px solid #e7edf5;border-radius:13px;background:#fff}
+.cet-word-visual{width:76px;min-width:76px;overflow:hidden;border-radius:12px}.cet-word-visual .memory-visual{min-height:76px;height:76px;border-radius:12px}.cet-word-visual .memory-visual-emoji{width:46px;height:46px;font-size:29px;border-radius:14px}.cet-word-visual .memory-visual-label{display:none}.cet-word-visual .memory-visual-orbit-one{width:90px;height:90px;right:-35px;top:-38px}.cet-word-visual .memory-visual-orbit-two{width:54px;height:54px;left:-20px;bottom:-26px}.cet-word-visual .memory-visual-spark{font-size:12px}
 .cet-word-main{display:flex;flex-direction:column;gap:4px}
 .cet-word-main strong{font-size:16px;color:#243e5f}
 .cet-word-main span{font-size:11px;color:#96a4b5}
@@ -668,7 +669,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  .cet-hero h2{font-size:20px}
  .cet-level-tabs{gap:9px}
  .cet-level-tabs button{padding:14px}
- .cet-word-row{grid-template-columns:1fr auto;gap:8px 12px;padding:13px}
+ .cet-word-row{grid-template-columns:58px minmax(0,1fr) auto;gap:8px 10px;padding:11px}.cet-word-visual{width:58px;min-width:58px;grid-column:1;grid-row:1 / span 2}.cet-word-visual .memory-visual{min-height:58px;height:58px}.cet-word-visual .memory-visual-emoji{width:38px;height:38px;font-size:24px}.cet-word-main{grid-column:2;grid-row:1}.cet-word-row p{grid-column:2/-1;grid-row:2}.cet-word-actions{grid-column:3;grid-row:1}
  .cet-word-row p{grid-column:1/-1;grid-row:2}
  .cet-word-actions{grid-column:2;grid-row:1}
  .cet-word-actions .button{font-size:11px;padding:7px 9px}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 
 const visualSource = await readFile(new URL('../../artifacts/english-exam-study/src/lib/memory-visuals.tsx', import.meta.url), 'utf8');
 const studySource = await readFile(new URL('../../artifacts/english-exam-study/src/pages/StudyPages.tsx', import.meta.url), 'utf8');
@@ -58,4 +59,20 @@ test('all study-card and image-choice views use the shared image fallback compon
 test('illustration sense matching is conservative and never accepts reverse substring matches', () => {
   assert.match(visualSource, /return Boolean\(meaning && sense && meaning\.includes\(sense\)\)/);
   assert.doesNotMatch(visualSource, /sense\.includes\(meaning\)/);
+});
+
+
+test('every CET vocabulary row includes a local visual fallback without launching mass photo searches', () => {
+  assert.ok(studySource.includes(`<MemoryVisual item={{term:word.term,meaningZh:word.meaning,imageCategory:word.category,category:'word'}} compact allowPhotoLookup={false}/>`), 'CET rows must render the shared visual with local-only fallback');
+  assert.match(visualSource, /allowPhotoLookup = true/);
+  assert.match(visualSource, /allowPhotoLookup && !activeUploadedPhoto/);
+});
+
+test('image coverage audit accounts for every CET vocabulary entry without treating unverified remote lookups as images', () => {
+  const output = execFileSync(process.execPath, [new URL('../audit-word-image-coverage.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  const report = JSON.parse(output);
+  assert.equal(report.totalWords, 5276);
+  assert.equal(report.cet4Words + report.cet6Words, 5276);
+  assert.equal(Object.values(report.staticAssetCounts).reduce((sum, count) => sum + count, 0), 5276);
+  assert.equal(report.outputMode, 'stdout');
 });
