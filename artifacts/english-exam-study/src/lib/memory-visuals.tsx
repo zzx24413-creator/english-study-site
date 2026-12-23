@@ -133,33 +133,81 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
 
 // Every vocabulary item gets an on-demand Commons lookup. Results are cached per session.
 
-type MemoryAsset = MemoryPhoto & { kind?: 'photo' | 'illustration' };
+type MemoryAsset = MemoryPhoto & { kind?: 'photo' | 'illustration'; senseLabel?: string };
 
-// 第一批精选词光插画：仅使用与 CET 词义明确对应、且词光索引确认存在媒体文件的词条。
-// 插画由 Word Atlas contributors 发布，按 CC BY 4.0 使用；页面展示作者、来源和许可。
+// 词光插画清单：每张图绑定一个明确的中文义项，避免多义词错配。
+// 资源来自 Word Atlas，按 CC BY 4.0 使用；页面展示署名、许可和原始文件链接。
+const curatedAtlasSenses: Array<[string, string]> = [
+  ['library', '图书馆'], ['clothes', '衣服'], ['body', '身体'], ['born', '出生'],
+  ['juice', '果汁'], ['river', '河流'], ['horse', '马'], ['lunch', '午饭'],
+  ['elephant', '大象'], ['town', '城镇'], ['picture', '图片'], ['child', '孩子'],
+  ['hat', '帽子'], ['hotel', '酒店'], ['nose', '鼻子'], ['postcard', '明信片'],
+  ['pet', '宠物'], ['fire', '火'], ['doctor', '医生'], ['pizza', '比萨饼'],
+  ['student', '学生'], ['gym', '健身房'], ['guitar', '吉他'], ['sun', '太阳'],
+  ['banana', '香蕉'], ['camera', '照相机'], ['menu', '菜单'], ['door', '门'],
+  ['smile', '笑'], ['room', '房间'], ['newspaper', '报纸'], ['boat', '船'],
+  ['hospital', '医院'], ['city', '城市'], ['pig', '猪'], ['football', '足球'],
+  ['station', '车站'], ['plane', '飞机'], ['supermarket', '超级市场'],
+  ['kitchen', '厨房'], ['music', '音乐'], ['question', '问题'], ['coffee', '咖啡'],
+  ['teacher', '教师'], ['flower', '花朵'], ['house', '房子'], ['water', '水'],
+  ['bread', '面包'], ['idea', '想法'], ['tree', '树'], ['clock', '时钟'],
+  ['chair', '椅子'], ['train', '列车'], ['car', '车'], ['key', '钥匙'],
+  ['bank', '银行'], ['computer', '计算机'], ['money', '钱'], ['bird', '鸟'],
+  ['mountain', '山'], ['book', '书籍'], ['rain', '雨'], ['tool', '工具'],
+  ['brain', '大脑'], ['anger', '愤怒'],
+  ['time', '时间'], ['year', '年'], ['world', '世界'], ['job', '工作'],
+  ['author', '作者'], ['food', '食物'], ['hour', '小时'], ['market', '市场'],
+  ['animal', '动物'], ['hand', '手'], ['art', '艺术'], ['sleep', '睡眠'],
+  ['professor', '教授'], ['community', '社区'], ['store', '商店'], ['list', '清单'],
+  ['plant', '植物'], ['career', '职业'], ['decade', '十年'], ['earth', '地球'],
+  ['night', '夜晚'], ['air', '空气'], ['period', '一段时间'], ['television', '电视'],
+  ['disease', '疾病'], ['street', '街道'], ['sport', '体育运动'], ['message', '消息'],
+  ['president', '总统'], ['heart', '心脏'], ['climate', '气候'], ['drink', '喝'],
+  ['trade', '交易'], ['exercise', '锻炼'], ['drug', '药'], ['bill', '账单'],
+  ['moment', '时刻'], ['weather', '天气'], ['morning', '早晨'], ['summer', '夏天'],
+  ['passenger', '乘客'], ['forest', '森林'], ['mail', '邮件'], ['pain', '痛苦'],
+  ['cell', '细胞'], ['dinner', '正餐'], ['radio', '收音机'], ['diet', '饮食'],
+  ['sugar', '糖'], ['ocean', '海洋'], ['vehicle', '交通工具'], ['park', '公园'],
+  ['nurse', '护士'], ['dog', '狗'], ['seat', '座位'], ['signal', '信号'],
+  ['bus', '公共汽车'], ['table', '桌子'], ['airport', '机场'], ['planet', '行星'],
+  ['blood', '血'], ['engineer', '工程师'], ['secretary', '秘书'], ['switch', '开关'],
+  ['cure', '治愈'], ['lawyer', '律师'], ['shoe', '鞋子'], ['fish', '鱼'],
+  ['afternoon', '下午'], ['meat', '肉类'], ['star', '星'], ['loan', '贷款'],
+  ['breakfast', '早饭'], ['evening', '傍晚'], ['cash', '现金'], ['gene', '基因'],
+  ['athlete', '运动员'], ['email', '电子邮件'], ['salary', '薪水'],
+  ['satellite', '卫星'], ['telephone', '电话'], ['earthquake', '地震'],
+  ['actor', '演员'], ['egg', '蛋'], ['winter', '冬季'], ['weekend', '周末'],
+  ['bed', '床'], ['plastic', '塑料'], ['symptom', '症状'], ['protein', '蛋白质'],
+  ['continent', '大陆'], ['highway', '公路'], ['document', '文档'],
+  ['apartment', '公寓'], ['plate', '盘子'], ['coach', '教练'], ['skin', '皮肤'],
+  ['wind', '风'],
+];
+
 const wordAtlasIllustrations: Record<string, MemoryAsset> = Object.fromEntries(
-  [
-    'library', 'clothes', 'body', 'born', 'juice', 'river', 'horse', 'lunch',
-    'elephant', 'town', 'picture', 'child', 'hat', 'hotel', 'nose', 'postcard',
-    'pet', 'fire', 'doctor', 'pizza', 'student', 'gym', 'guitar', 'sun',
-    'banana', 'camera', 'menu', 'door', 'smile', 'room', 'newspaper', 'boat',
-    'hospital', 'city', 'pig', 'football', 'station', 'plane', 'supermarket',
-    'kitchen', 'music', 'question', 'coffee', 'teacher', 'flower', 'house',
-    'water', 'bread', 'idea', 'tree', 'clock', 'chair', 'train', 'car',
-    'key', 'bank', 'computer', 'money', 'bird', 'mountain', 'book', 'rain',
-    'tool', 'brain', 'anger',
-  ].map((id) => [
+  curatedAtlasSenses.map(([id, senseLabel]) => [
     id,
     {
       kind: 'illustration' as const,
+      senseLabel,
       url: `https://0xlei.tech/words/atlas/img/${id}.webp`,
       sourceUrl: `https://github.com/designfuchen/word-atlas/blob/main/public/atlas/img/${id}.webp`,
       author: 'Word Atlas contributors',
       license: 'CC BY 4.0',
-      alt: `Word Atlas 为英文单词 ${id} 制作的记忆插画`,
+      alt: `Word Atlas 英文单词 ${id} 的记忆插画，对应词义：${senseLabel}`,
     },
   ]),
 );
+
+function normalizeMeaning(value: string): string {
+  return value.replace(/[，,、；;：:\s]/g, '').toLowerCase();
+}
+
+function matchesIllustrationSense(meaningZh: string, senseLabel?: string): boolean {
+  if (!senseLabel) return false;
+  const meaning = normalizeMeaning(meaningZh);
+  const sense = normalizeMeaning(senseLabel);
+  return Boolean(meaning && sense && (meaning.includes(sense) || sense.includes(meaning)));
+}
 
 const commonsPhotoCache = new Map<string, Promise<MemoryPhoto | undefined>>();
 
@@ -271,19 +319,20 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   const term = item.term.trim().toLowerCase();
   const curatedPhoto = getMemoryPhoto(item);
   const atlasIllustration = wordAtlasIllustrations[term];
-  const curatedAsset = curatedPhoto || atlasIllustration;
+  const matchingAtlasIllustration = atlasIllustration && matchesIllustrationSense(item.meaningZh, atlasIllustration.senseLabel) ? atlasIllustration : undefined;
+  const curatedAsset = curatedPhoto || matchingAtlasIllustration;
   const [commonsPhoto, setCommonsPhoto] = useState<MemoryAsset | undefined>();
   const [photoFailed, setPhotoFailed] = useState(false);
   const [failedAtlasUrl, setFailedAtlasUrl] = useState<string | undefined>();
-  const atlasPhotoFailed = Boolean(atlasIllustration && atlasIllustration.url === failedAtlasUrl);
+  const atlasPhotoFailed = Boolean(matchingAtlasIllustration && matchingAtlasIllustration.url === failedAtlasUrl);
   const [lookupFinished, setLookupFinished] = useState(Boolean(curatedAsset));
   useEffect(() => {
     let active = true;
     setPhotoFailed(false);
     setCommonsPhoto(undefined);
-    const hasWorkingCuratedAsset = Boolean(curatedPhoto || (atlasIllustration && !atlasPhotoFailed));
+    const hasWorkingCuratedAsset = Boolean(curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed));
     setLookupFinished(hasWorkingCuratedAsset);
-    if (!curatedPhoto && (!atlasIllustration || atlasPhotoFailed) && term) {
+    if (!curatedPhoto && (!matchingAtlasIllustration || atlasPhotoFailed) && term) {
       findCommonsPhoto(term).then((result) => {
         if (active) {
           setCommonsPhoto(result);
@@ -292,16 +341,16 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
       });
     }
     return () => { active = false; };
-  }, [term, curatedPhoto?.url, atlasIllustration?.url, atlasPhotoFailed]);
+  }, [term, item.meaningZh, curatedPhoto?.url, matchingAtlasIllustration?.url, atlasPhotoFailed]);
 
-  const photo = curatedPhoto || (atlasIllustration && !atlasPhotoFailed ? atlasIllustration : commonsPhoto);
+  const photo = curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed ? matchingAtlasIllustration : commonsPhoto);
 
   if (photo && !photoFailed) {
     return (
       <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}${photo.kind === 'illustration' ? '记忆插画' : '真实图片'}`}>
         <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => { if (photo.kind === 'illustration') setFailedAtlasUrl(photo.url); else setPhotoFailed(true); }} />
         <div className="memory-photo-caption">
-          <span><strong>{item.term}</strong><small>{photo.kind === 'illustration' ? <>词光记忆插画 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Word Atlas contributors</> : <>真实照片 · {photo.license} · {photo.author}</>}</small></span>
+          <span><strong>{item.term}</strong><small>{photo.kind === 'illustration' ? <>词光记忆插画 · 对应词义：{photo.senseLabel} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Word Atlas contributors</> : <>真实照片 · {photo.license} · {photo.author}</>}</small></span>
           <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>
         </div>
       </div>
