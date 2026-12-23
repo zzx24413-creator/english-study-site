@@ -2,9 +2,10 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import { BarChart3, BookOpen, Bookmark, GraduationCap, Home, ListChecks, NotebookPen, Settings } from 'lucide-react';
 import type { PhotoVocabularyDraft } from '@/components/PhotoVocabularyImport';
+import cetData from '@/data/cet-vocabulary.json';
 import {
   EmptyState, ExamPage, HomePage, MistakesPage, PracticePage, StatsPage, StudyPage,
-  VocabularyModal, VocabularyPage,
+  VocabularyModal, VocabularyPage, CETVocabularyPage,
 } from '@/pages/StudyPages';
 
 type VocabularyItem = {
@@ -17,6 +18,7 @@ type ExamResult = { date: string; score: number; total: number; seconds: number 
 type SavedData = { vocabulary: VocabularyItem[]; mistakes: MistakeRecord[]; logs: StudyLog[]; exams: ExamResult[] };
 type Exercise = { section: string; prompt: string; answer: string; options: string[]; explanation: string; itemId?: string };
 type UserAnswer = { prompt: string; selected: string; answer: string; explanation: string };
+type CETWord = { term:string; meaning:string; phonetic:string; six:boolean; frequency:number; cefr:string; category:string; spelling:string };
 
 const seedRows: Array<[string, string, string, string, string]> = [
   ['plague','瘟疫；困扰','noun / verb','The town was hit by a terrible plague.','小镇遭遇了一场可怕的瘟疫。'],
@@ -95,14 +97,14 @@ const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
   '/': { label:'今日', icon:Home }, '/study': { label:'单词学习', icon:BookOpen },
   '/practice': { label:'练习巩固', icon:ListChecks }, '/mistakes': { label:'错题复习', icon:Bookmark },
   '/mock-exam': { label:'模拟考试', icon:GraduationCap }, '/stats': { label:'学习统计', icon:BarChart3 },
-  '/vocabulary': { label:'我的词库', icon:NotebookPen },
+  '/vocabulary': { label:'我的词库', icon:NotebookPen }, '/cet-vocabulary': { label:'四级 / 六级', icon:GraduationCap },
 };
 
 type Language = 'zh-CN' | 'en' | 'ja';
 const languageKey = 'english-study-language';
 const shellCopy: Record<Language, Record<string, string>> = {
-  'zh-CN': { today:'今日', study:'单词学习', practice:'练习巩固', mistakes:'错题复习', exam:'模拟考试', stats:'学习统计', vocabulary:'我的词库', space:'学习空间', tagline:'每天进步一点点', top:'你的每日英语学习伙伴', settings:'设置', language:'界面语言', languageHint:'选择你希望使用的界面语言。选择会自动保存。', appearance:'外观', appearanceHint:'清爽蓝白配色，减少视觉干扰。', chinese:'简体中文', english:'English', japanese:'日本語', back:'返回首页', saved:'语言偏好已保存。', footerTitle:'每天进步一点点。', footerText:'今天认真学习几分钟，让考试时更加从容。', navLabel:'主导航', homeShort:'首页', studyShort:'学习', practiceShort:'练习', mistakesShort:'错题', examShort:'考试', statsShort:'统计', brand:'一点一点学英语', storageError:'暂时无法在此设备保存，请检查浏览器存储空间。', required:'请填写英文词条和中文释义。', updated:'词条已更新。', added:'已添加到我的词库。', noneAdded:'没有添加新词条。请确认已选词条填写了释义，且没有重复。', importedPrefix:'已将 ', importedSuffix:' 个新词条添加到我的词库。', confirmDelete:'确定从词库中删除“', confirmDeleteEnd:'”吗？', deleted:'已从词库中删除。', pageMissing:'页面暂时走丢了', pageMissingText:'你访问的页面不在学习空间中。', backHome:'返回首页' },
-  en: { today:'Today', study:'Word study', practice:'Practice', mistakes:'Mistakes', exam:'Mock exam', stats:'Statistics', vocabulary:'Vocabulary', space:'Study space', tagline:'A little progress every day', top:'Your daily English study partner', settings:'Settings', language:'Interface language', languageHint:'Choose your preferred interface language. Your choice is saved automatically.', appearance:'Appearance', appearanceHint:'A calm blue-and-white palette with less visual noise.', chinese:'简体中文', english:'English', japanese:'日本語', back:'Back to home', saved:'Language preference saved.', footerTitle:'Small steps every day.', footerText:'A few focused minutes today can build confidence for your exams.', navLabel:'Main navigation', homeShort:'Home', studyShort:'Study', practiceShort:'Practice', mistakesShort:'Review', examShort:'Exam', statsShort:'Stats', brand:'Little by Little English', storageError:'This device could not save your data. Please check available browser storage.', required:'Please enter an English word or phrase and its Chinese meaning.', updated:'Entry updated.', added:'Added to your vocabulary.', noneAdded:'No new entries were added. Check that selected entries have meanings and are not duplicates.', importedPrefix:'Added ', importedSuffix:' new entries to your vocabulary.', confirmDelete:'Delete “', confirmDeleteEnd:'” from your vocabulary?', deleted:'Entry deleted.', pageMissing:'Page not found', pageMissingText:'This page is not part of your study space.', backHome:'Back to home' },
+  'zh-CN': { today:'今日', study:'单词学习', practice:'练习巩固', mistakes:'错题复习', exam:'模拟考试', stats:'学习统计', vocabulary:'我的词库', cet:'四六级词汇', space:'学习空间', tagline:'每天进步一点点', top:'你的每日英语学习伙伴', settings:'设置', language:'界面语言', languageHint:'选择你希望使用的界面语言。选择会自动保存。', appearance:'外观', appearanceHint:'清爽蓝白配色，减少视觉干扰。', chinese:'简体中文', english:'English', japanese:'日本語', back:'返回首页', saved:'语言偏好已保存。', footerTitle:'每天进步一点点。', footerText:'今天认真学习几分钟，让考试时更加从容。', navLabel:'主导航', homeShort:'首页', studyShort:'学习', practiceShort:'练习', mistakesShort:'错题', examShort:'考试', statsShort:'统计', brand:'一点一点学英语', storageError:'暂时无法在此设备保存，请检查浏览器存储空间。', required:'请填写英文词条和中文释义。', updated:'词条已更新。', added:'已添加到我的词库。', noneAdded:'没有添加新词条。请确认已选词条填写了释义，且没有重复。', importedPrefix:'已将 ', importedSuffix:' 个新词条添加到我的词库。', confirmDelete:'确定从词库中删除“', confirmDeleteEnd:'”吗？', deleted:'已从词库中删除。', pageMissing:'页面暂时走丢了', pageMissingText:'你访问的页面不在学习空间中。', backHome:'返回首页' },
+  en: { today:'Today', study:'Word study', practice:'Practice', mistakes:'Mistakes', exam:'Mock exam', stats:'Statistics', vocabulary:'Vocabulary', cet:'CET Vocabulary', space:'Study space', tagline:'A little progress every day', top:'Your daily English study partner', settings:'Settings', language:'Interface language', languageHint:'Choose your preferred interface language. Your choice is saved automatically.', appearance:'Appearance', appearanceHint:'A calm blue-and-white palette with less visual noise.', chinese:'简体中文', english:'English', japanese:'日本語', back:'Back to home', saved:'Language preference saved.', footerTitle:'Small steps every day.', footerText:'A few focused minutes today can build confidence for your exams.', navLabel:'Main navigation', homeShort:'Home', studyShort:'Study', practiceShort:'Practice', mistakesShort:'Review', examShort:'Exam', statsShort:'Stats', brand:'Little by Little English', storageError:'This device could not save your data. Please check available browser storage.', required:'Please enter an English word or phrase and its Chinese meaning.', updated:'Entry updated.', added:'Added to your vocabulary.', noneAdded:'No new entries were added. Check that selected entries have meanings and are not duplicates.', importedPrefix:'Added ', importedSuffix:' new entries to your vocabulary.', confirmDelete:'Delete “', confirmDeleteEnd:'” from your vocabulary?', deleted:'Entry deleted.', pageMissing:'Page not found', pageMissingText:'This page is not part of your study space.', backHome:'Back to home' },
   ja: { today:'今日', study:'単語学習', practice:'練習', mistakes:'間違い復習', exam:'模擬試験', stats:'学習統計', vocabulary:'単語帳', space:'学習スペース', tagline:'毎日少しずつ前進', top:'毎日の英語学習パートナー', settings:'設定', language:'表示言語', languageHint:'使用する表示言語を選択してください。選択は自動保存されます。', appearance:'外観', appearanceHint:'目に優しい、すっきりしたブルーとホワイトの配色です。', chinese:'简体中文', english:'English', japanese:'日本語', back:'ホームに戻る', saved:'言語設定を保存しました。', footerTitle:'毎日少しずつ前進。', footerText:'今日の数分の学習が、試験への自信につながります。', navLabel:'メインナビゲーション', homeShort:'ホーム', studyShort:'学習', practiceShort:'練習', mistakesShort:'復習', examShort:'試験', statsShort:'統計', brand:'少しずつ英語学習', storageError:'この端末にデータを保存できません。ブラウザーの空き容量を確認してください。', required:'英単語またはフレーズと中国語の意味を入力してください。', updated:'項目を更新しました。', added:'単語帳に追加しました。', noneAdded:'新しい項目は追加されませんでした。意味が入力されているか、重複していないか確認してください。', importedPrefix:'単語帳に新しい項目を ', importedSuffix:' 件追加しました。', confirmDelete:'単語帳から「', confirmDeleteEnd:'」を削除しますか？', deleted:'項目を削除しました。', pageMissing:'ページが見つかりません', pageMissingText:'アクセスしたページは学習スペースにありません。', backHome:'ホームに戻る' },
 };
 function SettingsPage({ language, onLanguageChange }: { language: Language; onLanguageChange: (value: Language) => void }) {
@@ -145,6 +147,8 @@ function StudyApp() {
   const [form, setForm] = useState({ term:'', meaningZh:'', partOfSpeech:'noun', example:'', exampleZh:'', category:'word' as 'word' | 'phrase' });
   const [examActive, setExamActive] = useState(false);
   const [examSeconds, setExamSeconds] = useState(600);
+  const [examDuration, setExamDuration] = useState(600);
+  const [examMode, setExamMode] = useState<'course'|'cet4'|'cet6'>('course');
   const [examQuestions, setExamQuestions] = useState<Exercise[]>([]);
   const [examAnswers, setExamAnswers] = useState<(string | null)[]>([]);
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
@@ -292,15 +296,26 @@ function StudyApp() {
     setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id) }));
     setToast(copy.deleted);
   }
-  function startExam() {
-    const pool = [...exerciseBank].sort(() => Math.random() - .5).slice(0, 10);
-    setExamQuestions(pool); setExamAnswers(Array(10).fill(null)); setExamSeconds(600); setExamResult(null); setExamReview([]); setExamActive(true);
+  function startExam(level:'course'|'cet4'|'cet6'='course') {
+    let pool: Exercise[];
+    const duration = level === 'course' ? 600 : 1200;
+    if (level === 'course') {
+      pool = [...exerciseBank].sort(() => Math.random() - .5).slice(0, 10);
+    } else {
+      const source = (cetData.words as CETWord[]).filter(word => level === 'cet6' ? word.six : !word.six);
+      pool = [...source].sort(() => Math.random() - .5).slice(0, 20).map(word => {
+        const distractors = [...new Set(source.filter(other => other.term !== word.term && other.meaning !== word.meaning).map(other => other.meaning))].sort(() => Math.random() - .5).slice(0, 3);
+        const options = [word.meaning, ...distractors].sort(() => Math.random() - .5);
+        return { section: level === 'cet4' ? 'CET-4' : 'CET-6', prompt: `Choose the correct Chinese meaning of “${word.term}”.`, answer: word.meaning, options, explanation: `${word.term}${word.phonetic ? ` ${word.phonetic}` : ''}：${word.meaning}`, itemId: `cet-${word.term}` };
+      });
+    }
+    setExamMode(level); setExamDuration(duration); setExamQuestions(pool); setExamAnswers(Array(pool.length).fill(null)); setExamSeconds(duration); setExamResult(null); setExamReview([]); setExamActive(true);
   }
   function finishExam() {
     if (!examActive) return;
     setExamActive(false);
     const score = examQuestions.reduce((sum, q, i) => sum + (examAnswers[i] === q.answer ? 1 : 0), 0);
-    const elapsed = 600 - examSeconds;
+    const elapsed = examDuration - examSeconds;
     const result = { date:new Date().toISOString(), score, total:examQuestions.length, seconds:elapsed };
     setExamResult(result);
     setExamReview(examQuestions.map((q,i) => ({ prompt:q.prompt, selected:examAnswers[i] || '未作答', answer:q.answer, explanation:q.explanation })));
@@ -333,8 +348,9 @@ function StudyApp() {
     if (location === '/study') return <StudyPage card={currentCard} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} reviewingDue={currentCardDue} />;
     if (location === '/practice') return <PracticePage section={practiceSection} setSection={v => { setPracticeSection(v); setQuestionIndex(0); setAnswer(null); }} question={currentExercise} answer={answer} choose={answerPractice} next={nextPractice} index={questionIndex} />;
     if (location === '/mistakes') return <MistakesPage mistakes={data.mistakes} vocabulary={vocab} onRetry={item => { const i = words.findIndex(w => w.id === item.id); setCardIndex(Math.max(0,i)); setFlipped(false); setLocation('/study'); }} />;
-    if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
+    if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} duration={examDuration} mode={examMode} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
     if (location === '/stats') return <StatsPage data={data} />;
+    if (location === '/cet-vocabulary') return <CETVocabularyPage words={cetData.words as CETWord[]} onAdd={word => { if (data.vocabulary.some(v => v.term.toLowerCase() === word.term.toLowerCase())) { setToast('这个单词已经在我的词库里了。'); return; } setData(prev => ({ ...prev, vocabulary:[...prev.vocabulary, { id:`cet-${word.term.toLowerCase()}`, term:word.term, meaningZh:word.meaning, partOfSpeech:'word', example:'', exampleZh:'', isCustom:true, category:'word' }] })); setToast('已加入我的词库。'); }} onStartExam={level => { startExam(level); setLocation('/mock-exam'); }} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
     if (location === '/settings') return <SettingsPage language={language} onLanguageChange={changeLanguage} />;
     return <EmptyState title={copy.pageMissing} text={copy.pageMissingText} href="/" action={copy.backHome} />;
@@ -345,7 +361,7 @@ function StudyApp() {
       <aside className="desktop-sidebar">
         <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">{copy.brand}</span><span className="brand-caption">{copy.tagline}</span></span></Link>
         <div className="nav-label">{copy.space}</div>
-        <nav className="nav-list" aria-label={copy.navLabel}>{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{({ '/':copy.today, '/study':copy.study, '/practice':copy.practice, '/mistakes':copy.mistakes, '/mock-exam':copy.exam, '/stats':copy.stats, '/vocabulary':copy.vocabulary } as Record<string,string>)[href]}</span></Link>; })}</nav>
+        <nav className="nav-list" aria-label={copy.navLabel}>{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{({ '/':copy.today, '/study':copy.study, '/practice':copy.practice, '/mistakes':copy.mistakes, '/mock-exam':copy.exam, '/stats':copy.stats, '/vocabulary':copy.vocabulary, '/cet-vocabulary':copy.cet } as Record<string,string>)[href]}</span></Link>; })}</nav>
         <div className="sidebar-foot"><strong>{copy.footerTitle}</strong>{copy.footerText}</div>
       </aside>
       <div className="main-area">
@@ -368,6 +384,7 @@ function App() {
     <Route path="/mock-exam" component={StudyApp} />
     <Route path="/stats" component={StudyApp} />
     <Route path="/vocabulary" component={StudyApp} />
+    <Route path="/cet-vocabulary" component={StudyApp} />
     <Route path="/settings" component={StudyApp} />
     <Route component={StudyApp} />
   </Switch></WouterRouter>;
