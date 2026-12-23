@@ -131,6 +131,74 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
   },
 };
 
+const commonsPhotoTerms = new Set([
+  'orange', 'banana', 'bird', 'horse', 'cow', 'elephant', 'butterfly',
+  'flower', 'tree', 'forest', 'mountain', 'river', 'ocean', 'beach',
+  'car', 'bicycle', 'train', 'airplane', 'ship', 'house', 'chair',
+  'table', 'book', 'computer', 'camera', 'phone', 'clock', 'bridge',
+  'school', 'hospital', 'bread', 'coffee', 'water', 'fire', 'rain',
+  'snow', 'sun', 'moon', 'star', 'heart', 'brain', ' microscope',
+].map((term) => term.trim()));
+
+const commonsPhotoCache = new Map<string, Promise<MemoryPhoto | undefined>>();
+
+function stripHtml(value: string): string {
+  return value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\\s+/g, ' ').trim();
+}
+
+function findCommonsPhoto(term: string): Promise<MemoryPhoto | undefined> {
+  const cached = commonsPhotoCache.get(term);
+  if (cached) return cached;
+
+  const lookup = (async (): Promise<MemoryPhoto | undefined> => {
+    try {
+      const params = new URLSearchParams({
+        action: 'query',
+        generator: 'search',
+        gsrsearch: `filemime:bitmap ${term}`,
+        gsrnamespace: '6',
+        gsrlimit: '10',
+        prop: 'imageinfo',
+        iiprop: 'url|extmetadata',
+        iiurlwidth: '960',
+        format: 'json',
+        origin: '*',
+      });
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+      if (!response.ok) return undefined;
+      const data = await response.json();
+      const pages = Object.values(data?.query?.pages || []) as Array<any>;
+      const titlePattern = new RegExp(`(^|[^a-z])${term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function getMemoryPhoto(item: MemoryVisualItem): MemoryPhoto | undefined {
+  const term = item.term.trim().toLowerCase();
+  return memoryPhotos[term];
+}')}([^a-z]|$)`, 'i');
+      for (const page of pages) {
+        if (!titlePattern.test(String(page.title || '').replace(/^File:/i, ''))) continue;
+        const info = page.imageinfo?.[0];
+        const metadata = info?.extmetadata || {};
+        const license = stripHtml(String(metadata.LicenseShortName?.value || ''));
+        if (!/^(CC0|CC BY|CC BY-SA|Public domain)/i.test(license)) continue;
+        const url = info.thumburl || info.url;
+        if (!url || !info.descriptionurl) continue;
+        const author = stripHtml(String(metadata.Artist?.value || metadata.Credit?.value || 'Wikimedia Commons contributor'));
+        return {
+          url,
+          sourceUrl: info.descriptionurl,
+          author: author || 'Wikimedia Commons contributor',
+          license,
+          alt: stripHtml(String(metadata.ObjectName?.value || page.title.replace(/^File:/i, '').replace(/_/g, ' '))),
+        };
+      }
+    } catch {
+      // Network, CORS, or API failures deliberately fall back to the local visual.
+    }
+    return undefined;
+  })();
+
+  commonsPhotoCache.set(term, lookup);
+  return lookup;
+}
+
 function getMemoryPhoto(item: MemoryVisualItem): MemoryPhoto | undefined {
   const term = item.term.trim().toLowerCase();
   return memoryPhotos[term];
@@ -151,16 +219,30 @@ const sceneClass = (scene: string) => `memory-visual-scene-${scene}`;
 
 export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem; compact?: boolean }) {
   const visual = getMemoryVisual(item);
-  const photo = getMemoryPhoto(item);
+  const term = item.term.trim().toLowerCase();
+  const curatedPhoto = getMemoryPhoto(item);
+  const [commonsPhoto, setCommonsPhoto] = useState<MemoryPhoto | undefined>();
   const [photoFailed, setPhotoFailed] = useState(false);
-  useEffect(() => setPhotoFailed(false), [photo?.url]);
+  useEffect(() => {
+    let active = true;
+    setPhotoFailed(false);
+    setCommonsPhoto(undefined);
+    if (!curatedPhoto && commonsPhotoTerms.has(term)) {
+      findCommonsPhoto(term).then((result) => {
+        if (active) setCommonsPhoto(result);
+      });
+    }
+    return () => { active = false; };
+  }, [term, curatedPhoto?.url]);
+
+  const photo = curatedPhoto || commonsPhoto;
 
   if (photo && !photoFailed) {
     return (
       <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}真实图片`}>
         <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => setPhotoFailed(true)} />
         <div className="memory-photo-caption">
-          <span><strong>{item.term}</strong><small>真实照片 · {photo.license}</small></span>
+          <span><strong>{item.term}</strong><small>真实照片 · {photo.license} · {photo.author}</small></span>
           <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>
         </div>
       </div>
