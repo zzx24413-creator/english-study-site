@@ -131,15 +131,7 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
   },
 };
 
-const commonsPhotoTerms = new Set([
-  'orange', 'banana', 'bird', 'horse', 'cow', 'elephant', 'butterfly',
-  'flower', 'tree', 'forest', 'mountain', 'river', 'ocean', 'beach',
-  'car', 'bicycle', 'train', 'airplane', 'ship', 'house', 'chair',
-  'table', 'book', 'computer', 'camera', 'phone', 'clock', 'bridge',
-  'school', 'hospital', 'bread', 'coffee', 'water', 'fire', 'rain',
-  'snow', 'sun', 'moon', 'star', 'heart', 'brain', ' microscope',
-].map((term) => term.trim()));
-
+// Every vocabulary item gets an on-demand Commons lookup. Results are cached per session.
 const commonsPhotoCache = new Map<string, Promise<MemoryPhoto | undefined>>();
 
 function stripHtml(value: string): string {
@@ -220,13 +212,18 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   const curatedPhoto = getMemoryPhoto(item);
   const [commonsPhoto, setCommonsPhoto] = useState<MemoryPhoto | undefined>();
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [lookupFinished, setLookupFinished] = useState(Boolean(curatedPhoto));
   useEffect(() => {
     let active = true;
     setPhotoFailed(false);
     setCommonsPhoto(undefined);
-    if (!curatedPhoto && commonsPhotoTerms.has(term)) {
+    setLookupFinished(Boolean(curatedPhoto));
+    if (!curatedPhoto && term) {
       findCommonsPhoto(term).then((result) => {
-        if (active) setCommonsPhoto(result);
+        if (active) {
+          setCommonsPhoto(result);
+          setLookupFinished(true);
+        }
       });
     }
     return () => { active = false; };
@@ -247,13 +244,13 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   }
 
   return (
-    <div className={`memory-visual ${sceneClass(visual.scene)} ${compact ? 'is-compact' : ''}`} role="img" aria-label={`${item.term}：${visual.label}语义插画`}>
+    <div className={`memory-visual ${sceneClass(visual.scene)} ${compact ? 'is-compact' : ''}`} role="img" aria-label={`${item.term}：${lookupFinished ? '暂未找到合适的真实照片，显示语义插画' : '正在寻找真实照片'}`}>
       <span className="memory-visual-orbit memory-visual-orbit-one" />
       <span className="memory-visual-orbit memory-visual-orbit-two" />
       <span className="memory-visual-spark memory-visual-spark-one">✦</span>
       <span className="memory-visual-spark memory-visual-spark-two">✧</span>
       <span className="memory-visual-emoji" aria-hidden="true">{visual.emoji}</span>
-      <span className="memory-visual-label">语义插画 · {visual.label}</span>
+      <span className="memory-visual-label">{lookupFinished ? `暂未找到合适实拍图 · ${visual.label}` : `正在寻找“${item.term}”的真实照片…`}</span>
     </div>
   );
 }
