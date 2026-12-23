@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 export type MemoryVisualItem = {
   term: string;
@@ -102,6 +102,40 @@ const fallbackVisuals: Visual[] = [
   { emoji: '📦', label: '事物与对象', scene: 'object' },
 ];
 
+
+type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string };
+
+// 首批真实照片：仅收录已核验为 CC0 的 Wikimedia Commons 图片。
+// 没有匹配照片的词条继续使用下方语义插画，不会拿一张照片冒充多个词。
+const memoryPhotos: Record<string, MemoryPhoto> = {
+  apple: {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Apples%20fruit.jpg?width=960',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Apples_fruit.jpg',
+    author: 'saf aritravelplus'.replace(' ', ''),
+    license: 'CC0',
+    alt: '一组真实的红苹果和青苹果',
+  },
+  dog: {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dog%20IMG%201057.jpg?width=960',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dog_IMG_1057.jpg',
+    author: 'JasonAstros123',
+    license: 'CC0',
+    alt: '真实狗狗照片',
+  },
+  cat: {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cat%20on%20home.jpg?width=960',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Cat_on_home.jpg',
+    author: 'FahimHP',
+    license: 'CC0',
+    alt: '真实猫咪照片',
+  },
+};
+
+function getMemoryPhoto(item: MemoryVisualItem): MemoryPhoto | undefined {
+  const term = item.term.trim().toLowerCase();
+  return memoryPhotos[term];
+}
+
 export function getMemoryVisual(item: MemoryVisualItem): Visual {
   const source = `${item.term} ${item.meaningZh}`.toLowerCase();
   const specific = wordRules.find(([pattern]) => pattern.test(source));
@@ -117,14 +151,30 @@ const sceneClass = (scene: string) => `memory-visual-scene-${scene}`;
 
 export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem; compact?: boolean }) {
   const visual = getMemoryVisual(item);
+  const photo = getMemoryPhoto(item);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  useEffect(() => setPhotoFailed(false), [photo?.url]);
+
+  if (photo && !photoFailed) {
+    return (
+      <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}真实图片`}>
+        <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => setPhotoFailed(true)} />
+        <div className="memory-photo-caption">
+          <span><strong>{item.term}</strong><small>真实照片 · {photo.license}</small></span>
+          <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`memory-visual ${sceneClass(visual.scene)} ${compact ? 'is-compact' : ''}`} role="img" aria-label={`${item.term}：${visual.label}联想图`}>
+    <div className={`memory-visual ${sceneClass(visual.scene)} ${compact ? 'is-compact' : ''}`} role="img" aria-label={`${item.term}：${visual.label}语义插画`}>
       <span className="memory-visual-orbit memory-visual-orbit-one" />
       <span className="memory-visual-orbit memory-visual-orbit-two" />
       <span className="memory-visual-spark memory-visual-spark-one">✦</span>
       <span className="memory-visual-spark memory-visual-spark-two">✧</span>
       <span className="memory-visual-emoji" aria-hidden="true">{visual.emoji}</span>
-      <span className="memory-visual-label">{visual.label}</span>
+      <span className="memory-visual-label">语义插画 · {visual.label}</span>
     </div>
   );
 }
