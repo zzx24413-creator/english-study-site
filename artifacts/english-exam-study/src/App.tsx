@@ -186,10 +186,26 @@ function StudyApp() {
       return { ...prev, mistakes, logs: dailyLog(prev.logs, 1, correct ? 1 : 0, 25) };
     });
   }
+  function previousStudy() {
+    setCardIndex(i => (i - 1 + Math.max(1, words.length)) % Math.max(1, words.length));
+    setFlipped(false);
+  }
+  function nextStudy() {
+    setCardIndex(i => (i + 1) % Math.max(1, words.length));
+    setFlipped(false);
+  }
+  function randomStudy() {
+    if (words.length < 2) return;
+    setCardIndex(current => {
+      const offset = 1 + Math.floor(Math.random() * (words.length - 1));
+      return (current + offset) % words.length;
+    });
+    setFlipped(false);
+  }
   function advanceStudy(remembered: boolean) {
     if (!currentCard) return;
     markMistake(currentCard.id, remembered);
-    setCardIndex(i => (i + 1) % Math.max(1, words.length)); setFlipped(false);
+    nextStudy();
   }
   function answerPractice(option: string) {
     if (!currentExercise || answer) return;
@@ -291,7 +307,7 @@ function StudyApp() {
   const nav = Object.entries(pageMeta);
   const pageContent = (() => {
     if (location === '/') return <HomePage data={data} todayLog={todayLog} due={dueMistakes.length} vocabularyCount={vocab.length} />;
-    if (location === '/study') return <StudyPage card={currentCard} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} notify={setToast} />;
+    if (location === '/study') return <StudyPage card={currentCard} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} />;
     if (location === '/practice') return <PracticePage section={practiceSection} setSection={v => { setPracticeSection(v); setQuestionIndex(0); setAnswer(null); }} question={currentExercise} answer={answer} choose={answerPractice} next={nextPractice} index={questionIndex} />;
     if (location === '/mistakes') return <MistakesPage mistakes={data.mistakes} vocabulary={vocab} onRetry={item => { const i = words.findIndex(w => w.id === item.id); setCardIndex(Math.max(0,i)); setFlipped(false); setLocation('/study'); }} />;
     if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
