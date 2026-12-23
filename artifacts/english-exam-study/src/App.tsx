@@ -4,6 +4,7 @@ import { BarChart3, BookOpen, Bookmark, Download, GraduationCap, Home, ListCheck
 import type { PhotoVocabularyDraft } from '@/components/PhotoVocabularyImport';
 import cetData from '@/data/cet-vocabulary.json';
 import { blobToDataUrl, dataUrlToBlob, getMemoryImage, putMemoryImage, removeMemoryImage } from '@/lib/image-storage';
+import { isSavedDataShape, parseBackupPayload } from '@/lib/data-validation';
 import {
   EmptyState, ExamPage, HomePage, MistakesPage, PracticePage, StatsPage, StudyPage,
   VocabularyModal, VocabularyPage, CETVocabularyPage,
@@ -88,22 +89,15 @@ const readSaved = (): SavedData => {
   try {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return { vocabulary: seedVocabulary, mistakes: [], logs: [], exams: [], deletedSeedIds: [] };
-    const parsed = JSON.parse(raw) as Partial<SavedData>;
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid saved data');
-    const deletedSeedIds = Array.isArray(parsed.deletedSeedIds) ? parsed.deletedSeedIds.filter((id): id is string => typeof id === 'string') : [];
-    const savedVocabulary = Array.isArray(parsed.vocabulary) ? parsed.vocabulary.filter((item): item is VocabularyItem => Boolean(item && typeof item.id === 'string' && typeof item.term === 'string' && typeof item.meaningZh === 'string')) : [];
-    const savedById = new Map(savedVocabulary.map(item => [item.id, item]));
+    const parsed: unknown = JSON.parse(raw);
+    if (!isSavedDataShape(parsed)) throw new Error('Saved data schema is invalid');
+    const deletedSeedIds = parsed.deletedSeedIds ?? [];
+    const savedById = new Map(parsed.vocabulary.map(item => [item.id, item]));
     const vocabulary = [
       ...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item),
-      ...savedVocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id)),
+      ...parsed.vocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id)),
     ];
-    return {
-      vocabulary,
-      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
-      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-      exams: Array.isArray(parsed.exams) ? parsed.exams : [],
-      deletedSeedIds,
-    };
+    return { vocabulary, mistakes:parsed.mistakes, logs:parsed.logs, exams:parsed.exams, deletedSeedIds };
   } catch {
     // Preserve malformed storage untouched. The app must not overwrite data it could not read.
     return { vocabulary: seedVocabulary, mistakes: [], logs: [], exams: [], deletedSeedIds: [] };
@@ -113,24 +107,21 @@ const canPersistSavedData = (): boolean => {
   try {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return true;
-    const parsed = JSON.parse(raw);
-    return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
+    return isSavedDataShape(JSON.parse(raw));
   } catch { return false; }
 };
 const backupVersion = 1;
 const parseBackup = (input: unknown): SavedData => {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('备份文件格式不正确');
-  const wrapper = input as { app?: unknown; version?: unknown; data?: unknown };
-  if (wrapper.app !== 'english-study-site' || wrapper.version !== backupVersion || !wrapper.data || typeof wrapper.data !== 'object' || Array.isArray(wrapper.data)) throw new Error('备份文件版本不受支持');
-  const raw = wrapper.data as Partial<SavedData>;
-  if (!Array.isArray(raw.vocabulary) || !Array.isArray(raw.mistakes) || !Array.isArray(raw.logs) || !Array.isArray(raw.exams)) throw new Error('备份缺少必要的数据');
-  if (!raw.vocabulary.every(item => item && typeof item.id === 'string' && typeof item.term === 'string' && typeof item.meaningZh === 'string')) throw new Error('词库数据不完整，已取消导入');
-  if (!raw.mistakes.every(item => item && typeof item.itemId === 'string' && Number.isFinite(item.wrongCount) && Number.isFinite(item.correctStreak))) throw new Error('错题数据格式不正确，已取消导入');
-  if (!raw.logs.every(item => item && typeof item.date === 'string' && Number.isFinite(item.reviewed) && Number.isFinite(item.correct) && Number.isFinite(item.seconds))) throw new Error('学习统计数据格式不正确，已取消导入');
-  if (!raw.exams.every(item => item && typeof item.date === 'string' && Number.isFinite(item.score) && Number.isFinite(item.total) && Number.isFinite(item.seconds))) throw new Error('考试记录格式不正确，已取消导入');
-  const deletedSeedIds = Array.isArray(raw.deletedSeedIds) ? raw.deletedSeedIds.filter((id): id is string => typeof id === 'string') : [];
-  const savedById = new Map(raw.vocabulary.map(item => [item.id, item]));
-  return { vocabulary: [...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item), ...raw.vocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id))], mistakes: raw.mistakes, logs: raw.logs, exams: raw.exams, deletedSeedIds };
+  const raw = parseBackupPayload(input);
+  const deletedSeedIds = raw.deletedSeedIds ?? [];
+  const savedById = new Map(raw.vocabulary.map(item => [item.id, item as VocabularyItem]));
+  return {
+    vocabulary: [...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item), ...raw.vocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id)) as VocabularyItem[]],
+    mistakes:raw.mistakes as MistakeRecord[],
+    logs:raw.logs as StudyLog[],
+    exams:raw.exams as ExamResult[],
+    deletedSeedIds,
+  };
 };
 const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
   '/': { label:'今日', icon:Home }, '/study': { label:'单词学习', icon:BookOpen },
@@ -227,6 +218,7 @@ function StudyApp() {
 
   useEffect(() => {
     let cancelled = false;
+    const objectUrls: string[] = [];
     const migrateAndLoadImages = async () => {
       const urls: Record<string,string> = {};
       const migrated = new Map<string,string>();
@@ -244,7 +236,7 @@ function StudyApp() {
         } else if (item.memoryImage.startsWith('idb:')) {
           try {
             const blob = await getMemoryImage(item.memoryImage.slice(4));
-            if (blob) urls[item.id] = URL.createObjectURL(blob);
+            if (blob) { const objectUrl = URL.createObjectURL(blob); objectUrls.push(objectUrl); urls[item.id] = objectUrl; }
           } catch { /* image stays unavailable, vocabulary data remains intact */ }
         } else {
           urls[item.id] = item.memoryImage;
@@ -259,7 +251,7 @@ function StudyApp() {
       setImageMigrationReady(true);
     };
     void migrateAndLoadImages().catch(() => setImageMigrationReady(true));
-    return () => { cancelled = true; };
+    return () => { cancelled = true; objectUrls.forEach(URL.revokeObjectURL); };
   }, []);
   useEffect(() => { if (!imageMigrationReady || !storageWritable) return; try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setStorageWritable(false); setToast(copy.storageError); } }, [data, storageWritable, imageMigrationReady]);
   useEffect(() => { if (!storageWritable) setToast(copy.storageError); }, [storageWritable, copy.storageError]);
@@ -423,7 +415,8 @@ function StudyApp() {
   }
   function deleteVocabulary(item: VocabularyItem) {
     if (!window.confirm(`${copy.confirmDelete}${item.term}${copy.confirmDeleteEnd}`)) return;
-    if (item.memoryImage) { void removeMemoryImage(item.id).catch(() => undefined); setMemoryImageUrls(prev => { const next={...prev}; const old=next[item.id]; if(old?.startsWith('blob:')) URL.revokeObjectURL(old); delete next[item.id]; return next; }); }
+    if (item.memoryImage?.startsWith('idb:')) void removeMemoryImage(item.memoryImage.slice(4)).catch(() => undefined);
+    if (item.memoryImage) setMemoryImageUrls(prev => { const next={...prev}; const old=next[item.id]; if(old?.startsWith('blob:')) URL.revokeObjectURL(old); delete next[item.id]; return next; });
     setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id), deletedSeedIds: !item.isCustom && item.id.startsWith('seed-') ? [...new Set([...(prev.deletedSeedIds ?? []), item.id])] : prev.deletedSeedIds }));
     setToast(copy.deleted);
   }
@@ -530,6 +523,7 @@ function StudyApp() {
   }
 
   async function importBackup(file: File) {
+    const createdImageKeys: string[] = [];
     try {
       const restored = parseBackup(JSON.parse(await file.text()));
       const confirmed = window.confirm(language==='zh-CN'?'导入将替换当前词库、错题、学习统计和考试记录。建议先导出当前备份。确定继续吗？':language==='ja'?'インポートすると現在の学習データが置き換わります。先にバックアップしてください。続行しますか？':'Importing replaces your current study data. Export a backup first. Continue?');
@@ -537,14 +531,25 @@ function StudyApp() {
       const importedUrls: Record<string,string> = {};
       const restoredVocabulary = await Promise.all(restored.vocabulary.map(async item => {
         if (!item.memoryImage?.startsWith('data:image/')) return item;
-        await putMemoryImage(item.id, await dataUrlToBlob(item.memoryImage));
+        const imageKey = 'restore-' + crypto.randomUUID() + '-' + item.id;
+        createdImageKeys.push(imageKey);
+        await putMemoryImage(imageKey, await dataUrlToBlob(item.memoryImage));
         importedUrls[item.id] = item.memoryImage;
-        return { ...item, memoryImage:'idb:'+item.id };
+        return { ...item, memoryImage:'idb:'+imageKey };
       }));
+      const nextData = { ...restored, vocabulary:restoredVocabulary };
+      // Commit the compact data payload before deleting any previous image blobs.
+      // If localStorage is unavailable or full, the old data and old images remain untouched.
+      localStorage.setItem(storageKey, JSON.stringify(nextData));
+      const oldImageKeys = data.vocabulary.filter(item => item.memoryImage?.startsWith('idb:')).map(item => item.memoryImage!.slice(4));
       setMemoryImageUrls(importedUrls);
-      setStorageWritable(true); setData({ ...restored, vocabulary:restoredVocabulary }); setCardIndex(0); setFlipped(false);
+      setStorageWritable(true); setData(nextData); setCardIndex(0); setFlipped(false);
+      void Promise.all(oldImageKeys.map(key => removeMemoryImage(key).catch(() => undefined)));
       setToast(language==='zh-CN'?'备份已导入，正在保存。请稍后刷新确认。':language==='ja'?'バックアップを読み込みました。保存中です。':'Backup imported and is being saved. Refresh after a moment to verify.');
-    } catch (error) { setToast(error instanceof Error ? error.message : (language==='zh-CN'?'导入失败，请检查文件。':'Import failed. Check the backup file.')); }
+    } catch (error) {
+      await Promise.all(createdImageKeys.map(key => removeMemoryImage(key).catch(() => undefined)));
+      setToast(error instanceof Error ? error.message : (language==='zh-CN'?'导入失败，请检查文件。':'Import failed. Check the backup file.'));
+    }
   }
 
   const nav = Object.entries(pageMeta);
