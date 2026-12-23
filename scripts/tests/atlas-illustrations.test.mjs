@@ -62,7 +62,7 @@ test('illustration sense matching is conservative and never accepts reverse subs
 
 
 test('every CET vocabulary row includes a local visual fallback without launching mass photo searches', () => {
-  assert.match(studySource, /<MemoryVisual item=\{\{term:word\.term,meaningZh:word\.meaning,imageCategory:word\.category,category:'word'\}\} compact allowPhotoLookup=\{false\} \/>/);
+  assert.ok(studySource.includes(`<MemoryVisual item={{term:word.term,meaningZh:word.meaning,imageCategory:word.category,category:'word'}} compact allowPhotoLookup={false}/>`), 'CET rows must render the shared visual with local-only fallback');
   assert.match(visualSource, /allowPhotoLookup = true/);
   assert.match(visualSource, /allowPhotoLookup && !activeUploadedPhoto/);
 });
