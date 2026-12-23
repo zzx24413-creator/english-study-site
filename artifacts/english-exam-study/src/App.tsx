@@ -14,9 +14,9 @@ type VocabularyItem = {
 };
 type MistakeRecord = { itemId: string; wrongCount: number; correctStreak: number; priority: number; nextReviewAt: string; lastWrongAt: string };
 type StudyLog = { date: string; reviewed: number; correct: number; seconds: number };
-type ExamResult = { date: string; score: number; total: number; seconds: number };
+type ExamResult = { date: string; score: number; total: number; seconds: number; fullPaper?:boolean; subjectiveSubmitted?:number; subjectiveTotal?:number };
 type SavedData = { vocabulary: VocabularyItem[]; mistakes: MistakeRecord[]; logs: StudyLog[]; exams: ExamResult[] };
-type Exercise = { section: string; prompt: string; answer: string; options: string[]; explanation: string; itemId?: string };
+type Exercise = { section: string; prompt: string; answer: string; options: string[]; explanation: string; itemId?: string; kind?:'listening'|'reading'|'writing'|'translation'; passage?:string; audioText?:string; points?:number; subjective?:boolean };
 type UserAnswer = { prompt: string; selected: string; answer: string; explanation: string };
 type CETWord = { term:string; meaning:string; phonetic:string; six:boolean; frequency:number; cefr:string; category:string; spelling:string };
 
@@ -159,6 +159,7 @@ function StudyApp() {
   const [examSeconds, setExamSeconds] = useState(600);
   const [examDuration, setExamDuration] = useState(600);
   const [examMode, setExamMode] = useState<'course'|'cet4'|'cet6'>('course');
+  const [examPaperType, setExamPaperType] = useState<'vocabulary'|'full'>('vocabulary');
   const [examQuestions, setExamQuestions] = useState<Exercise[]>([]);
   const [examAnswers, setExamAnswers] = useState<(string | null)[]>([]);
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
@@ -334,16 +335,44 @@ function StudyApp() {
         return { section: level === 'cet4' ? 'CET-4' : 'CET-6', prompt: `Choose the correct Chinese meaning of “${word.term}”.`, answer: word.meaning, options, explanation: `${word.term}${word.phonetic ? ` ${word.phonetic}` : ''}：${word.meaning}`, itemId: `cet-${word.term}` };
       });
     }
-    setExamMode(level); setExamDuration(duration); setExamQuestions(pool); setExamAnswers(Array(pool.length).fill(null)); setExamSeconds(duration); setExamResult(null); setExamReview([]); setExamActive(true);
+    setExamMode(level); setExamPaperType('vocabulary'); setExamDuration(duration); setExamQuestions(pool); setExamAnswers(Array(pool.length).fill(null)); setExamSeconds(duration); setExamResult(null); setExamReview([]); setExamActive(true);
+  }
+  function startFullExam(level:'cet4'|'cet6') {
+    const six=level==='cet6';
+    const audioA=six?'Man: The research team has completed its first field study. Woman: The results are promising, but we should be cautious. The sample was relatively small, and the next stage needs participants from different regions.':'Man: Have you joined the campus cycling program? Woman: Yes. It is convenient, and the university has added secure bicycle parking near the library. I hope more students will use it instead of driving short distances.';
+    const audioB=six?'A speaker explains that public trust in science depends not only on accurate findings but also on transparent methods. Researchers should communicate uncertainty clearly and make their data available when possible.':'A notice from the student center says that the career workshop will take place next Wednesday. Students should register online before Monday. The workshop will include a short talk and individual advice on preparing a résumé.';
+    const passageA=six?'Remote work is often presented as a simple choice between home and office. In practice, its success depends on how teams share information, build trust and coordinate complex tasks. Employees may gain flexibility, but informal learning can become harder when colleagues rarely meet. Organizations therefore need deliberate ways to support mentoring and collaboration.':'Learning a new skill takes time, but regular practice is more useful than occasional effort. Students can set a small goal, practise for a short period and review their progress each week. Keeping a record of mistakes also helps them decide what to practise next.';
+    const passageB=six?'Cities are experimenting with ways to make public transport more accessible. Better connections between buses, trains and walking routes can reduce the need for private cars. Yet infrastructure alone is not enough: reliable schedules, clear information and affordable fares are equally important.':'Public libraries are changing with the needs of their communities. In addition to lending books, many provide study spaces, digital resources and free workshops. These services make learning opportunities available to people who may not have access to them elsewhere.';
+    const listening:Exercise[]=[
+      {section:'听力理解 · 对话',kind:'listening',audioText:audioA,prompt:six?'Why does the woman advise caution about the research results?':'What does the woman like about the cycling program?',answer:six?'The sample was relatively small':'Secure bicycle parking near the library',options:six?['The equipment was damaged','The sample was relatively small','The study was cancelled','The results were not recorded']:['The bicycles are free to buy','Secure bicycle parking near the library','The program offers driving lessons','The library is open all night'],explanation:six?'样本规模较小，后续研究还需扩大范围。':'她提到图书馆附近新增了安全的自行车停车位。',points:9},
+      {section:'听力理解 · 篇章',kind:'listening',audioText:audioB,prompt:six?'What helps the public understand scientific conclusions?':'When should students register for the career workshop?',answer:six?'Transparent methods and clear communication of uncertainty':'Before Monday',options:six?['Keeping all data secret','Transparent methods and clear communication of uncertainty','Avoiding discussion with experts','Publishing without evidence']:['On Wednesday morning','After the workshop','Before Monday','At the end of the semester'],explanation:six?'透明的方法和清楚说明不确定性有助于公众理解。':'学生应在周一之前在线报名。',points:9},
+      {section:'听力理解 · 对话',kind:'listening',audioText:'Woman: I thought the assignment was due tomorrow. Man: The professor extended the deadline to Friday, but we still need to submit the outline today.',prompt:'What must the students submit today?',answer:'The outline',options:['The final report','The outline','A list of references','A presentation video'],explanation:'今天仍需提交提纲。',points:9},
+      {section:'听力理解 · 短文',kind:'listening',audioText:'Researchers studying sleep have found that a regular schedule can support concentration. Staying up late to study may seem productive, but lack of sleep can make it harder to remember information the next day.',prompt:'What is the main message of the talk?',answer:'A regular sleep schedule supports concentration',options:['Studying late always improves memory','A regular sleep schedule supports concentration','Sleep has no effect on learning','Students should avoid all evening study'],explanation:'规律作息有助于保持专注和记忆。',points:8}
+    ];
+    const reading:Exercise[]=[
+      {section:'阅读理解 · 仔细阅读',kind:'reading',passage:passageA,prompt:six?'What challenge of remote work is mentioned?':'What does the passage recommend for skill development?',answer:six?'Informal learning may become harder':'Regular short practice',options:six?['Employees cannot gain flexibility','Informal learning may become harder','Teams never share information','Office work becomes impossible']:['Practising only before an examination','Regular short practice','Avoiding weekly reviews','Setting no clear goals'],explanation:six?'远程工作可能使非正式学习和自然交流变得困难。':'文章建议规律、短时练习并定期回顾。',points:9},
+      {section:'阅读理解 · 仔细阅读',kind:'reading',passage:passageA,prompt:six?'What should organizations do to support remote teams?':'How can a record of mistakes help learners?',answer:six?'Support mentoring and collaboration deliberately':'Help decide what to practise next',options:six?['Stop all team communication','Support mentoring and collaboration deliberately','Require longer working hours','Remove flexible schedules']:['Make learning effortless','Help decide what to practise next','Replace all practice','Prevent review'],explanation:six?'组织需要有意识地支持指导与协作。':'记录错误能帮助学习者判断下一步练习内容。',points:9},
+      {section:'阅读理解 · 仔细阅读',kind:'reading',passage:passageB,prompt:six?'Which factors matter in addition to transport infrastructure?':'What services do modern public libraries often provide?',answer:six?'Reliable schedules, clear information and affordable fares':'Study spaces, digital resources and workshops',options:six?['Larger private parking areas','Reliable schedules, clear information and affordable fares','Fewer routes','More expensive tickets']:['Only printed newspapers','Study spaces, digital resources and workshops','Private offices only','Commercial entertainment'],explanation:six?'班次可靠、信息清楚和票价合理同样重要。':'现代图书馆还提供学习空间、数字资源和免费讲座。',points:9},
+      {section:'阅读理解 · 仔细阅读',kind:'reading',passage:passageB,prompt:'What is the main idea of the passage?',answer:six?'Accessible transport depends on infrastructure and service quality':'Libraries broaden access to learning',options:six?['Private cars are the only option','Accessible transport depends on infrastructure and service quality','Schedules are unimportant','Walking routes should be removed']:['Libraries should stop lending books','Libraries broaden access to learning','Digital resources are useless','Workshops are only for experts'],explanation:six?'公共交通可及性既取决于基础设施，也取决于服务质量。':'图书馆通过多样化服务扩大社区成员的学习机会。',points:8}
+    ];
+    const writing:Exercise={section:'写作',kind:'writing',subjective:true,points:15,prompt:six?'Directions: You have 30 minutes to write an essay on how universities can prepare students for a rapidly changing world. Write at least 150 words.':'Directions: You have 30 minutes to write an essay on the importance of independent learning skills at university. Write at least 120 words.',answer:'主观题（15分）：按内容切题、结构连贯、语言准确、词汇句式多样性自评。',options:[],explanation:'评分参考：内容与观点4分、结构与衔接3分、语法准确4分、词汇表达3分、字数格式1分。'};
+    const translation:Exercise={section:'翻译',kind:'translation',subjective:true,points:15,prompt:six?'将下面这段中文翻译成英文：近年来，许多城市开始建设更加完善的公共文化设施。博物馆、图书馆和艺术中心不仅丰富了市民的日常生活，也为年轻人提供了了解历史、接触科学和欣赏艺术的机会。':'将下面这段中文翻译成英文：随着移动互联网的发展，越来越多的大学生使用在线平台学习课程、查找资料和交流想法。合理利用这些工具能够提高学习效率，但学生也应该注意保护个人信息。',answer:'主观题（15分）：按信息完整、语法准确、词汇恰当、表达自然自评。',options:[],explanation:'评分参考：信息完整5分、语法结构4分、词汇搭配3分、表达自然3分。'};
+    const questions=[writing,...listening,...reading,translation],duration=(six?130:125)*60;
+    setExamMode(level);setExamPaperType('full');setExamDuration(duration);setExamQuestions(questions);setExamAnswers(Array(questions.length).fill(null));setExamSeconds(duration);setExamResult(null);setExamReview([]);setExamActive(true);
   }
   function finishExam() {
     if (!examActive) return;
     setExamActive(false);
-    const score = examQuestions.reduce((sum, q, i) => sum + (examAnswers[i] === q.answer ? 1 : 0), 0);
-    const elapsed = examDuration - examSeconds;
-    const result = { date:new Date().toISOString(), score, total:examQuestions.length, seconds:elapsed };
+    const objective=examQuestions.filter(q=>!q.subjective);
+    const objectiveCorrect=objective.filter(q=>examAnswers[examQuestions.indexOf(q)]===q.answer).length;
+    const score=objective.reduce((sum,q)=>sum+(examAnswers[examQuestions.indexOf(q)]===q.answer?(q.points??1):0),0);
+    const total=objective.reduce((sum,q)=>sum+(q.points??1),0);
+    const subjective=examQuestions.filter(q=>q.subjective);
+    const subjectiveSubmitted=subjective.filter(q=>Boolean(examAnswers[examQuestions.indexOf(q)]?.trim())).length;
+    const elapsed=examDuration-examSeconds;
+    const result={date:new Date().toISOString(),score,total,seconds:elapsed,fullPaper:examPaperType==='full',subjectiveSubmitted,subjectiveTotal:subjective.length};
     setExamResult(result);
-    setExamReview(examQuestions.map((q,i) => ({ prompt:q.prompt, selected:examAnswers[i] || '未作答', answer:q.answer, explanation:q.explanation })));
+    setExamReview(examQuestions.map((q,i)=>({prompt:q.prompt,selected:examAnswers[i]||'未作答',answer:q.answer,explanation:q.explanation})));
     setData(prev => {
       let mistakes = [...prev.mistakes];
       examQuestions.forEach((question, index) => {
@@ -363,7 +392,7 @@ function StudyApp() {
             : [...mistakes, { itemId:item.id, wrongCount:1, correctStreak:0, priority:2, lastWrongAt:now, nextReviewAt:new Date(Date.now()+4*3600000).toISOString() }];
         }
       });
-      return { ...prev, mistakes, exams:[result, ...prev.exams], logs:dailyLog(prev.logs, examQuestions.length, score, elapsed) };
+      return { ...prev, mistakes, exams:[result, ...prev.exams], logs:dailyLog(prev.logs, objective.length, objectiveCorrect, elapsed) };
     });
   }
 
@@ -373,7 +402,7 @@ function StudyApp() {
     if (location === '/study') return <StudyPage card={currentCard} vocabulary={words} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} reviewingDue={currentCardDue} onSaveImage={saveMemoryImage} />;
     if (location === '/practice') return <PracticePage section={practiceSection} setSection={v => { setPracticeSection(v); setQuestionIndex(0); setAnswer(null); }} question={currentExercise} answer={answer} choose={answerPractice} next={nextPractice} index={questionIndex} />;
     if (location === '/mistakes') return <MistakesPage mistakes={data.mistakes} vocabulary={vocab} onRetry={item => { const i = words.findIndex(w => w.id === item.id); setCardIndex(Math.max(0,i)); setFlipped(false); setLocation('/study'); }} />;
-    if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} duration={examDuration} mode={examMode} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
+    if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} duration={examDuration} mode={examMode} paperType={examPaperType} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} startFull={startFullExam} finish={finishExam} result={examResult} review={examReview} />;
     if (location === '/stats') return <StatsPage data={data} />;
     if (location === '/cet-vocabulary') return <CETVocabularyPage words={cetData.words as CETWord[]} onAdd={word => importCETWords([word])} onImportLevel={level=>importCETWords((cetData.words as CETWord[]).filter(word=>level==='cet6'?word.six:!word.six))} existingTerms={vocab.map(item=>item.term.toLowerCase())} onStartExam={level => { startExam(level); setLocation('/mock-exam'); }} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
