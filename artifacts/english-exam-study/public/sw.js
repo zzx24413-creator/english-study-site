@@ -1,4 +1,4 @@
-const CACHE_NAME = 'english-study-pwa-v1';
+const CACHE_NAME = 'english-study-pwa-v2';
 const APP_ROOT = self.registration.scope;
 
 self.addEventListener('install', (event) => {
@@ -21,29 +21,15 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(async () => (await caches.match(request)) || (await caches.match(APP_ROOT)))
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
         return response;
-      });
-      return cached || network;
-    })
+      })
+      .catch(async () => (await caches.match(request)) || (request.mode === 'navigate' ? (await caches.match(APP_ROOT)) || Response.error() : Response.error()))
   );
 });
