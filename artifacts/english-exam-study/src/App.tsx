@@ -15,7 +15,7 @@ type VocabularyItem = {
 type MistakeRecord = { itemId: string; wrongCount: number; correctStreak: number; priority: number; nextReviewAt: string; lastWrongAt: string };
 type StudyLog = { date: string; reviewed: number; correct: number; seconds: number };
 type ExamResult = { date: string; score: number; total: number; seconds: number; fullPaper?:boolean; subjectiveSubmitted?:number; subjectiveTotal?:number };
-type SavedData = { vocabulary: VocabularyItem[]; mistakes: MistakeRecord[]; logs: StudyLog[]; exams: ExamResult[] };
+type SavedData = { vocabulary: VocabularyItem[]; mistakes: MistakeRecord[]; logs: StudyLog[]; exams: ExamResult[]; deletedSeedIds?: string[] };
 type Exercise = { section: string; prompt: string; answer: string; options: string[]; explanation: string; itemId?: string; kind?:'listening'|'reading'|'writing'|'translation'; passage?:string; audioText?:string; points?:number; subjective?:boolean };
 type UserAnswer = { prompt: string; selected: string; answer: string; explanation: string };
 type CETWord = { term:string; meaning:string; phonetic:string; six:boolean; frequency:number; cefr:string; category:string; spelling:string };
@@ -85,14 +85,36 @@ const storageKey = 'daily-english-study-v1';
 const todayKey = (date = new Date()) => { const y=date.getFullYear(); const m=String(date.getMonth()+1).padStart(2,'0'); const d=String(date.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; };
 const readSaved = (): SavedData => {
   try {
-    const parsed = JSON.parse(localStorage.getItem(storageKey) || '{}') as Partial<SavedData>;
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return { vocabulary: seedVocabulary, mistakes: [], logs: [], exams: [], deletedSeedIds: [] };
+    const parsed = JSON.parse(raw) as Partial<SavedData>;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid saved data');
+    const deletedSeedIds = Array.isArray(parsed.deletedSeedIds) ? parsed.deletedSeedIds.filter((id): id is string => typeof id === 'string') : [];
+    const savedVocabulary = Array.isArray(parsed.vocabulary) ? parsed.vocabulary.filter((item): item is VocabularyItem => Boolean(item && typeof item.id === 'string' && typeof item.term === 'string' && typeof item.meaningZh === 'string')) : [];
+    const savedById = new Map(savedVocabulary.map(item => [item.id, item]));
+    const vocabulary = [
+      ...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item),
+      ...savedVocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id)),
+    ];
     return {
-      vocabulary: Array.isArray(parsed.vocabulary) ? [...seedVocabulary, ...parsed.vocabulary.filter(v => v.isCustom)] : seedVocabulary,
+      vocabulary,
       mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
       exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+      deletedSeedIds,
     };
-  } catch { return { vocabulary: seedVocabulary, mistakes: [], logs: [], exams: [] }; }
+  } catch {
+    // Preserve malformed storage untouched. The app must not overwrite data it could not read.
+    return { vocabulary: seedVocabulary, mistakes: [], logs: [], exams: [], deletedSeedIds: [] };
+  }
+};
+const canPersistSavedData = (): boolean => {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return true;
+    const parsed = JSON.parse(raw);
+    return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
+  } catch { return false; }
 };
 const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
   '/': { label:'今日', icon:Home }, '/study': { label:'单词学习', icon:BookOpen },
@@ -140,6 +162,7 @@ const dailyLog = (logs: StudyLog[], reviewed: number, correct: number, seconds: 
 function StudyApp() {
   const [location, setLocation] = useLocation();
   const [data, setData] = useState<SavedData>(readSaved);
+  const [storageWritable, setStorageWritable] = useState<boolean>(canPersistSavedData);
   const [language, setLanguage] = useState<Language>(() => { try { const saved = localStorage.getItem(languageKey); return saved === 'en' || saved === 'ja' ? saved : 'zh-CN'; } catch { return 'zh-CN'; } });
   const copy = shellCopy[language];
   const [theme,setTheme] = useState<ThemeMode>(()=>{ try { const saved=localStorage.getItem(themeKey); return saved==='dark'||saved==='system'?saved:'light'; } catch { return 'light'; } });
@@ -183,7 +206,7 @@ function StudyApp() {
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
   const [examReview, setExamReview] = useState<UserAnswer[]>([]);
 
-  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setToast(copy.storageError); } }, [data]);
+  useEffect(() => { if (!storageWritable) return; try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setStorageWritable(false); setToast(copy.storageError); } }, [data, storageWritable]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 3100); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => {
     if (!examActive) return;
@@ -330,7 +353,7 @@ function StudyApp() {
   }
   function deleteVocabulary(item: VocabularyItem) {
     if (!window.confirm(`${copy.confirmDelete}${item.term}${copy.confirmDeleteEnd}`)) return;
-    setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id) }));
+    setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id), deletedSeedIds: !item.isCustom && item.id.startsWith('seed-') ? [...new Set([...(prev.deletedSeedIds ?? []), item.id])] : prev.deletedSeedIds }));
     setToast(copy.deleted);
   }
   function importCETWords(wordsToImport:CETWord[]) {
