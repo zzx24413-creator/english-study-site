@@ -101,9 +101,9 @@ const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
 type Language = 'zh-CN' | 'en' | 'ja';
 const languageKey = 'english-study-language';
 const shellCopy: Record<Language, Record<string, string>> = {
-  'zh-CN': { today:'今日', study:'单词学习', practice:'练习巩固', mistakes:'错题复习', exam:'模拟考试', stats:'学习统计', vocabulary:'我的词库', space:'学习空间', tagline:'每天进步一点点', top:'你的每日英语学习伙伴', settings:'设置', language:'界面语言', languageHint:'选择你希望使用的界面语言。选择会自动保存。', appearance:'外观', appearanceHint:'清爽蓝白配色，减少视觉干扰。', chinese:'简体中文', english:'English', japanese:'日本語', back:'返回首页', saved:'语言偏好已保存。', footerTitle:'每天进步一点点。', footerText:'今天认真学习几分钟，让考试时更加从容。', navLabel:'主导航', homeShort:'首页', studyShort:'学习', practiceShort:'练习', mistakesShort:'错题', examShort:'考试', statsShort:'统计' },
-  en: { today:'Today', study:'Word study', practice:'Practice', mistakes:'Mistakes', exam:'Mock exam', stats:'Statistics', vocabulary:'Vocabulary', space:'Study space', tagline:'A little progress every day', top:'Your daily English study partner', settings:'Settings', language:'Interface language', languageHint:'Choose your preferred interface language. Your choice is saved automatically.', appearance:'Appearance', appearanceHint:'A calm blue-and-white palette with less visual noise.', chinese:'简体中文', english:'English', japanese:'日本語', back:'Back to home', saved:'Language preference saved.', footerTitle:'Small steps every day.', footerText:'A few focused minutes today can build confidence for your exams.', navLabel:'Main navigation', homeShort:'Home', studyShort:'Study', practiceShort:'Practice', mistakesShort:'Review', examShort:'Exam', statsShort:'Stats' },
-  ja: { today:'今日', study:'単語学習', practice:'練習', mistakes:'間違い復習', exam:'模擬試験', stats:'学習統計', vocabulary:'単語帳', space:'学習スペース', tagline:'毎日少しずつ前進', top:'毎日の英語学習パートナー', settings:'設定', language:'表示言語', languageHint:'使用する表示言語を選択してください。選択は自動保存されます。', appearance:'外観', appearanceHint:'目に優しい、すっきりしたブルーとホワイトの配色です。', chinese:'简体中文', english:'English', japanese:'日本語', back:'ホームに戻る', saved:'言語設定を保存しました。', footerTitle:'毎日少しずつ前進。', footerText:'今日の数分の学習が、試験への自信につながります。', navLabel:'メインナビゲーション', homeShort:'ホーム', studyShort:'学習', practiceShort:'練習', mistakesShort:'復習', examShort:'試験', statsShort:'統計' },
+  'zh-CN': { today:'今日', study:'单词学习', practice:'练习巩固', mistakes:'错题复习', exam:'模拟考试', stats:'学习统计', vocabulary:'我的词库', space:'学习空间', tagline:'每天进步一点点', top:'你的每日英语学习伙伴', settings:'设置', language:'界面语言', languageHint:'选择你希望使用的界面语言。选择会自动保存。', appearance:'外观', appearanceHint:'清爽蓝白配色，减少视觉干扰。', chinese:'简体中文', english:'English', japanese:'日本語', back:'返回首页', saved:'语言偏好已保存。', footerTitle:'每天进步一点点。', footerText:'今天认真学习几分钟，让考试时更加从容。', navLabel:'主导航', homeShort:'首页', studyShort:'学习', practiceShort:'练习', mistakesShort:'错题', examShort:'考试', statsShort:'统计', brand:'一点一点学英语', storageError:'暂时无法在此设备保存，请检查浏览器存储空间。', required:'请填写英文词条和中文释义。', updated:'词条已更新。', added:'已添加到我的词库。', noneAdded:'没有添加新词条。请确认已选词条填写了释义，且没有重复。', importedPrefix:'已将 ', importedSuffix:' 个新词条添加到我的词库。', confirmDelete:'确定从词库中删除“', confirmDeleteEnd:'”吗？', deleted:'已从词库中删除。', pageMissing:'页面暂时走丢了', pageMissingText:'你访问的页面不在学习空间中。', backHome:'返回首页' },
+  en: { today:'Today', study:'Word study', practice:'Practice', mistakes:'Mistakes', exam:'Mock exam', stats:'Statistics', vocabulary:'Vocabulary', space:'Study space', tagline:'A little progress every day', top:'Your daily English study partner', settings:'Settings', language:'Interface language', languageHint:'Choose your preferred interface language. Your choice is saved automatically.', appearance:'Appearance', appearanceHint:'A calm blue-and-white palette with less visual noise.', chinese:'简体中文', english:'English', japanese:'日本語', back:'Back to home', saved:'Language preference saved.', footerTitle:'Small steps every day.', footerText:'A few focused minutes today can build confidence for your exams.', navLabel:'Main navigation', homeShort:'Home', studyShort:'Study', practiceShort:'Practice', mistakesShort:'Review', examShort:'Exam', statsShort:'Stats', brand:'Little by Little English', storageError:'This device could not save your data. Please check available browser storage.', required:'Please enter an English word or phrase and its Chinese meaning.', updated:'Entry updated.', added:'Added to your vocabulary.', noneAdded:'No new entries were added. Check that selected entries have meanings and are not duplicates.', importedPrefix:'Added ', importedSuffix:' new entries to your vocabulary.', confirmDelete:'Delete “', confirmDeleteEnd:'” from your vocabulary?', deleted:'Entry deleted.', pageMissing:'Page not found', pageMissingText:'This page is not part of your study space.', backHome:'Back to home' },
+  ja: { today:'今日', study:'単語学習', practice:'練習', mistakes:'間違い復習', exam:'模擬試験', stats:'学習統計', vocabulary:'単語帳', space:'学習スペース', tagline:'毎日少しずつ前進', top:'毎日の英語学習パートナー', settings:'設定', language:'表示言語', languageHint:'使用する表示言語を選択してください。選択は自動保存されます。', appearance:'外観', appearanceHint:'目に優しい、すっきりしたブルーとホワイトの配色です。', chinese:'简体中文', english:'English', japanese:'日本語', back:'ホームに戻る', saved:'言語設定を保存しました。', footerTitle:'毎日少しずつ前進。', footerText:'今日の数分の学習が、試験への自信につながります。', navLabel:'メインナビゲーション', homeShort:'ホーム', studyShort:'学習', practiceShort:'練習', mistakesShort:'復習', examShort:'試験', statsShort:'統計', brand:'少しずつ英語学習', storageError:'この端末にデータを保存できません。ブラウザーの空き容量を確認してください。', required:'英単語またはフレーズと中国語の意味を入力してください。', updated:'項目を更新しました。', added:'単語帳に追加しました。', noneAdded:'新しい項目は追加されませんでした。意味が入力されているか、重複していないか確認してください。', importedPrefix:'単語帳に新しい項目を ', importedSuffix:' 件追加しました。', confirmDelete:'単語帳から「', confirmDeleteEnd:'」を削除しますか？', deleted:'項目を削除しました。', pageMissing:'ページが見つかりません', pageMissingText:'アクセスしたページは学習スペースにありません。', backHome:'ホームに戻る' },
 };
 function SettingsPage({ language, onLanguageChange }: { language: Language; onLanguageChange: (value: Language) => void }) {
   const copy = shellCopy[language];
@@ -149,7 +149,7 @@ function StudyApp() {
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
   const [examReview, setExamReview] = useState<UserAnswer[]>([]);
 
-  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setToast('暂时无法在此设备保存，请检查浏览器存储空间。'); } }, [data]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setToast(copy.storageError); } }, [data]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 3100); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => {
     if (!examActive) return;
@@ -242,13 +242,13 @@ function StudyApp() {
   function saveVocabulary(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const term = form.term.trim();
-    if (!term || !form.meaningZh.trim()) { setToast('请填写英文词条和中文释义。'); return; }
+    if (!term || !form.meaningZh.trim()) { setToast(copy.required); return; }
     if (editItem) {
       setData(prev => ({ ...prev, vocabulary:prev.vocabulary.map(item => item.id === editItem.id ? { ...item, ...form, term, meaningZh:form.meaningZh.trim() } : item) }));
-      setToast('词条已更新。');
+      setToast(copy.updated);
     } else {
       const item: VocabularyItem = { ...form, term, meaningZh:form.meaningZh.trim(), id:`custom-${Date.now()}`, isCustom:true };
-      setData(prev => ({ ...prev, vocabulary:[...prev.vocabulary, item] })); setToast('已添加到我的词库。');
+      setData(prev => ({ ...prev, vocabulary:[...prev.vocabulary, item] })); setToast(copy.added);
     }
     setEditItem(null); setModalOpen(false);
   }
@@ -273,16 +273,16 @@ function StudyApp() {
       });
     });
     if (!newItems.length) {
-      setToast('没有添加新词条。请确认已选词条填写了释义，且没有重复。');
+      setToast(copy.noneAdded);
       return;
     }
     setData(prev => ({ ...prev, vocabulary: [...prev.vocabulary, ...newItems] }));
-    setToast(`已将 ${newItems.length} 个新词条添加到我的词库。`);
+    setToast(`${copy.importedPrefix}${newItems.length}${copy.importedSuffix}`);
   }
   function deleteVocabulary(item: VocabularyItem) {
-    if (!window.confirm(`确定从词库中删除“${item.term}”吗？`)) return;
+    if (!window.confirm(`${copy.confirmDelete}${item.term}${copy.confirmDeleteEnd}`)) return;
     setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id) }));
-    setToast('已从词库中删除。');
+    setToast(copy.deleted);
   }
   function startExam() {
     const pool = [...exerciseBank].sort(() => Math.random() - .5).slice(0, 10);
@@ -329,13 +329,13 @@ function StudyApp() {
     if (location === '/stats') return <StatsPage data={data} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
     if (location === '/settings') return <SettingsPage language={language} onLanguageChange={setLanguage} />;
-    return <EmptyState title="页面暂时走丢了" text="你访问的页面不在学习空间中。" href="/" action="返回首页" />;
+    return <EmptyState title={copy.pageMissing} text={copy.pageMissingText} href="/" action={copy.backHome} />;
   })();
 
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar">
-        <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">一点一点学英语</span><span className="brand-caption">{copy.tagline}</span></span></Link>
+        <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">{copy.brand}</span><span className="brand-caption">{copy.tagline}</span></span></Link>
         <div className="nav-label">{copy.space}</div>
         <nav className="nav-list" aria-label={copy.navLabel}>{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{({ '/':copy.today, '/study':copy.study, '/practice':copy.practice, '/mistakes':copy.mistakes, '/mock-exam':copy.exam, '/stats':copy.stats, '/vocabulary':copy.vocabulary } as Record<string,string>)[href]}</span></Link>; })}</nav>
         <div className="sidebar-foot"><strong>{copy.footerTitle}</strong>{copy.footerText}</div>
