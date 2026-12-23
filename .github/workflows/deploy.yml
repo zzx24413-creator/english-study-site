@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Type-check website
+        run: pnpm run typecheck:libs && pnpm --filter @workspace/english-exam-study typecheck
+
       - name: Build website
         run: pnpm --filter @workspace/english-exam-study build
         env:
