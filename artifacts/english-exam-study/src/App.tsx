@@ -262,7 +262,7 @@ function StudyApp() {
       return;
     }
     setData(prev => ({ ...prev, vocabulary: [...prev.vocabulary, ...newItems] }));
-    setToast(`${newItems.length} ${newItems.length === 1 ? 'item' : 'items'} added to your word bank.`);
+    setToast(`已将 ${newItems.length} 个新词条添加到我的词库。`);
   }
   function deleteVocabulary(item: VocabularyItem) {
     if (!window.confirm(`确定从词库中删除“${item.term}”吗？`)) return;
@@ -325,10 +325,10 @@ function StudyApp() {
         <div className="sidebar-foot"><strong>每天进步一点点。</strong> 今天认真学习几分钟，让考试时更加从容。</div>
       </aside>
       <div className="main-area">
-        <header className="topbar"><span className="topbar-kicker">YOUR DAILY STUDY COMPANION</span><span className="topbar-date">{new Intl.DateTimeFormat('zh-CN', { weekday:'short', month:'long', day:'numeric' }).format(new Date())}</span></header>
+        <header className="topbar"><span className="topbar-kicker">你的每日英语学习伙伴</span><span className="topbar-date">{new Intl.DateTimeFormat('zh-CN', { weekday:'short', month:'long', day:'numeric' }).format(new Date())}</span></header>
         <main className="page-wrap fade-in" key={location}>{pageContent}</main>
       </div>
-      <nav className="mobile-nav" aria-label="Mobile navigation">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link key={href} href={href} className={location === href ? 'active' : ''} data-testid={`mobile-nav-${href.slice(1) || 'today'}`}><Icon /><span>{href === '/' ? '首页' : href === '/study' ? '学习' : href === '/practice' ? '练习' : href === '/mistakes' ? '错题' : href === '/mock-exam' ? '考试' : href === '/vocabulary' ? '词库' : '统计'}</span></Link>; })}</nav>
+      <nav className="mobile-nav" aria-label="手机导航">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link key={href} href={href} className={location === href ? 'active' : ''} data-testid={`mobile-nav-${href.slice(1) || 'today'}`}><Icon /><span>{href === '/' ? '首页' : href === '/study' ? '学习' : href === '/practice' ? '练习' : href === '/mistakes' ? '错题' : href === '/mock-exam' ? '考试' : href === '/vocabulary' ? '词库' : '统计'}</span></Link>; })}</nav>
       {toast && <div role="status" className="toast-message" data-testid="status-toast">{toast}</div>}
       {modalOpen ? <VocabularyModal editItem={editItem} form={form} setForm={setForm} close={() => { setEditItem(null); setModalOpen(false); }} save={saveVocabulary} /> : null}
     </div>
