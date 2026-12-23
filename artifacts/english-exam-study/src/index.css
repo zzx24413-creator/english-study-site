@@ -777,3 +777,24 @@ html[data-theme="dark"] .mobile-nav a.active{color:#8dbdff!important}
 .cet-format-grid strong{color:#315f91;font-size:14px;margin-bottom:5px}
 .cet-format-grid span{color:#718198;font-size:11px;line-height:1.5}
 @media(max-width:700px){.exam-workspace{grid-template-columns:1fr}.exam-question-nav{order:2}.exam-question-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.exam-submit-row{align-items:stretch;flex-direction:column}.exam-submit-row .button{width:100%}.cet-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.daily-plan-panel{margin:18px 0;padding:22px 24px;border:1px solid #dfeaf7;border-radius:18px;background:linear-gradient(115deg,#f5f9ff 0%,#fff 72%)}
+.daily-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.daily-plan-heading .section-title{margin:5px 0}
+.daily-plan-progress{max-width:520px;margin:20px 0 15px}
+.daily-plan-progress-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#72849b;font-size:12px}
+.daily-plan-progress-label strong{color:#3d75b8;font-size:13px}
+.daily-plan-tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.daily-plan-task{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 14px;border:1px solid #e5edf7;border-radius:13px;background:rgba(255,255,255,.82)}
+.daily-plan-task-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#edf4ff;color:#4d83c4}
+.daily-plan-task>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.daily-plan-task strong{font-size:12px;color:#385779}
+.daily-plan-task small{font-size:11px;line-height:1.5;color:#8292a5}
+.daily-plan-task>b{margin-left:auto;color:#4a82c4;font-size:18px}
+html[data-theme="dark"] .daily-plan-panel{background:linear-gradient(115deg,#1d3553,#1a2940);border-color:#304a69}
+html[data-theme="dark"] .daily-plan-task{background:#1d2d44;border-color:#344a66}
+html[data-theme="dark"] .daily-plan-task strong{color:#dce7f5}
+html[data-theme="dark"] .daily-plan-task small{color:#9fb0c7}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .daily-plan-panel{background:linear-gradient(115deg,#1d3553,#1a2940);border-color:#304a69}html[data-theme="system"] .daily-plan-task{background:#1d2d44;border-color:#344a66}html[data-theme="system"] .daily-plan-task strong{color:#dce7f5}html[data-theme="system"] .daily-plan-task small{color:#9fb0c7}}
+@media(max-width:700px){.daily-plan-panel{padding:18px 16px}.daily-plan-heading{align-items:flex-start;flex-direction:column}.daily-plan-heading .button{width:100%;justify-content:center}.daily-plan-tasks{grid-template-columns:1fr}}
