@@ -207,7 +207,7 @@ function matchesIllustrationSense(meaningZh: string, senseLabel?: string): boole
   if (!senseLabel) return false;
   const meaning = normalizeMeaning(meaningZh);
   const sense = normalizeMeaning(senseLabel);
-  return Boolean(meaning && sense && (meaning.includes(sense) || sense.includes(meaning)));
+  return Boolean(meaning && sense && meaning.includes(sense));
 }
 
 const commonsPhotoCache = new Map<string, Promise<MemoryPhoto | undefined>>();
