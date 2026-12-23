@@ -315,7 +315,7 @@ export function getMemoryVisual(item: MemoryVisualItem): Visual {
 
 const sceneClass = (scene: string) => `memory-visual-scene-${scene}`;
 
-export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem; compact?: boolean }) {
+export function MemoryVisual({ item, compact = false, allowPhotoLookup = true }: { item: MemoryVisualItem; compact?: boolean; allowPhotoLookup?: boolean }) {
   const visual = getMemoryVisual(item);
   const term = item.term.trim().toLowerCase();
   const curatedPhoto = getMemoryPhoto(item);
@@ -329,14 +329,14 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   const [photoFailed, setPhotoFailed] = useState(false);
   const [failedAtlasUrl, setFailedAtlasUrl] = useState<string | undefined>();
   const atlasPhotoFailed = Boolean(matchingAtlasIllustration && matchingAtlasIllustration.url === failedAtlasUrl);
-  const [lookupFinished, setLookupFinished] = useState(Boolean(curatedAsset));
+  const [lookupFinished, setLookupFinished] = useState(Boolean(curatedAsset) || !allowPhotoLookup);
   useEffect(() => {
     let active = true;
     setPhotoFailed(false);
     setCommonsPhoto(undefined);
     const hasWorkingCuratedAsset = Boolean(activeUploadedPhoto || curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed));
-    setLookupFinished(hasWorkingCuratedAsset);
-    if (!activeUploadedPhoto && !curatedPhoto && (!matchingAtlasIllustration || atlasPhotoFailed) && term) {
+    setLookupFinished(hasWorkingCuratedAsset || !allowPhotoLookup);
+    if (allowPhotoLookup && !activeUploadedPhoto && !curatedPhoto && (!matchingAtlasIllustration || atlasPhotoFailed) && term) {
       findCommonsPhoto(term).then((result) => {
         if (active) {
           setCommonsPhoto(result);
@@ -345,7 +345,7 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
       });
     }
     return () => { active = false; };
-  }, [term, item.meaningZh, activeUploadedPhoto?.url, curatedPhoto?.url, matchingAtlasIllustration?.url, atlasPhotoFailed]);
+  }, [term, item.meaningZh, activeUploadedPhoto?.url, curatedPhoto?.url, matchingAtlasIllustration?.url, atlasPhotoFailed, allowPhotoLookup]);
 
   const photo = activeUploadedPhoto || curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed ? matchingAtlasIllustration : commonsPhoto);
 
