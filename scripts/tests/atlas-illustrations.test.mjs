@@ -54,3 +54,8 @@ test('all study-card and image-choice views use the shared image fallback compon
   assert.match(studySource, /<MemoryVisual item=\{item\} compact\/>/);
   assert.doesNotMatch(studySource, /<img src=\{(?:card|item)\.memoryImage\}/);
 });
+
+test('illustration sense matching is conservative and never accepts reverse substring matches', () => {
+  assert.match(visualSource, /return Boolean\(meaning && sense && meaning\.includes\(sense\)\)/);
+  assert.doesNotMatch(visualSource, /sense\.includes\(meaning\)/);
+});
