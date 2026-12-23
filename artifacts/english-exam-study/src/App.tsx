@@ -335,7 +335,7 @@ function StudyApp() {
         return { section: level === 'cet4' ? 'CET-4' : 'CET-6', prompt: `Choose the correct Chinese meaning of “${word.term}”.`, answer: word.meaning, options, explanation: `${word.term}${word.phonetic ? ` ${word.phonetic}` : ''}：${word.meaning}`, itemId: `cet-${word.term}` };
       });
     }
-    setExamMode(level); setExamDuration(duration); setExamQuestions(pool); setExamAnswers(Array(pool.length).fill(null)); setExamSeconds(duration); setExamResult(null); setExamReview([]); setExamActive(true);
+    setExamMode(level); setExamPaperType('vocabulary'); setExamDuration(duration); setExamQuestions(pool); setExamAnswers(Array(pool.length).fill(null)); setExamSeconds(duration); setExamResult(null); setExamReview([]); setExamActive(true);
   }
   function startFullExam(level:'cet4'|'cet6') {
     const six=level==='cet6';
