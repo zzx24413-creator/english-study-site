@@ -160,14 +160,17 @@ function StudyApp() {
   }, [examActive, examSeconds]);
 
   const vocab = data.vocabulary;
-  const words = vocab;
   const dueMistakes = data.mistakes.filter(m => new Date(m.nextReviewAt).getTime() <= Date.now());
+  const dueIds = new Set(dueMistakes.map(m => m.itemId));
+  // Put due review items at the front of the study queue without duplicating vocabulary.
+  const words = [...vocab.filter(item => dueIds.has(item.id)), ...vocab.filter(item => !dueIds.has(item.id))];
   const todayLog = data.logs.find(log => log.date === todayKey());
   const filteredVocab = useMemo(() => vocab.filter(item => {
     const termMatches = `${item.term} ${item.meaningZh} ${item.example}`.toLowerCase().includes(search.toLowerCase());
     return termMatches && (filter === 'all' || (filter === 'custom' ? item.isCustom : item.category === filter));
   }), [vocab, search, filter]);
   const currentCard = words[cardIndex % Math.max(1, words.length)];
+  const currentCardDue = Boolean(currentCard && dueIds.has(currentCard.id));
   const customExercises: Exercise[] = vocab.filter(item => item.isCustom && item.meaningZh.trim()).map(item => {
     const distractors = [...new Set(vocab
       .filter(other => other.id !== item.id && other.meaningZh.trim() && other.meaningZh.trim() !== item.meaningZh.trim())
@@ -221,7 +224,11 @@ function StudyApp() {
   function advanceStudy(remembered: boolean) {
     if (!currentCard) return;
     markMistake(currentCard.id, remembered);
-    nextStudy();
+    // A due item moves out of the due-first section after its answer; keep the index
+    // so the next due item slides into the same position instead of being skipped.
+    if (currentCardDue) setCardIndex(i => i % Math.max(1, words.length));
+    else nextStudy();
+    setFlipped(false);
   }
   function answerPractice(option: string) {
     if (!currentExercise || answer) return;
@@ -323,7 +330,7 @@ function StudyApp() {
   const nav = Object.entries(pageMeta);
   const pageContent = (() => {
     if (location === '/') return <HomePage data={data} todayLog={todayLog} due={dueMistakes.length} vocabularyCount={vocab.length} />;
-    if (location === '/study') return <StudyPage card={currentCard} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} />;
+    if (location === '/study') return <StudyPage card={currentCard} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} reviewingDue={currentCardDue} />;
     if (location === '/practice') return <PracticePage section={practiceSection} setSection={v => { setPracticeSection(v); setQuestionIndex(0); setAnswer(null); }} question={currentExercise} answer={answer} choose={answerPractice} next={nextPractice} index={questionIndex} />;
     if (location === '/mistakes') return <MistakesPage mistakes={data.mistakes} vocabulary={vocab} onRetry={item => { const i = words.findIndex(w => w.id === item.id); setCardIndex(Math.max(0,i)); setFlipped(false); setLocation('/study'); }} />;
     if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
