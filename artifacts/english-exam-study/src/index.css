@@ -677,3 +677,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  .cet-exam-choice{padding:14px}
  .cet-exam-choice strong{font-size:13px}
 }
+
+@media(max-width:900px){.mobile-nav{justify-content:space-between !important;padding-inline:4px !important}.mobile-nav a{min-width:0;flex:1;font-size:10px}.mobile-nav svg{width:18px;height:18px}}
