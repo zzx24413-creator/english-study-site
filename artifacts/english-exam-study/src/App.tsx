@@ -169,6 +169,7 @@ const dailyLog = (logs: StudyLog[], reviewed: number, correct: number, seconds: 
 
 function StudyApp() {
   const [location, setLocation] = useLocation();
+  useEffect(() => { if (location === '/index.html') setLocation('/'); }, [location, setLocation]);
   const [data, setData] = useState<SavedData>(readSaved);
   const [storageWritable, setStorageWritable] = useState<boolean>(canPersistSavedData);
   const [memoryImageUrls, setMemoryImageUrls] = useState<Record<string,string>>({});
