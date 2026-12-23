@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, CircleHelp, Clock3, GraduationCap, NotebookPen, Plus, RotateCcw, Search, Shuffle, Sparkles, Target, Trash2, Volume2, X, Pencil, Camera } from 'lucide-react';
 import { PhotoVocabularyImport, type PhotoVocabularyDraft } from '../components/PhotoVocabularyImport';
@@ -831,6 +831,7 @@ export function MistakesPage({mistakes,vocabulary,onRetry}:{mistakes:MistakeReco
 export function ExamPage({active,seconds,duration,mode,questions,answers,setAnswers,start,finish,result,review}:{active:boolean;seconds:number;duration:number;mode:'course'|'cet4'|'cet6';questions:Exercise[];answers:(string|null)[];setAnswers:(v:(string|null)[])=>void;start:(level?:'course'|'cet4'|'cet6')=>void;finish:()=>void;result:ExamResult|null;review:UserAnswer[]}) {
   const [showReview,setShowReview]=useState(false);
   const [currentIndex,setCurrentIndex]=useState(0);
+  useEffect(()=>{if(active)setCurrentIndex(0);},[active,mode]);
   const answered=answers.filter(Boolean).length;
   const timer=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;
   const title=mode==='cet4'?'CET-4 四级词汇专项练习':mode==='cet6'?'CET-6 六级词汇专项练习':'课本词汇练习';
