@@ -30,6 +30,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(async () => (await caches.match(request)) || (request.mode === 'navigate' ? await caches.match(APP_ROOT) : undefined))
+      .catch(async () => (await caches.match(request)) || (request.mode === 'navigate' ? (await caches.match(APP_ROOT)) || Response.error() : Response.error()))
   );
 });
