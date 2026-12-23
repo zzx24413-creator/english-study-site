@@ -153,7 +153,7 @@ const photoCopy: Record<string,{en:string;ja:string}> = {
     "ja": "少なくとも1つの選択項目に英単語またはフレーズと中国語の意味を入力してください。"
   }
 };
-const photoTr=(value:string):string=>{const language=photoLanguage();return language==='zh-CN'?value:(photoCopy[value]?.[language]||value);};
+const photoTr=(value:string):string=>{const language=photoLanguage();if(language==='zh-CN')return value;const missing=value.match(/^(\d+) 个已勾选词条还没有中文释义。请补充释义，或取消勾选后再保存。$/);if(missing)return language==='ja'?`選択した${missing[1]}件に中国語の意味がありません。意味を入力するか、選択を解除してください。`:`${missing[1]} selected entries are missing Chinese meanings. Add meanings or deselect them.`;return photoCopy[value]?.[language]||value;};
 
 
 function extractEntries(text: string): PhotoVocabularyDraft[] {
