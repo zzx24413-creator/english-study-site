@@ -9,31 +9,633 @@ export type StudyLog = { date:string; reviewed:number; correct:number; seconds:n
 export type ExamResult = { date:string; score:number; total:number; seconds:number };
 export type SavedData = { vocabulary:VocabularyItem[]; mistakes:MistakeRecord[]; logs:StudyLog[]; exams:ExamResult[] };
 export type Exercise = { section:string; prompt:string; answer:string; options:string[]; explanation:string };
-export type UserAnswer = { prompt:string; selected:string; answer:string; explanation:string };
+export type UserAnswer = { prompt:string; selected:string; answer:string; explanation:string };\n\ntype UiLanguage = 'zh-CN' | 'en' | 'ja';
+const uiLanguage = (): UiLanguage => { try { const value = localStorage.getItem('english-study-language'); return value === 'en' || value === 'ja' ? value : 'zh-CN'; } catch { return 'zh-CN'; } };
+const uiText: Record<string, { en: string; ja: string }> = {
+  "每天进步一点点": {
+    "en": "Small steps every day",
+    "ja": "Small steps every day"
+  },
+  "从今天开始，稳稳提升考试信心。": {
+    "en": "Build your confidence, one day at a time.",
+    "ja": "Build your confidence, one day at a time."
+  },
+  "每天记住一个实用单词，积累一点小小的进步。": {
+    "en": "Learn a useful word each day and let small gains add up.",
+    "ja": "Learn a useful word each day and let small gains add up."
+  },
+  "开始今天的学习": {
+    "en": "Start today's study",
+    "ja": "Start today's study"
+  },
+  "词汇": {
+    "en": "Vocabulary",
+    "ja": "Vocabulary"
+  },
+  "记忆": {
+    "en": "Memory",
+    "ja": "Memory"
+  },
+  "你的学习节奏": {
+    "en": "YOUR LEARNING RHYTHM",
+    "ja": "YOUR LEARNING RHYTHM"
+  },
+  "每天花几分钟，坚持就有收获": {
+    "en": "A few minutes a day make a difference",
+    "ja": "A few minutes a day make a difference"
+  },
+  "查看学习统计": {
+    "en": "View statistics",
+    "ja": "View statistics"
+  },
+  "不必追求完美连续打卡，随时回来继续学习就好。": {
+    "en": "No need for a perfect streak. Just come back whenever you're ready.",
+    "ja": "No need for a perfect streak. Just come back whenever you're ready."
+  },
+  "今日学习目标": {
+    "en": "Today's goal",
+    "ja": "Today's goal"
+  },
+  "“千里之行，始于足下。”": {
+    "en": "“A journey of a thousand miles begins with a single step.”",
+    "ja": "“A journey of a thousand miles begins with a single step.”"
+  },
+  "— 送给今天的自己": {
+    "en": "— A note to your future self",
+    "ja": "— A note to your future self"
+  },
+  "从这里继续": {
+    "en": "KEEP GOING",
+    "ja": "KEEP GOING"
+  },
+  "接下来可以做什么": {
+    "en": "What would you like to do next?",
+    "ja": "What would you like to do next?"
+  },
+  "学习进度": {
+    "en": "Study progress",
+    "ja": "Study progress"
+  },
+  "想一想：这个单词是什么意思？": {
+    "en": "Think: what does this word mean?",
+    "ja": "Think: what does this word mean?"
+  },
+  "✦ 每天进步一点点": {
+    "en": "✦ A little progress every day",
+    "ja": "✦ A little progress every day"
+  },
+  "上一个": {
+    "en": "Previous",
+    "ja": "Previous"
+  },
+  "随机抽一个": {
+    "en": "Random",
+    "ja": "Random"
+  },
+  "下一个": {
+    "en": "Next",
+    "ja": "Next"
+  },
+  "听发音": {
+    "en": "Listen",
+    "ja": "Listen"
+  },
+  "也可以点击卡片翻转查看释义": {
+    "en": "Tap the card to reveal its meaning",
+    "ja": "Tap the card to reveal its meaning"
+  },
+  "记忆自测": {
+    "en": "QUICK SELF-CHECK",
+    "ja": "QUICK SELF-CHECK"
+  },
+  "这次记住了吗？": {
+    "en": "Did you remember it?",
+    "ja": "Did you remember it?"
+  },
+  "如实选择，系统会帮你安排复习。": {
+    "en": "Be honest — your review plan will adapt to your answer.",
+    "ja": "Be honest — your review plan will adapt to your answer."
+  },
+  "记住了": {
+    "en": "Got it",
+    "ja": "Got it"
+  },
+  "还不熟悉": {
+    "en": "Need practice",
+    "ja": "Need practice"
+  },
+  "单词应用": {
+    "en": "Word use",
+    "ja": "Word use"
+  },
+  "短语应用": {
+    "en": "Phrase use",
+    "ja": "Phrase use"
+  },
+  "选词填空": {
+    "en": "Banked cloze",
+    "ja": "Banked cloze"
+  },
+  "提交试卷": {
+    "en": "Submit exam",
+    "ja": "Submit exam"
+  },
+  "待复习错题": {
+    "en": "Mistakes to review",
+    "ja": "Mistakes to review"
+  },
+  "优先复习最需要巩固的词条": {
+    "en": "Prioritize the words that need more practice",
+    "ja": "Prioritize the words that need more practice"
+  },
+  "再练一次": {
+    "en": "Try again",
+    "ja": "Try again"
+  },
+  "答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。": {
+    "en": "Mistakes return for review after a few hours, then a day, then a few days. Three correct answers in a row remove a word from this list.",
+    "ja": "Mistakes return for review after a few hours, then a day, then a few days. Three correct answers in a row remove a word from this list."
+  },
+  "考试进行中": {
+    "en": "EXAM IN PROGRESS",
+    "ja": "EXAM IN PROGRESS"
+  },
+  "提交前可以随时修改答案。": {
+    "en": "You can change your answers before submitting.",
+    "ja": "You can change your answers before submitting."
+  },
+  "本次成绩": {
+    "en": "Result",
+    "ja": "Result"
+  },
+  "成绩不错！你的努力正在积累。": {
+    "en": "Great work! Your effort is adding up.",
+    "ja": "Great work! Your effort is adding up."
+  },
+  "这次检测很有价值，看看解析，继续进步。": {
+    "en": "This attempt is useful too. Review the explanations and keep improving.",
+    "ja": "This attempt is useful too. Review the explanations and keep improving."
+  },
+  "再测一次": {
+    "en": "Try again",
+    "ja": "Try again"
+  },
+  "收起答案解析": {
+    "en": "Hide answers",
+    "ja": "Hide answers"
+  },
+  "查看答案解析": {
+    "en": "Review answers",
+    "ja": "Review answers"
+  },
+  "练习，是安心试错的地方。": {
+    "en": "Practice is a safe place to make mistakes.",
+    "ja": "Practice is a safe place to make mistakes."
+  },
+  "本次模拟考试包含词汇、短语和选词填空题，题目来自课本词库。成绩仅保存在当前设备。": {
+    "en": "This mock exam includes vocabulary, phrases, and cloze questions from your study list. Results are saved on this device only.",
+    "ja": "This mock exam includes vocabulary, phrases, and cloze questions from your study list. Results are saved on this device only."
+  },
+  "开始模拟考试": {
+    "en": "Start mock exam",
+    "ja": "Start mock exam"
+  },
+  "先去热身练习": {
+    "en": "Warm up with practice",
+    "ja": "Warm up with practice"
+  },
+  "开始前的小提示": {
+    "en": "A QUICK TIP BEFORE YOU START",
+    "ja": "A QUICK TIP BEFORE YOU START"
+  },
+  "不必紧张，把它当作一次练习。": {
+    "en": "No pressure. Treat this as practice.",
+    "ja": "No pressure. Treat this as practice."
+  },
+  "倒计时结束后会自动交卷。完成后可以查看每道题的解析。": {
+    "en": "Your answers are submitted when the timer ends. You can review each explanation afterward.",
+    "ja": "Your answers are submitted when the timer ends. You can review each explanation afterward."
+  },
+  "最近七天": {
+    "en": "LAST 7 DAYS",
+    "ja": "LAST 7 DAYS"
+  },
+  "每日练习词数": {
+    "en": "Words practiced each day",
+    "ja": "Words practiced each day"
+  },
+  "考试记录": {
+    "en": "EXAM HISTORY",
+    "ja": "EXAM HISTORY"
+  },
+  "模拟考试历史": {
+    "en": "Mock exam history",
+    "ja": "Mock exam history"
+  },
+  "你的第一次模拟考试还在等你": {
+    "en": "Your first mock exam is waiting",
+    "ja": "Your first mock exam is waiting"
+  },
+  "准备好后，可以先做一组练习。": {
+    "en": "Warm up with a practice set when you're ready.",
+    "ja": "Warm up with a practice set when you're ready."
+  },
+  "每日学习记录": {
+    "en": "DAILY STUDY LOG",
+    "ja": "DAILY STUDY LOG"
+  },
+  "每一次学习都值得记录": {
+    "en": "Every study session counts",
+    "ja": "Every study session counts"
+  },
+  "从今天开始，写下你的第一条学习记录": {
+    "en": "Start your first study log today",
+    "ja": "Start your first study log today"
+  },
+  "学习几个单词后，这里就会显示你的每日学习记录。": {
+    "en": "Your daily activity will appear here after you study a few words.",
+    "ja": "Your daily activity will appear here after you study a few words."
+  },
+  "拍照导入": {
+    "en": "Import photo",
+    "ja": "Import photo"
+  },
+  "添加词条": {
+    "en": "Add entry",
+    "ja": "Add entry"
+  },
+  "全部词条": {
+    "en": "All entries",
+    "ja": "All entries"
+  },
+  "单词": {
+    "en": "Words",
+    "ja": "Words"
+  },
+  "常用短语": {
+    "en": "Common phrase",
+    "ja": "Common phrase"
+  },
+  "我添加的": {
+    "en": "Custom",
+    "ja": "Custom"
+  },
+  "英文单词或短语 *": {
+    "en": "English word or phrase *",
+    "ja": "English word or phrase *"
+  },
+  "中文释义 *": {
+    "en": "Meaning *",
+    "ja": "Meaning *"
+  },
+  "词条类型": {
+    "en": "Entry type",
+    "ja": "Entry type"
+  },
+  "短语": {
+    "en": "Phrase",
+    "ja": "Phrase"
+  },
+  "词性": {
+    "en": "Part of speech",
+    "ja": "Part of speech"
+  },
+  "英文例句": {
+    "en": "Example sentence",
+    "ja": "Example sentence"
+  },
+  "例句翻译": {
+    "en": "Example translation",
+    "ja": "Example translation"
+  },
+  "取消": {
+    "en": "Cancel",
+    "ja": "Cancel"
+  },
+  "保存修改": {
+    "en": "Save changes",
+    "ja": "Save changes"
+  },
+  "添加到我的词库": {
+    "en": "Add to my vocabulary",
+    "ja": "Add to my vocabulary"
+  },
+  "编辑词条": {
+    "en": "Edit entry",
+    "ja": "Edit entry"
+  },
+  "关闭表单": {
+    "en": "Close form",
+    "ja": "Close form"
+  },
+  "搜索英文或中文": {
+    "en": "Search English or Chinese",
+    "ja": "Search English or Chinese"
+  },
+  "搜索我的词库": {
+    "en": "Search my vocabulary",
+    "ja": "Search my vocabulary"
+  },
+  "筛选词库": {
+    "en": "Filter vocabulary",
+    "ja": "Filter vocabulary"
+  },
+  "课本词库": {
+    "en": "VOCABULARY",
+    "ja": "VOCABULARY"
+  },
+  "把所有单词都收进一个词库": {
+    "en": "All your words, in one place",
+    "ja": "All your words, in one place"
+  },
+  "从课本重点词汇开始，也可以随时添加对你重要的新词。": {
+    "en": "Start with textbook vocabulary or add words that matter to you.",
+    "ja": "Start with textbook vocabulary or add words that matter to you."
+  },
+  "共": {
+    "en": "Total",
+    "ja": "Total"
+  },
+  "我的词条": {
+    "en": "My entry",
+    "ja": "My entry"
+  },
+  "课本重点词": {
+    "en": "Textbook word",
+    "ja": "Textbook word"
+  },
+  "点击揭晓答案": {
+    "en": "Reveal answer",
+    "ja": "Reveal answer"
+  },
+  "收起释义": {
+    "en": "Hide meaning",
+    "ja": "Hide meaning"
+  },
+  "点击翻转单词卡片": {
+    "en": "Flip flashcard",
+    "ja": "Flip flashcard"
+  },
+  "我的单词": {
+    "en": "My word",
+    "ja": "My word"
+  },
+  "课本重点词汇": {
+    "en": "Textbook vocabulary",
+    "ja": "Textbook vocabulary"
+  },
+  "词库还在等你": {
+    "en": "Your vocabulary list is waiting",
+    "ja": "Your vocabulary list is waiting"
+  },
+  "先添加一些单词，就可以开始学习啦。": {
+    "en": "Add a few words to get started.",
+    "ja": "Add a few words to get started."
+  },
+  "打开我的词库": {
+    "en": "Open vocabulary",
+    "ja": "Open vocabulary"
+  },
+  "每日单词 · FLASHCARDS": {
+    "en": "DAILY WORDS · FLASHCARDS",
+    "ja": "DAILY WORDS · FLASHCARDS"
+  },
+  "今天也来记住几个单词吧": {
+    "en": "Let's learn a few words today",
+    "ja": "Let's learn a few words today"
+  },
+  "先看英文，试着回忆中文意思，再翻开卡片核对。": {
+    "en": "Read the word, recall its meaning, then flip the card to check.",
+    "ja": "Read the word, recall its meaning, then flip the card to check."
+  },
+  "学习巩固": {
+    "en": "Practice",
+    "ja": "Practice"
+  },
+  "练习巩固": {
+    "en": "PRACTICE",
+    "ja": "PRACTICE"
+  },
+  "把单词放进句子里": {
+    "en": "Put words into context",
+    "ja": "Put words into context"
+  },
+  "结合语境理解词汇，让记忆更加牢固。": {
+    "en": "Understand vocabulary in context to make it stick.",
+    "ja": "Understand vocabulary in context to make it stick."
+  },
+  "练习分类": {
+    "en": "Practice categories",
+    "ja": "Practice categories"
+  },
+  "第": {
+    "en": "Question",
+    "ja": "Question"
+  },
+  "回答正确，做得好！": {
+    "en": "Correct! Well done!",
+    "ja": "Correct! Well done!"
+  },
+  "差一点点，再记住这个知识点！": {
+    "en": "Almost! Remember this point for next time.",
+    "ja": "Almost! Remember this point for next time."
+  },
+  "下一题": {
+    "en": "Next question",
+    "ja": "Next question"
+  },
+  "选择最符合句意的单词或短语。": {
+    "en": "Choose the word or phrase that best fits the sentence.",
+    "ja": "Choose the word or phrase that best fits the sentence."
+  },
+  "错题复习本": {
+    "en": "Mistakes",
+    "ja": "Mistakes"
+  },
+  "越是容易忘记，越值得多看一眼": {
+    "en": "The words you forget deserve another look",
+    "ja": "The words you forget deserve another look"
+  },
+  "每一次重新练习，都会让单词变得更熟悉。": {
+    "en": "Every review makes a word more familiar.",
+    "ja": "Every review makes a word more familiar."
+  },
+  "错题本词条": {
+    "en": "Words in review",
+    "ja": "Words in review"
+  },
+  "需要再次巩固的单词和短语": {
+    "en": "Words and phrases to reinforce",
+    "ja": "Words and phrases to reinforce"
+  },
+  "今日待复习": {
+    "en": "Due today",
+    "ja": "Due today"
+  },
+  "科学安排复习时间": {
+    "en": "Review at the right time",
+    "ja": "Review at the right time"
+  },
+  "暂时记不住的词条会出现在这里，方便你之后再次巩固。": {
+    "en": "Words you haven't mastered yet will appear here for another review.",
+    "ja": "Words you haven't mastered yet will appear here for another review."
+  },
+  "目前还没有错题": {
+    "en": "No mistakes yet",
+    "ja": "No mistakes yet"
+  },
+  "开始练习": {
+    "en": "Start practicing",
+    "ja": "Start practicing"
+  },
+  "模拟考试": {
+    "en": "Mock exam",
+    "ja": "Mock exam"
+  },
+  "检验一下自己的掌握程度": {
+    "en": "Check what you've learned",
+    "ja": "Check what you've learned"
+  },
+  "10 道课本风格题目，限时 10 分钟。把它当作一次练习就好。": {
+    "en": "10 textbook-style questions in 10 minutes. Treat it as a practice session.",
+    "ja": "10 textbook-style questions in 10 minutes. Treat it as a practice session."
+  },
+  "学习统计": {
+    "en": "Statistics",
+    "ja": "Statistics"
+  },
+  "看看自己已经走了多远": {
+    "en": "Look how far you've come",
+    "ja": "Look how far you've come"
+  },
+  "进步来自一次次小小的练习，这里记录着你的努力。": {
+    "en": "Progress comes from small, repeated efforts. Here's your journey.",
+    "ja": "Progress comes from small, repeated efforts. Here's your journey."
+  },
+  "累计学习词数": {
+    "en": "Words reviewed",
+    "ja": "Words reviewed"
+  },
+  "答题正确率": {
+    "en": "Accuracy",
+    "ja": "Accuracy"
+  },
+  "累计学习时长": {
+    "en": "Study time",
+    "ja": "Study time"
+  },
+  "所有学习记录累计": {
+    "en": "Across all study sessions",
+    "ja": "Across all study sessions"
+  },
+  "从第一次作答开始积累": {
+    "en": "Your progress starts with your first answer",
+    "ja": "Your progress starts with your first answer"
+  },
+  "当前设备记录的专注分钟数": {
+    "en": "Focused minutes on this device",
+    "ja": "Focused minutes on this device"
+  },
+  "共 ": {
+    "en": "Total ",
+    "ja": "Total "
+  },
+  "个词条": {
+    "en": " entries",
+    "ja": " entries"
+  },
+  "暂时没有找到匹配词条": {
+    "en": "No matching entries",
+    "ja": "No matching entries"
+  },
+  "这里还没有词条": {
+    "en": "No entries yet",
+    "ja": "No entries yet"
+  },
+  "试试缩短关键词，或切换筛选条件查看完整词库。": {
+    "en": "Try a shorter search or change the filter.",
+    "ja": "Try a shorter search or change the filter."
+  },
+  "可以手动添加单词，或导入课本照片来建立词库。": {
+    "en": "Add words manually or import a photo of your textbook.",
+    "ja": "Add words manually or import a photo of your textbook."
+  },
+  "播放": {
+    "en": "Play",
+    "ja": "Play"
+  },
+  "的发音": {
+    "en": " pronunciation",
+    "ja": " pronunciation"
+  },
+  "编辑": {
+    "en": "Edit",
+    "ja": "Edit"
+  },
+  "删除": {
+    "en": "Delete",
+    "ja": "Delete"
+  },
+  "课本词条": {
+    "en": "Textbook entry",
+    "ja": "Textbook entry"
+  },
+  "英文单词或短语": {
+    "en": "English word or phrase",
+    "ja": "English word or phrase"
+  },
+  "例如：坚持；持续做某事": {
+    "en": "e.g. persist; keep doing something",
+    "ja": "e.g. persist; keep doing something"
+  },
+  "noun, verb, phrase": {
+    "en": "noun, verb, phrase",
+    "ja": "noun, verb, phrase"
+  },
+  "你的答案：": {
+    "en": "Your answer: ",
+    "ja": "Your answer: "
+  },
+  "正确答案：": {
+    "en": "Correct answer: ",
+    "ja": "Correct answer: "
+  },
+  "我的词库": {
+    "en": "My vocabulary",
+    "ja": "My vocabulary"
+  },
+  "单词学习": {
+    "en": "Word study",
+    "ja": "Word study"
+  }
+};
+const tr = (value: string): string => { const language=uiLanguage(); return language==='zh-CN' ? value : (uiText[value]?.[language] || value); };
+const locale = () => uiLanguage();
+
 
 export function PageHeading({eyebrow,title,subtitle,action}: {eyebrow:string;title:string;subtitle:string;action?:ReactNode}) {
-  return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p className="page-subtitle">{subtitle}</p></div>{action}</div>;
+  return <div className="page-heading"><div><div className="eyebrow">{tr(eyebrow)}</div><h1>{tr(title)}</h1><p className="page-subtitle">{tr(subtitle)}</p></div>{action}</div>;
 }
 export function EmptyState({icon,title,text,href,action,onAction}: {icon?:ReactNode;title:string;text:string;href?:string;action?:string;onAction?:()=>void}) {
-  return <div className="empty-state"><div className="empty-icon">{icon || <CircleHelp />}</div><strong>{title}</strong><p>{text}</p>{href && action && <Link className="button secondary small" href={href} data-testid="link-empty-action">{action} <ArrowRight /></Link>}{!href && action && onAction && <button className="button secondary small" onClick={onAction} data-testid="button-empty-action">{action} <ArrowRight /></button>}</div>;
+  return <div className="empty-state"><div className="empty-icon">{icon || <CircleHelp />}</div><strong>{tr(title)}</strong><p>{tr(text)}</p>{href && action && <Link className="button secondary small" href={href} data-testid="link-empty-action">{tr(action)} <ArrowRight /></Link>}{!href && action && onAction && <button className="button secondary small" onClick={onAction} data-testid="button-empty-action">{tr(action)} <ArrowRight /></button>}</div>;
 }
 export function HomePage({ data,todayLog,due,vocabularyCount }: {data:SavedData;todayLog?:StudyLog;due:number;vocabularyCount:number}) {
   const reviewed=todayLog?.reviewed||0;
-  const week=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=d.toISOString().slice(0,10);return{key,label:d.toLocaleDateString('zh-CN',{weekday:'narrow'}),done:data.logs.some(l=>l.date===key&&l.reviewed>0)};});
+  const week=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=d.toISOString().slice(0,10);return{key,label:d.toLocaleDateString(locale(),{weekday:'narrow'}),done:data.logs.some(l=>l.date===key&&l.reviewed>0)};});
   return <>
-    <section className="panel hero-panel"><div className="hero-copy"><div className="eyebrow">每天进步一点点</div><h1>从今天开始，稳稳提升考试信心。</h1><p className="page-subtitle">每天记住一个实用单词，积累一点小小的进步。</p><div style={{marginTop:22}}><Link href="/study" className="button" data-testid="button-start-study"><BookOpen/> 开始今天的学习 <ArrowRight/></Link></div></div><div className="hero-aside" aria-hidden="true"><div className="book-orbit">词汇<br/>记忆</div></div></section>
+    <section className="panel hero-panel"><div className="hero-copy"><div className="eyebrow">{tr("每天进步一点点")}</div><h1>{tr("从今天开始，稳稳提升考试信心。")}</h1><p className="page-subtitle">{tr("每天记住一个实用单词，积累一点小小的进步。")}</p><div style={{marginTop:22}}><Link href="/study" className="button" data-testid="button-start-study"><BookOpen/> {tr("开始今天的学习")} <ArrowRight/></Link></div></div><div className="hero-aside" aria-hidden="true"><div className="book-orbit">{tr("词汇")}<br/>{tr("记忆")}</div></div></section>
     <section className="grid home-metrics">
       <Metric title="今日已学习" value={reviewed} caption="每一步积累都有意义" icon={<BookOpen/>} testId="text-reviewed-today"/>
       <Metric title="待复习词条" value={due} caption="错题本里等待巩固的词条" icon={<RotateCcw/>} testId="text-due-review"/>
       <Metric title="我的词库" value={vocabularyCount} caption="课本重点词汇与自定义词条" icon={<NotebookPen/>} testId="text-vocabulary-count"/>
     </section>
-    <section className="grid home-lower"><div className="panel panel-pad"><div className="section-head"><div><div className="eyebrow">你的学习节奏</div><h2 className="section-title">每天花几分钟，坚持就有收获</h2></div><Link href="/stats" className="button ghost small" data-testid="link-home-stats">查看学习统计 <ArrowRight/></Link></div><p className="page-subtitle">不必追求完美连续打卡，随时回来继续学习就好。</p><div className="streak-days">{week.map(d=><div className="streak-day" key={d.key}><div className={`streak-dot ${d.done?'done':''}`} data-testid={`status-study-${d.key}`}>{d.done?<Check size={13}/>: '·'}</div>{d.label}</div>)}</div><div className="progress-line"><span style={{width:`${Math.min(100,Math.round(reviewed/10*100))}%`}}/></div><div className="progress-meta"><span>今日学习目标</span><span>{Math.min(reviewed,10)} / 10 个单词</span></div><div className="quote-strip">“千里之行，始于足下。”<span>— 送给今天的自己</span></div></div>
-      <div className="panel panel-pad"><div className="eyebrow">从这里继续</div><h2 className="section-title" style={{marginBottom:17}}>接下来可以做什么</h2><div className="quick-links"><QuickLink href="/study" title="认识几个新单词" text="翻看课本重点词汇卡片" testId="link-quick-flashcards"/><QuickLink href="/practice" title="做一组巩固练习" text="在真实句子中运用词汇" testId="link-quick-practice"/><QuickLink href="/mistakes" title="复习容易忘记的词" text={due?`${due} ready for a gentle retry`:'错题本会帮你记住它们'} testId="link-quick-review"/><QuickLink href="/mock-exam" title="检验自己的掌握情况" text="10 道限时模拟考试题目" testId="link-quick-exam"/></div></div>
+    <section className="grid home-lower"><div className="panel panel-pad"><div className="section-head"><div><div className="eyebrow">{tr("你的学习节奏")}</div><h2 className="section-title">{tr("每天花几分钟，坚持就有收获")}</h2></div><Link href="/stats" className="button ghost small" data-testid="link-home-stats">{tr("查看学习统计")} <ArrowRight/></Link></div><p className="page-subtitle">{tr("不必追求完美连续打卡，随时回来继续学习就好。")}</p><div className="streak-days">{week.map(d=><div className="streak-day" key={d.key}><div className={`streak-dot ${d.done?'done':''}`} data-testid={`status-study-${d.key}`}>{d.done?<Check size={13}/>: '·'}</div>{d.label}</div>)}</div><div className="progress-line"><span style={{width:`${Math.min(100,Math.round(reviewed/10*100))}%`}}/></div><div className="progress-meta"><span>{tr("今日学习目标")}</span><span>{Math.min(reviewed,10)} / 10 个单词</span></div><div className="quote-strip">{tr("“千里之行，始于足下。”")}<span>{tr("— 送给今天的自己")}</span></div></div>
+      <div className="panel panel-pad"><div className="eyebrow">{tr("从这里继续")}</div><h2 className="section-title" style={{marginBottom:17}}>{tr("接下来可以做什么")}</h2><div className="quick-links"><QuickLink href="/study" title="认识几个新单词" text="翻看课本重点词汇卡片" testId="link-quick-flashcards"/><QuickLink href="/practice" title="做一组巩固练习" text="在真实句子中运用词汇" testId="link-quick-practice"/><QuickLink href="/mistakes" title="复习容易忘记的词" text={due?`${due} ready for a gentle retry`:'错题本会帮你记住它们'} testId="link-quick-review"/><QuickLink href="/mock-exam" title="检验自己的掌握情况" text="10 道限时模拟考试题目" testId="link-quick-exam"/></div></div>
     </section>
   </>;
 }
-function Metric({title,value,caption,icon,testId}:{title:string;value:number;caption:string;icon:ReactNode;testId:string}){return <div className="panel metric"><div className="metric-top"><span>{title}</span><span className="metric-icon">{icon}</span></div><div className="metric-value" data-testid={testId}>{value}</div><div className="metric-caption">{caption}</div></div>}
-function QuickLink({href,title,text,testId}:{href:string;title:string;text:string;testId:string}){return <Link href={href} className="quick-link" data-testid={testId}><span><strong>{title}</strong><span>{text}</span></span><ArrowRight/></Link>}
+function Metric({title,value,caption,icon,testId}:{title:string;value:number;caption:string;icon:ReactNode;testId:string}){return <div className="panel metric"><div className="metric-top"><span>{tr(title)}</span><span className="metric-icon">{icon}</span></div><div className="metric-value" data-testid={testId}>{value}</div><div className="metric-caption">{tr(caption)}</div></div>}
+function QuickLink({href,title,text,testId}:{href:string;title:string;text:string;testId:string}){return <Link href={href} className="quick-link" data-testid={testId}><span><strong>{tr(title)}</strong><span>{tr(text)}</span></span><ArrowRight/></Link>}
 
 export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,next,random,notify}:{card?:VocabularyItem;index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void}) {
   if(!card)return <EmptyState icon={<BookOpen/>} title="词库还在等你" text="先添加一些单词，就可以开始学习啦。" href="/vocabulary" action="打开我的词库"/>;
@@ -41,7 +643,7 @@ export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,
   const progress=total?Math.round((index+1)/total*100):0;
   return <div className="study-experience">
     <PageHeading eyebrow="每日单词 · FLASHCARDS" title="今天也来记住几个单词吧" subtitle="先看英文，试着回忆中文意思，再翻开卡片核对。"/>
-    <div className="study-progress"><div className="study-progress-copy"><span>学习进度</span><strong>{index+1} / {total}</strong></div><div className="study-progress-track"><span style={{width:`${progress}%`}}/></div></div>
+    <div className="study-progress"><div className="study-progress-copy"><span>{tr("学习进度")}</span><strong>{index+1} / {total}</strong></div><div className="study-progress-track"><span style={{width:`${progress}%`}}/></div></div>
     <div className="study-stage">
       <div className="study-card-shell">
         <div className="study-card-decoration study-card-decoration-one"/>
@@ -51,40 +653,40 @@ export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,
           <div className="study-illustration" aria-hidden="true"><span className="study-illustration-sun"/><span className="study-illustration-book">A+</span><span className="study-illustration-spark">✦</span></div>
           <div className="study-word-face">
             <h2 data-testid="text-flashcard-term">{card.term}</h2><span className="word-pos">{card.partOfSpeech}</span>
-            {flipped?<div className="study-answer fade-in"><div className="word-meaning" data-testid="text-flashcard-meaning">{card.meaningZh}</div>{card.example&&<div className="word-example">{card.example}</div>}{card.exampleZh&&<div className="word-example-zh">{card.exampleZh}</div>}</div>:<p className="study-recall-hint">想一想：这个单词是什么意思？</p>}
+            {flipped?<div className="study-answer fade-in"><div className="word-meaning" data-testid="text-flashcard-meaning">{card.meaningZh}</div>{card.example&&<div className="word-example">{card.example}</div>}{card.exampleZh&&<div className="word-example-zh">{card.exampleZh}</div>}</div>:<p className="study-recall-hint">{tr("想一想：这个单词是什么意思？")}</p>}
           </div>
-          <div className="study-card-bottom"><span>✦ 每天进步一点点</span><button className="study-flip-button" type="button" onClick={e=>{e.stopPropagation();flip();}} data-testid="button-flip-card">{flipped?'收起释义':'点击揭晓答案'} <span>↗</span></button></div>
+          <div className="study-card-bottom"><span>{tr("✦ 每天进步一点点")}</span><button className="study-flip-button" type="button" onClick={e=>{e.stopPropagation();flip();}} data-testid="button-flip-card">{flipped?'收起释义':'点击揭晓答案'} <span>↗</span></button></div>
         </div>
       </div>
       <div className="study-navigation">
-        <button className="study-nav-button study-nav-secondary" onClick={previous} aria-label="上一个单词"><ArrowLeft/><span>上一个</span></button>
-        <button className="study-nav-button study-nav-random" onClick={random}><Shuffle/><span>随机抽一个</span></button>
-        <button className="study-nav-button study-nav-primary" onClick={next}><span>下一个</span><ArrowRight/></button>
+        <button className="study-nav-button study-nav-secondary" onClick={previous} aria-label="上一个单词"><ArrowLeft/><span>{tr("上一个")}</span></button>
+        <button className="study-nav-button study-nav-random" onClick={random}><Shuffle/><span>{tr("随机抽一个")}</span></button>
+        <button className="study-nav-button study-nav-primary" onClick={next}><span>{tr("下一个")}</span><ArrowRight/></button>
       </div>
-      <div className="study-pronounce-row"><button className="study-pronounce" onClick={()=>speak(card.term,notify)}><Volume2/> 听发音</button><span>也可以点击卡片翻转查看释义</span></div>
+      <div className="study-pronounce-row"><button className="study-pronounce" onClick={()=>speak(card.term,notify)}><Volume2/> {tr("听发音")}</button><span>{tr("也可以点击卡片翻转查看释义")}</span></div>
     </div>
-    <aside className="study-feedback-panel"><div><div className="eyebrow">记忆自测</div><strong>这次记住了吗？</strong><p>如实选择，系统会帮你安排复习。</p></div><div className="study-feedback-actions"><button className="button study-known" data-testid="button-mark-remembered" onClick={()=>advance(true)}><Check/> 记住了</button><button className="button study-again" data-testid="button-mark-review" onClick={()=>advance(false)}><RotateCcw/> 还不熟悉</button></div></aside>
+    <aside className="study-feedback-panel"><div><div className="eyebrow">{tr("记忆自测")}</div><strong>{tr("这次记住了吗？")}</strong><p>{tr("如实选择，系统会帮你安排复习。")}</p></div><div className="study-feedback-actions"><button className="button study-known" data-testid="button-mark-remembered" onClick={()=>advance(true)}><Check/> {tr("记住了")}</button><button className="button study-again" data-testid="button-mark-review" onClick={()=>advance(false)}><RotateCcw/> {tr("还不熟悉")}</button></div></aside>
   </div>;
 }
 export function PracticePage({section,setSection,question,answer,choose,next,index}:{section:string;setSection:(v:string)=>void;question?:Exercise;answer:string|null;choose:(v:string)=>void;next:()=>void;index:number}) {
-  return <><PageHeading eyebrow="练习巩固" title="把单词放进句子里" subtitle="结合语境理解词汇，让记忆更加牢固。"/><div className="exercise-tabs" role="tablist" aria-label="练习分类">{['Words in Use','Expressions in Use','Banked Cloze'].map((s,i)=><button role="tab" aria-selected={section===s} className={`tab-button ${section===s?'active':''}`} key={s} onClick={()=>setSection(s)} data-testid={`tab-practice-${i}`}>{{'Words in Use':'单词应用','Expressions in Use':'短语应用','Banked Cloze':'选词填空'}[s]}</button>)}</div>{question&&<div className="panel question-card"><div className="question-top"><span>{{'Words in Use':'单词应用','Expressions in Use':'短语应用','Banked Cloze':'选词填空'}[section]}</span><span>第 {index+1} 题</span></div><div className="question-prompt" data-testid="text-practice-question">{question.prompt.replace('___','_____').split('_____').map((part,i,arr)=><span key={i}>{part}{i<arr.length-1&&<span className="blank">_____</span>}</span>)}</div><div className="option-list">{question.options.map((option,i)=><button key={option} className={`option ${answer?option===question.answer?'correct':option===answer?'wrong':'':''}`} disabled={!!answer} onClick={()=>choose(option)} data-testid={`button-answer-${i}`}><span className="option-letter">{String.fromCharCode(65+i)}</span>{option}{answer&&option===question.answer&&<Check size={17}/>}</button>)}</div>{answer&&<div role="status" className={`feedback ${answer===question.answer?'':'incorrect'}`} data-testid="status-practice-feedback"><strong>{answer===question.answer?'回答正确，做得好！':'差一点点，再记住这个知识点！'}</strong>{question.explanation}</div>}<div style={{display:'flex',justifyContent:'flex-end',marginTop:20}}>{answer?<button className="button" onClick={next} data-testid="button-next-question">下一题 <ArrowRight/></button>:<span className="page-subtitle">选择最符合句意的单词或短语。</span>}</div></div>}</>;
+  return <><PageHeading eyebrow="练习巩固" title="把单词放进句子里" subtitle="结合语境理解词汇，让记忆更加牢固。"/><div className="exercise-tabs" role="tablist" aria-label="练习分类">{['Words in Use','Expressions in Use','Banked Cloze'].map((s,i)=><button role="tab" aria-selected={section===s} className={`tab-button ${section===s?'active':''}`} key={s} onClick={()=>setSection(s)} data-testid={`tab-practice-${i}`}>{tr(({'Words in Use':'单词应用','Expressions in Use':'短语应用','Banked Cloze':'选词填空'} as Record<string,string>)[s])}</button>)}</div>{question&&<div className="panel question-card"><div className="question-top"><span>{tr(({'Words in Use':'单词应用','Expressions in Use':'短语应用','Banked Cloze':'选词填空'} as Record<string,string>)[section])}</span><span>第 {index+1} 题</span></div><div className="question-prompt" data-testid="text-practice-question">{question.prompt.replace('___','_____').split('_____').map((part,i,arr)=><span key={i}>{part}{i<arr.length-1&&<span className="blank">_____</span>}</span>)}</div><div className="option-list">{question.options.map((option,i)=><button key={option} className={`option ${answer?option===question.answer?'correct':option===answer?'wrong':'':''}`} disabled={!!answer} onClick={()=>choose(option)} data-testid={`button-answer-${i}`}><span className="option-letter">{String.fromCharCode(65+i)}</span>{option}{answer&&option===question.answer&&<Check size={17}/>}</button>)}</div>{answer&&<div role="status" className={`feedback ${answer===question.answer?'':'incorrect'}`} data-testid="status-practice-feedback"><strong>{answer===question.answer?'回答正确，做得好！':'差一点点，再记住这个知识点！'}</strong>{question.explanation}</div>}<div style={{display:'flex',justifyContent:'flex-end',marginTop:20}}>{answer?<button className="button" onClick={next} data-testid="button-next-question">{tr("下一题")} <ArrowRight/></button>:<span className="page-subtitle">{tr("选择最符合句意的单词或短语。")}</span>}</div></div>}</>;
 }
 
 export function MistakesPage({mistakes,vocabulary,onRetry}:{mistakes:MistakeRecord[];vocabulary:VocabularyItem[];onRetry:(item:VocabularyItem)=>void}) {
   const items=mistakes.map(record=>({record,item:vocabulary.find(v=>v.id===record.itemId)})).filter(x=>x.item).sort((a,b)=>b.record.priority-a.record.priority||a.record.nextReviewAt.localeCompare(b.record.nextReviewAt));
   const due=items.filter(x=>new Date(x.record.nextReviewAt).getTime()<=Date.now()).length;
-  return <><PageHeading eyebrow="错题复习本" title="越是容易忘记，越值得多看一眼" subtitle="每一次重新练习，都会让单词变得更熟悉。"/><section className="grid home-metrics" style={{gridTemplateColumns:'repeat(2,1fr)'}}><Metric title="错题本词条" value={items.length} caption="需要再次巩固的单词和短语" icon={<Bookmark/>} testId="text-mistake-count"/><Metric title="今日待复习" value={due} caption="科学安排复习时间" icon={<Clock3/>} testId="text-mistakes-due"/></section><div className="panel"><div className="panel-pad" style={{paddingBottom:5}}><div className="section-head"><h2 className="section-title">待复习错题</h2><span className="priority">优先复习最需要巩固的词条</span></div></div>{items.length?items.map(({record,item})=><div className="mistake-row" key={record.itemId} data-testid={`row-mistake-${record.itemId}`}><div><div className="mistake-term">{item!.term} <span style={{font:'12px var(--app-font-sans)',color:'#839087'}}>· {item!.meaningZh}</span></div><div className="mistake-meta">答错 {record.wrongCount} 次 · 连续答对 {record.correctStreak}/3 次 · {new Date(record.nextReviewAt).getTime()<=Date.now()?'可以复习了':`下次复习：${new Date(record.nextReviewAt).toLocaleDateString('zh-CN')}`}</div></div><div style={{display:'flex',alignItems:'center',gap:10}}><span className="priority">优先级 {record.priority}</span><button className="button secondary small" onClick={()=>item&&onRetry(item)} data-testid={`button-retry-${record.itemId}`}><RotateCcw/> 再练一次</button></div></div>):<EmptyState icon={<Sparkles/>} title="目前还没有错题" text="暂时记不住的词条会出现在这里，方便你之后再次巩固。" href="/practice" action="开始练习"/>}</div><p className="page-subtitle" style={{marginTop:16}}>答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。</p></>;
+  return <><PageHeading eyebrow="错题复习本" title="越是容易忘记，越值得多看一眼" subtitle="每一次重新练习，都会让单词变得更熟悉。"/><section className="grid home-metrics" style={{gridTemplateColumns:'repeat(2,1fr)'}}><Metric title="错题本词条" value={items.length} caption="需要再次巩固的单词和短语" icon={<Bookmark/>} testId="text-mistake-count"/><Metric title="今日待复习" value={due} caption="科学安排复习时间" icon={<Clock3/>} testId="text-mistakes-due"/></section><div className="panel"><div className="panel-pad" style={{paddingBottom:5}}><div className="section-head"><h2 className="section-title">{tr("待复习错题")}</h2><span className="priority">{tr("优先复习最需要巩固的词条")}</span></div></div>{items.length?items.map(({record,item})=><div className="mistake-row" key={record.itemId} data-testid={`row-mistake-${record.itemId}`}><div><div className="mistake-term">{item!.term} <span style={{font:'12px var(--app-font-sans)',color:'#839087'}}>· {item!.meaningZh}</span></div><div className="mistake-meta">答错 {record.wrongCount} 次 · 连续答对 {record.correctStreak}/3 次 · {new Date(record.nextReviewAt).getTime()<=Date.now()?'可以复习了':`下次复习：${new Date(record.nextReviewAt).toLocaleDateString(locale())}`}</div></div><div style={{display:'flex',alignItems:'center',gap:10}}><span className="priority">优先级 {record.priority}</span><button className="button secondary small" onClick={()=>item&&onRetry(item)} data-testid={`button-retry-${record.itemId}`}><RotateCcw/> {tr("再练一次")}</button></div></div>):<EmptyState icon={<Sparkles/>} title="目前还没有错题" text="暂时记不住的词条会出现在这里，方便你之后再次巩固。" href="/practice" action="开始练习"/>}</div><p className="page-subtitle" style={{marginTop:16}}>{tr("答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。")}</p></>;
 }
 
 export function ExamPage({active,seconds,questions,answers,setAnswers,start,finish,result,review}:{active:boolean;seconds:number;questions:Exercise[];answers:(string|null)[];setAnswers:(v:(string|null)[])=>void;start:()=>void;finish:()=>void;result:ExamResult|null;review:UserAnswer[]}) {
   const [showReview,setShowReview]=useState(false);const answered=answers.filter(Boolean).length;const timer=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;
-  return <><PageHeading eyebrow="模拟考试" title="检验一下自己的掌握程度" subtitle="10 道课本风格题目，限时 10 分钟。把它当作一次练习就好。"/>{active?<div className="panel panel-pad"><div className="section-head"><div><div className="eyebrow">考试进行中</div><h2 className="section-title">已完成 {answered} / {questions.length} 题</h2></div><div className="timer" data-testid="text-exam-timer">{timer}</div></div><div className="progress-line"><span style={{width:`${answered*10}%`}}/></div><div className="grid" style={{gap:14,marginTop:22}}>{questions.map((q,i)=><div className="review-item" key={`${q.prompt}-${i}`} data-testid={`question-exam-${i}`}><strong>{i+1}. {q.prompt}</strong><div className="option-list" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))',marginTop:10}}>{q.options.map(option=><button key={option} className={`option ${answers[i]===option?'correct':''}`} style={{padding:10}} onClick={()=>setAnswers(answers.map((v,j)=>i===j?option:v))} data-testid={`button-exam-${i}-${q.options.indexOf(option)}`}>{option}</button>)}</div></div>)}</div><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:20}}><span className="page-subtitle">提交前可以随时修改答案。</span><button className="button" onClick={finish} data-testid="button-submit-exam">提交试卷 <ArrowRight/></button></div></div>:result?<div className="panel panel-pad"><div className="eyebrow">本次成绩 · {new Date(result.date).toLocaleString('zh-CN')}</div><div className="section-head"><div><h2 className="section-title" style={{fontSize:30}}>{result.score} <span style={{color:'#9ba394'}}>/ {result.total}</span></h2><p className="page-subtitle">{result.score>=8?'成绩不错！你的努力正在积累。':'这次检测很有价值，看看解析，继续进步。'} · 用时 {Math.floor(result.seconds/60)} 分钟</p></div><button className="button" onClick={start} data-testid="button-retake-exam"><RotateCcw/> 再测一次</button></div><button className="button secondary small" onClick={()=>setShowReview(!showReview)} data-testid="button-toggle-exam-review">{showReview?'收起答案解析':'查看答案解析'} <ArrowRight/></button>{showReview&&<div className="exam-review">{review.map((r,i)=><div className="review-item" key={i}><strong>{i+1}. {r.prompt}</strong>你的答案： {r.selected} · 正确答案： {r.answer}<br/>{r.explanation}</div>)}</div>}</div>:<div className="grid two-col"><div className="panel panel-pad"><div className="eyebrow">10 道题 · 10 分钟</div><h2 className="section-title" style={{fontSize:29,marginBottom:12}}>练习，是安心试错的地方。</h2><p className="page-subtitle">本次模拟考试包含词汇、短语和选词填空题，题目来自课本词库。成绩仅保存在当前设备。</p><div style={{display:'flex',gap:10,marginTop:23,flexWrap:'wrap'}}><button className="button" onClick={start} data-testid="button-start-exam"><GraduationCap/> 开始模拟考试</button><Link href="/practice" className="button secondary" data-testid="link-exam-practice">先去热身练习 <ArrowRight/></Link></div></div><div className="panel side-stat"><div className="eyebrow">开始前的小提示</div><strong style={{fontSize:21}}>不必紧张，把它当作一次练习。</strong><span>倒计时结束后会自动交卷。完成后可以查看每道题的解析。</span></div></div>}</>;
+  return <><PageHeading eyebrow="模拟考试" title="检验一下自己的掌握程度" subtitle="10 道课本风格题目，限时 10 分钟。把它当作一次练习就好。"/>{active?<div className="panel panel-pad"><div className="section-head"><div><div className="eyebrow">{tr("考试进行中")}</div><h2 className="section-title">已完成 {answered} / {questions.length} 题</h2></div><div className="timer" data-testid="text-exam-timer">{timer}</div></div><div className="progress-line"><span style={{width:`${answered*10}%`}}/></div><div className="grid" style={{gap:14,marginTop:22}}>{questions.map((q,i)=><div className="review-item" key={`${q.prompt}-${i}`} data-testid={`question-exam-${i}`}><strong>{i+1}. {q.prompt}</strong><div className="option-list" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))',marginTop:10}}>{q.options.map(option=><button key={option} className={`option ${answers[i]===option?'correct':''}`} style={{padding:10}} onClick={()=>setAnswers(answers.map((v,j)=>i===j?option:v))} data-testid={`button-exam-${i}-${q.options.indexOf(option)}`}>{option}</button>)}</div></div>)}</div><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:20}}><span className="page-subtitle">{tr("提交前可以随时修改答案。")}</span><button className="button" onClick={finish} data-testid="button-submit-exam">{tr("提交试卷")} <ArrowRight/></button></div></div>:result?<div className="panel panel-pad"><div className="eyebrow">本次成绩 · {new Date(result.date).toLocaleString(locale())}</div><div className="section-head"><div><h2 className="section-title" style={{fontSize:30}}>{result.score} <span style={{color:'#9ba394'}}>/ {result.total}</span></h2><p className="page-subtitle">{result.score>=8?'成绩不错！你的努力正在积累。':'这次检测很有价值，看看解析，继续进步。'} · 用时 {Math.floor(result.seconds/60)} 分钟</p></div><button className="button" onClick={start} data-testid="button-retake-exam"><RotateCcw/> {tr("再测一次")}</button></div><button className="button secondary small" onClick={()=>setShowReview(!showReview)} data-testid="button-toggle-exam-review">{showReview?'收起答案解析':'查看答案解析'} <ArrowRight/></button>{showReview&&<div className="exam-review">{review.map((r,i)=><div className="review-item" key={i}><strong>{i+1}. {r.prompt}</strong>你的答案： {r.selected} · 正确答案： {r.answer}<br/>{r.explanation}</div>)}</div>}</div>:<div className="grid two-col"><div className="panel panel-pad"><div className="eyebrow">10 道题 · 10 分钟</div><h2 className="section-title" style={{fontSize:29,marginBottom:12}}>{tr("练习，是安心试错的地方。")}</h2><p className="page-subtitle">{tr("本次模拟考试包含词汇、短语和选词填空题，题目来自课本词库。成绩仅保存在当前设备。")}</p><div style={{display:'flex',gap:10,marginTop:23,flexWrap:'wrap'}}><button className="button" onClick={start} data-testid="button-start-exam"><GraduationCap/> {tr("开始模拟考试")}</button><Link href="/practice" className="button secondary" data-testid="link-exam-practice">{tr("先去热身练习")} <ArrowRight/></Link></div></div><div className="panel side-stat"><div className="eyebrow">{tr("开始前的小提示")}</div><strong style={{fontSize:21}}>{tr("不必紧张，把它当作一次练习。")}</strong><span>{tr("倒计时结束后会自动交卷。完成后可以查看每道题的解析。")}</span></div></div>}</>;
 }
 
 export function StatsPage({data}:{data:SavedData}) {
   const logs=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=d.toISOString().slice(0,10);return data.logs.find(l=>l.date===key)||{date:key,reviewed:0,correct:0,seconds:0};});
   const total=data.logs.reduce((s,l)=>s+l.reviewed,0),correct=data.logs.reduce((s,l)=>s+l.correct,0),accuracy=total?Math.round(correct/total*100):0,minutes=Math.round(data.logs.reduce((s,l)=>s+l.seconds,0)/60),max=Math.max(1,...logs.map(l=>l.reviewed)),history=[...data.logs].sort((a,b)=>b.date.localeCompare(a.date));
-  return <><PageHeading eyebrow="学习统计" title="看看自己已经走了多远" subtitle="进步来自一次次小小的练习，这里记录着你的努力。"/><section className="grid home-metrics"><Metric title="累计学习词数" value={total} caption="所有学习记录累计" icon={<BookOpen/>} testId="text-total-reviewed"/><Metric title="答题正确率" value={accuracy} caption={total?`${correct} 道题回答正确`:'从第一次作答开始积累'} icon={<Target/>} testId="text-accuracy"/><Metric title="累计学习时长" value={minutes} caption="当前设备记录的专注分钟数" icon={<Clock3/>} testId="text-study-minutes"/></section><div className="grid home-lower"><section className="panel panel-pad"><div className="eyebrow">最近七天</div><h2 className="section-title">每日练习词数</h2><div className="chart" role="img" aria-label="最近七天的每日练习词数统计">{logs.map((l,i)=><div className="chart-col" key={l.date} data-testid={`chart-day-${i}`}><span className="chart-value">{l.reviewed||''}</span><div className="chart-bar-wrap"><div className="chart-bar" style={{height:`${l.reviewed?Math.max(7,l.reviewed/max*100):2}%`}}/></div><span className="chart-label">{new Date(`${l.date}T12:00:00`).toLocaleDateString('zh-CN',{weekday:'short'}).slice(0,2)}</span></div>)}</div></section><section className="panel panel-pad"><div className="eyebrow">考试记录</div><div className="section-head"><h2 className="section-title">模拟考试历史</h2><Link className="button ghost small" href="/mock-exam" data-testid="link-progress-exam">开始模拟考试 <ArrowRight/></Link></div>{data.exams.length?data.exams.slice(0,6).map((e,i)=><div className="history-row" key={`${e.date}-${i}`} data-testid={`row-exam-history-${i}`}><span>{new Date(e.date).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</span><strong>{e.score} / {e.total}</strong><strong>{Math.floor(e.seconds/60)} 分钟</strong></div>):<div className="empty-state" style={{padding:'20px 10px'}}><div className="empty-icon"><GraduationCap/></div><strong>你的第一次模拟考试还在等你</strong><p>准备好后，可以先做一组练习。</p></div>}</section></div><section className="panel panel-pad" style={{marginTop:18}}><div className="section-head"><div><div className="eyebrow">每日学习记录</div><h2 className="section-title">每一次学习都值得记录</h2></div><span className="page-subtitle">{data.logs.length} 个学习日</span></div>{history.length?history.slice(0,14).map(l=><div className="history-row" key={l.date} data-testid={`row-daily-log-${l.date}`}><span>{new Date(`${l.date}T12:00:00`).toLocaleDateString('zh-CN',{weekday:'short',month:'short',day:'numeric'})}</span><strong>{l.reviewed} 个词条</strong><strong>{l.reviewed?`${Math.round(l.correct/l.reviewed*100)}% 正确`:'—'}</strong></div>):<div className="empty-state"><strong>从今天开始，写下你的第一条学习记录</strong><p>学习几个单词后，这里就会显示你的每日学习记录。</p></div>}</section></>;
+  return <><PageHeading eyebrow="学习统计" title="看看自己已经走了多远" subtitle="进步来自一次次小小的练习，这里记录着你的努力。"/><section className="grid home-metrics"><Metric title="累计学习词数" value={total} caption="所有学习记录累计" icon={<BookOpen/>} testId="text-total-reviewed"/><Metric title="答题正确率" value={accuracy} caption={total?`${correct} 道题回答正确`:'从第一次作答开始积累'} icon={<Target/>} testId="text-accuracy"/><Metric title="累计学习时长" value={minutes} caption="当前设备记录的专注分钟数" icon={<Clock3/>} testId="text-study-minutes"/></section><div className="grid home-lower"><section className="panel panel-pad"><div className="eyebrow">{tr("最近七天")}</div><h2 className="section-title">{tr("每日练习词数")}</h2><div className="chart" role="img" aria-label="最近七天的每日练习词数统计">{logs.map((l,i)=><div className="chart-col" key={l.date} data-testid={`chart-day-${i}`}><span className="chart-value">{l.reviewed||''}</span><div className="chart-bar-wrap"><div className="chart-bar" style={{height:`${l.reviewed?Math.max(7,l.reviewed/max*100):2}%`}}/></div><span className="chart-label">{new Date(`${l.date}T12:00:00`).toLocaleDateString(locale(),{weekday:'short'}).slice(0,2)}</span></div>)}</div></section><section className="panel panel-pad"><div className="eyebrow">{tr("考试记录")}</div><div className="section-head"><h2 className="section-title">{tr("模拟考试历史")}</h2><Link className="button ghost small" href="/mock-exam" data-testid="link-progress-exam">{tr("开始模拟考试")} <ArrowRight/></Link></div>{data.exams.length?data.exams.slice(0,6).map((e,i)=><div className="history-row" key={`${e.date}-${i}`} data-testid={`row-exam-history-${i}`}><span>{new Date(e.date).toLocaleDateString(locale(),{month:'numeric',day:'numeric'})}</span><strong>{e.score} / {e.total}</strong><strong>{Math.floor(e.seconds/60)} 分钟</strong></div>):<div className="empty-state" style={{padding:'20px 10px'}}><div className="empty-icon"><GraduationCap/></div><strong>{tr("你的第一次模拟考试还在等你")}</strong><p>{tr("准备好后，可以先做一组练习。")}</p></div>}</section></div><section className="panel panel-pad" style={{marginTop:18}}><div className="section-head"><div><div className="eyebrow">{tr("每日学习记录")}</div><h2 className="section-title">{tr("每一次学习都值得记录")}</h2></div><span className="page-subtitle">{data.logs.length} 个学习日</span></div>{history.length?history.slice(0,14).map(l=><div className="history-row" key={l.date} data-testid={`row-daily-log-${l.date}`}><span>{new Date(`${l.date}T12:00:00`).toLocaleDateString('zh-CN',{weekday:'short',month:'short',day:'numeric'})}</span><strong>{l.reviewed} 个词条</strong><strong>{l.reviewed?`${Math.round(l.correct/l.reviewed*100)}% 正确`:'—'}</strong></div>):<div className="empty-state"><strong>{tr("从今天开始，写下你的第一条学习记录")}</strong><p>{tr("学习几个单词后，这里就会显示你的每日学习记录。")}</p></div>}</section></>;
 }
 
 export function VocabularyPage({items,search,setSearch,filter,setFilter,add,edit,remove,notify,onPhotoImport}:{items:VocabularyItem[];search:string;setSearch:(v:string)=>void;filter:string;setFilter:(v:string)=>void;add:()=>void;edit:(v:VocabularyItem)=>void;remove:(v:VocabularyItem)=>void;notify:(v:string)=>void;onPhotoImport:(items:PhotoVocabularyDraft[])=>void}) {
@@ -93,11 +695,11 @@ export function VocabularyPage({items,search,setSearch,filter,setFilter,add,edit
     onPhotoImport(drafts);
     setPhotoImportOpen(false);
   };
-  return <><PageHeading eyebrow="课本词库" title="把所有单词都收进一个词库" subtitle="从课本重点词汇开始，也可以随时添加对你重要的新词。" action={<div className="vocabulary-heading-actions"><button className="button secondary" onClick={()=>setPhotoImportOpen(true)} data-testid="button-photo-import"><Camera/> 拍照导入</button><button className="button" onClick={add} data-testid="button-add-vocabulary"><Plus/> 添加词条</button></div>}/><div className="toolbar"><div className="search-wrap"><Search/><input className="search-input" aria-label="搜索我的词库" placeholder="搜索英文或中文" value={search} onChange={e=>setSearch(e.target.value)} data-testid="input-search-vocabulary"/></div><select className="select-control" aria-label="筛选词库" value={filter} onChange={e=>setFilter(e.target.value)} data-testid="select-vocabulary-filter"><option value="all">全部词条</option><option value="word">单词</option><option value="phrase">常用短语</option><option value="custom">我添加的</option></select></div><div className="page-subtitle" style={{marginBottom:13}} data-testid="text-vocabulary-results">共 {items.length} 个词条 {search?`（匹配“${search}”）`:''}</div><div className="vocab-list">{items.map(item=><article className="vocab-row" key={item.id} data-testid={`row-vocabulary-${item.id}`}><div><div className="vocab-term">{item.term}</div><div className="vocab-pos">{item.isCustom?'我的词条':item.partOfSpeech}</div></div><div className="vocab-meaning">{item.meaningZh}<div style={{fontSize:11,color:'#9aa096',marginTop:5}}>{item.example}</div></div><button className="icon-button" aria-label={`播放 ${item.term} 的发音`} onClick={()=>notify(speak(item.term))} data-testid={`button-pronounce-${item.id}`}><Volume2/></button><div className="row-actions">{item.isCustom?<><button className="icon-button" aria-label={`编辑 ${item.term}`} onClick={()=>edit(item)} data-testid={`button-edit-${item.id}`}><Pencil/></button><button className="icon-button" aria-label={`删除 ${item.term}`} onClick={()=>remove(item)} data-testid={`button-delete-${item.id}`}><Trash2/></button></>:<span className="icon-button" aria-label="课本词条"><BookOpen size={17}/></span>}</div></article>)}{!items.length&&<div className="panel"><EmptyState icon={<Search/>} title={search?'暂时没有找到匹配词条':'这里还没有词条'} text={search?'试试缩短关键词，或切换筛选条件查看完整词库。':'可以手动添加单词，或导入课本照片来建立词库。'} action={search?undefined:'添加词条'} onAction={search?undefined:add}/></div>}</div>{photoImportOpen&&<PhotoVocabularyImport onSave={savePhotoItems} onClose={()=>setPhotoImportOpen(false)}/>}</>;
+  return <><PageHeading eyebrow="课本词库" title="把所有单词都收进一个词库" subtitle="从课本重点词汇开始，也可以随时添加对你重要的新词。" action={<div className="vocabulary-heading-actions"><button className="button secondary" onClick={()=>setPhotoImportOpen(true)} data-testid="button-photo-import"><Camera/> {tr("拍照导入")}</button><button className="button" onClick={add} data-testid="button-add-vocabulary"><Plus/> {tr("添加词条")}</button></div>}/><div className="toolbar"><div className="search-wrap"><Search/><input className="search-input" aria-label={tr('搜索我的词库')} placeholder={tr('搜索英文或中文')} value={search} onChange={e=>setSearch(e.target.value)} data-testid="input-search-vocabulary"/></div><select className="select-control" aria-label={tr('筛选词库')} value={filter} onChange={e=>setFilter(e.target.value)} data-testid="select-vocabulary-filter"><option value="all">{tr('全部词条')}</option><option value="word">{tr('单词')}</option><option value="phrase">{tr('常用短语')}</option><option value="custom">{tr('我添加的')}</option></select></div><div className="page-subtitle" style={{marginBottom:13}} data-testid="text-vocabulary-results">共 {items.length} 个词条 {search?`（匹配“${search}”）`:''}</div><div className="vocab-list">{items.map(item=><article className="vocab-row" key={item.id} data-testid={`row-vocabulary-${item.id}`}><div><div className="vocab-term">{item.term}</div><div className="vocab-pos">{tr(item.isCustom?'我的词条':item.partOfSpeech)}</div></div><div className="vocab-meaning">{item.meaningZh}<div style={{fontSize:11,color:'#9aa096',marginTop:5}}>{item.example}</div></div><button className="icon-button" aria-label={`播放 ${item.term} 的发音`} onClick={()=>notify(speak(item.term))} data-testid={`button-pronounce-${item.id}`}><Volume2/></button><div className="row-actions">{item.isCustom?<><button className="icon-button" aria-label={`编辑 ${item.term}`} onClick={()=>edit(item)} data-testid={`button-edit-${item.id}`}><Pencil/></button><button className="icon-button" aria-label={`删除 ${item.term}`} onClick={()=>remove(item)} data-testid={`button-delete-${item.id}`}><Trash2/></button></>:<span className="icon-button" aria-label="课本词条"><BookOpen size={17}/></span>}</div></article>)}{!items.length&&<div className="panel"><EmptyState icon={<Search/>} title={search?'暂时没有找到匹配词条':'这里还没有词条'} text={search?'试试缩短关键词，或切换筛选条件查看完整词库。':'可以手动添加单词，或导入课本照片来建立词库。'} action={search?undefined:'添加词条'} onAction={search?undefined:add}/></div>}</div>{photoImportOpen&&<PhotoVocabularyImport onSave={savePhotoItems} onClose={()=>setPhotoImportOpen(false)}/>}</>;
 }
 function speak(text:string,notify:(value:string)=>void=()=>{}):string{if(!('speechSynthesis'in window)){const message='Pronunciation is not available in this browser.';notify(message);return message}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.onerror=()=>notify('Could not play pronunciation. Please try again.');window.speechSynthesis.speak(u);return ''}
 
 export function VocabularyModal({editItem,form,setForm,close,save}:{editItem:VocabularyItem|null;form:{term:string;meaningZh:string;partOfSpeech:string;example:string;exampleZh:string;category:'word'|'phrase'};setForm:(v:{term:string;meaningZh:string;partOfSpeech:string;example:string;exampleZh:string;category:'word'|'phrase'})=>void;close:()=>void;save:(e:FormEvent<HTMLFormElement>)=>void}) {
   const change=(key:keyof typeof form,value:string)=>setForm({...form,[key]:value});
-  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title"><div className="modal-head"><h2 id="vocab-modal-title">{editItem?'编辑词条':'添加到我的词库'}</h2><button className="icon-button" aria-label="关闭表单" onClick={close} data-testid="button-close-vocabulary-modal"><X/></button></div><form onSubmit={save}><div className="field"><label htmlFor="term">英文单词或短语 *</label><input id="term" value={form.term} onChange={e=>change('term',e.target.value)} required autoFocus data-testid="input-vocabulary-term"/></div><div className="field"><label htmlFor="meaning">中文释义 *</label><input id="meaning" value={form.meaningZh} onChange={e=>change('meaningZh',e.target.value)} required placeholder="例如：坚持；持续做某事" data-testid="input-vocabulary-meaning"/></div><div className="grid" style={{gridTemplateColumns:'1fr 1fr',gap:12}}><div className="field"><label htmlFor="category">词条类型</label><select id="category" value={form.category} onChange={e=>change('category',e.target.value)} data-testid="select-vocabulary-category"><option value="word">单词</option><option value="phrase">短语</option></select></div><div className="field"><label htmlFor="pos">词性</label><input id="pos" value={form.partOfSpeech} onChange={e=>change('partOfSpeech',e.target.value)} placeholder="noun, verb, phrase" data-testid="input-vocabulary-pos"/></div></div><div className="field"><label htmlFor="example">英文例句</label><textarea id="example" rows={2} value={form.example} onChange={e=>change('example',e.target.value)} data-testid="input-vocabulary-example"/></div><div className="field"><label htmlFor="example-zh">例句翻译</label><textarea id="example-zh" rows={2} value={form.exampleZh} onChange={e=>change('exampleZh',e.target.value)} data-testid="input-vocabulary-example-zh"/></div><div className="modal-actions"><button type="button" className="button ghost" onClick={close} data-testid="button-cancel-vocabulary">取消</button><button className="button" type="submit" data-testid="button-save-vocabulary"><Check/> {editItem?'保存修改':'添加词条'}</button></div></form></section></div>;
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title"><div className="modal-head"><h2 id="vocab-modal-title">{tr(editItem?'编辑词条':'添加到我的词库')}</h2><button className="icon-button" aria-label={tr('关闭表单')} onClick={close} data-testid="button-close-vocabulary-modal"><X/></button></div><form onSubmit={save}><div className="field"><label htmlFor="term">{tr('英文单词或短语 *')}</label><input id="term" value={form.term} onChange={e=>change('term',e.target.value)} required autoFocus data-testid="input-vocabulary-term"/></div><div className="field"><label htmlFor="meaning">{tr('中文释义 *')}</label><input id="meaning" value={form.meaningZh} onChange={e=>change('meaningZh',e.target.value)} required placeholder={tr('例如：坚持；持续做某事')} data-testid="input-vocabulary-meaning"/></div><div className="grid" style={{gridTemplateColumns:'1fr 1fr',gap:12}}><div className="field"><label htmlFor="category">{tr('词条类型')}</label><select id="category" value={form.category} onChange={e=>change('category',e.target.value)} data-testid="select-vocabulary-category"><option value="word">{tr('单词')}</option><option value="phrase">{tr('短语')}</option></select></div><div className="field"><label htmlFor="pos">{tr('词性')}</label><input id="pos" value={form.partOfSpeech} onChange={e=>change('partOfSpeech',e.target.value)} placeholder="noun, verb, phrase" data-testid="input-vocabulary-pos"/></div></div><div className="field"><label htmlFor="example">{tr('英文例句')}</label><textarea id="example" rows={2} value={form.example} onChange={e=>change('example',e.target.value)} data-testid="input-vocabulary-example"/></div><div className="field"><label htmlFor="example-zh">{tr('例句翻译')}</label><textarea id="example-zh" rows={2} value={form.exampleZh} onChange={e=>change('exampleZh',e.target.value)} data-testid="input-vocabulary-example-zh"/></div><div className="modal-actions"><button type="button" className="button ghost" onClick={close} data-testid="button-cancel-vocabulary">{tr('取消')}</button><button className="button" type="submit" data-testid="button-save-vocabulary"><Check/> {tr(editItem?'保存修改':'添加词条')}</button></div></form></section></div>;
 }
