@@ -3,6 +3,7 @@ import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter
 import { BarChart3, BookOpen, Bookmark, Download, GraduationCap, Home, ListChecks, NotebookPen, Settings, Upload } from 'lucide-react';
 import type { PhotoVocabularyDraft } from '@/components/PhotoVocabularyImport';
 import cetData from '@/data/cet-vocabulary.json';
+import { blobToDataUrl, dataUrlToBlob, getMemoryImage, putMemoryImage, removeMemoryImage } from '@/lib/image-storage';
 import {
   EmptyState, ExamPage, HomePage, MistakesPage, PracticePage, StatsPage, StudyPage,
   VocabularyModal, VocabularyPage, CETVocabularyPage,
@@ -179,6 +180,8 @@ function StudyApp() {
   const [location, setLocation] = useLocation();
   const [data, setData] = useState<SavedData>(readSaved);
   const [storageWritable, setStorageWritable] = useState<boolean>(canPersistSavedData);
+  const [memoryImageUrls, setMemoryImageUrls] = useState<Record<string,string>>({});
+  const [imageMigrationReady, setImageMigrationReady] = useState(false);
   const [language, setLanguage] = useState<Language>(() => { try { const saved = localStorage.getItem(languageKey); return saved === 'en' || saved === 'ja' ? saved : 'zh-CN'; } catch { return 'zh-CN'; } });
   const copy = shellCopy[language];
   const [theme,setTheme] = useState<ThemeMode>(()=>{ try { const saved=localStorage.getItem(themeKey); return saved==='dark'||saved==='system'?saved:'light'; } catch { return 'light'; } });
@@ -222,7 +225,43 @@ function StudyApp() {
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
   const [examReview, setExamReview] = useState<UserAnswer[]>([]);
 
-  useEffect(() => { if (!storageWritable) return; try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setStorageWritable(false); setToast(copy.storageError); } }, [data, storageWritable]);
+  useEffect(() => {
+    let cancelled = false;
+    const migrateAndLoadImages = async () => {
+      const urls: Record<string,string> = {};
+      const migrated = new Map<string,string>();
+      for (const item of data.vocabulary) {
+        if (!item.memoryImage) continue;
+        if (item.memoryImage.startsWith('data:image/')) {
+          try {
+            await putMemoryImage(item.id, await dataUrlToBlob(item.memoryImage));
+            urls[item.id] = item.memoryImage;
+            migrated.set(item.id, 'idb:' + item.id);
+          } catch {
+            // Keep the original data URL if IndexedDB is unavailable; this avoids losing the user's image.
+            urls[item.id] = item.memoryImage;
+          }
+        } else if (item.memoryImage.startsWith('idb:')) {
+          try {
+            const blob = await getMemoryImage(item.memoryImage.slice(4));
+            if (blob) urls[item.id] = URL.createObjectURL(blob);
+          } catch { /* image stays unavailable, vocabulary data remains intact */ }
+        } else {
+          urls[item.id] = item.memoryImage;
+        }
+      }
+      if (cancelled) {
+        Object.values(urls).filter(url => url.startsWith('blob:')).forEach(URL.revokeObjectURL);
+        return;
+      }
+      if (migrated.size) setData(prev => ({ ...prev, vocabulary:prev.vocabulary.map(item => migrated.has(item.id) ? { ...item, memoryImage:migrated.get(item.id) } : item) }));
+      setMemoryImageUrls(urls);
+      setImageMigrationReady(true);
+    };
+    void migrateAndLoadImages().catch(() => setImageMigrationReady(true));
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => { if (!imageMigrationReady || !storageWritable) return; try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setStorageWritable(false); setToast(copy.storageError); } }, [data, storageWritable, imageMigrationReady]);
   useEffect(() => { if (!storageWritable) setToast(copy.storageError); }, [storageWritable, copy.storageError]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 3100); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => {
@@ -232,7 +271,7 @@ function StudyApp() {
     return () => window.clearTimeout(timer);
   }, [examActive, examSeconds]);
 
-  const vocab = useMemo(() => data.vocabulary.map(item => item.imageCategory ? item : ({ ...item, imageCategory: cetCategoryByTerm.get(item.term.toLowerCase()) })), [data.vocabulary]);
+  const vocab = useMemo(() => data.vocabulary.map(item => ({ ...item, memoryImage:item.memoryImage?.startsWith('idb:') ? memoryImageUrls[item.id] : item.memoryImage, imageCategory:item.imageCategory ?? cetCategoryByTerm.get(item.term.toLowerCase()) })), [data.vocabulary, memoryImageUrls]);
   const dueMistakes = data.mistakes.filter(m => new Date(m.nextReviewAt).getTime() <= Date.now());
   const dueIds = new Set(dueMistakes.map(m => m.itemId));
   // Put due review items at the front of the study queue without duplicating vocabulary.
@@ -290,8 +329,15 @@ function StudyApp() {
       return { ...prev, mistakes, logs: dailyLog(prev.logs, 1, correct ? 1 : 0, 25) };
     });
   }
-  function saveMemoryImage(itemId:string,dataUrl:string) {
-    setData(prev=>({...prev,vocabulary:prev.vocabulary.map(item=>item.id===itemId?{...item,memoryImage:dataUrl}:item)}));
+  async function saveMemoryImage(itemId:string,dataUrl:string) {
+    try {
+      await putMemoryImage(itemId, await dataUrlToBlob(dataUrl));
+      setMemoryImageUrls(prev => ({ ...prev, [itemId]:dataUrl }));
+      setData(prev=>({...prev,vocabulary:prev.vocabulary.map(item=>item.id===itemId?{...item,memoryImage:'idb:'+itemId}:item)}));
+      setToast(language==='zh-CN'?'图片已保存到本地图片库。':'Image saved to local image storage.');
+    } catch {
+      setToast(language==='zh-CN'?'图片保存失败，原有学习记录未受影响。请检查浏览器存储空间。':'Could not save the image. Existing study data was not changed.');
+    }
   }
   function previousStudy() {
     setCardIndex(i => (i - 1 + Math.max(1, words.length)) % Math.max(1, words.length));
@@ -377,6 +423,7 @@ function StudyApp() {
   }
   function deleteVocabulary(item: VocabularyItem) {
     if (!window.confirm(`${copy.confirmDelete}${item.term}${copy.confirmDeleteEnd}`)) return;
+    if (item.memoryImage) { void removeMemoryImage(item.id).catch(() => undefined); setMemoryImageUrls(prev => { const next={...prev}; const old=next[item.id]; if(old?.startsWith('blob:')) URL.revokeObjectURL(old); delete next[item.id]; return next; }); }
     setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id), deletedSeedIds: !item.isCustom && item.id.startsWith('seed-') ? [...new Set([...(prev.deletedSeedIds ?? []), item.id])] : prev.deletedSeedIds }));
     setToast(copy.deleted);
   }
@@ -461,18 +508,25 @@ function StudyApp() {
     });
   }
 
-  function exportBackup() {
-    if (!storageWritable) { setToast(copy.storageError); return; }
+  async function exportBackup() {
+    if (!storageWritable || !imageMigrationReady) { setToast(copy.storageError); return; }
     try {
-      const payload = { app: 'english-study-site', version: backupVersion, exportedAt: new Date().toISOString(), data };
+      const backupVocabulary = await Promise.all(data.vocabulary.map(async item => {
+        if (!item.memoryImage?.startsWith('idb:')) return item;
+        const blob = await getMemoryImage(item.memoryImage.slice(4));
+        if (!blob) throw new Error('有图片未能读取，已取消导出以避免备份不完整。');
+        return { ...item, memoryImage:await blobToDataUrl(blob) };
+      }));
+      const backupData = { ...data, vocabulary:backupVocabulary };
+      const payload = { app: 'english-study-site', version: backupVersion, exportedAt: new Date().toISOString(), data:backupData };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = 'english-study-backup-' + todayKey() + '.json';
       document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
-      setToast(language==='zh-CN'?'备份文件已生成，请妥善保存。':language==='ja'?'バックアップファイルを作成しました。安全に保管してください。':'Backup created. Keep the file somewhere safe.');
-    } catch { setToast(language==='zh-CN'?'导出失败，请重试。':'Could not export backup. Please try again.'); }
+      setToast(language==='zh-CN'?'备份文件（含图片）已生成，请妥善保存。':'Backup including images created. Keep it somewhere safe.');
+    } catch (error) { setToast(error instanceof Error ? error.message : (language==='zh-CN'?'导出失败，请重试。':'Could not export backup. Please try again.')); }
   }
 
   async function importBackup(file: File) {
@@ -480,7 +534,15 @@ function StudyApp() {
       const restored = parseBackup(JSON.parse(await file.text()));
       const confirmed = window.confirm(language==='zh-CN'?'导入将替换当前词库、错题、学习统计和考试记录。建议先导出当前备份。确定继续吗？':language==='ja'?'インポートすると現在の学習データが置き換わります。先にバックアップしてください。続行しますか？':'Importing replaces your current study data. Export a backup first. Continue?');
       if (!confirmed) return;
-      setStorageWritable(true); setData(restored); setCardIndex(0); setFlipped(false);
+      const importedUrls: Record<string,string> = {};
+      const restoredVocabulary = await Promise.all(restored.vocabulary.map(async item => {
+        if (!item.memoryImage?.startsWith('data:image/')) return item;
+        await putMemoryImage(item.id, await dataUrlToBlob(item.memoryImage));
+        importedUrls[item.id] = item.memoryImage;
+        return { ...item, memoryImage:'idb:'+item.id };
+      }));
+      setMemoryImageUrls(importedUrls);
+      setStorageWritable(true); setData({ ...restored, vocabulary:restoredVocabulary }); setCardIndex(0); setFlipped(false);
       setToast(language==='zh-CN'?'备份已导入，正在保存。请稍后刷新确认。':language==='ja'?'バックアップを読み込みました。保存中です。':'Backup imported and is being saved. Refresh after a moment to verify.');
     } catch (error) { setToast(error instanceof Error ? error.message : (language==='zh-CN'?'导入失败，请检查文件。':'Import failed. Check the backup file.')); }
   }
