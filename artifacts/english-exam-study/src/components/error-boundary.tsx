@@ -40,18 +40,14 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6">
       <div className="max-w-lg w-full text-center">
         <h1 className="text-xl font-semibold text-gray-900">
-          Something went wrong
+          应用程序遇到了一个错误
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          This part of the app hit an error. The rest of the app is still
-          running.
+          页面已捕获异常。请把下面的错误信息发给开发者，以便准确修复。
         </p>
-        {/* Dev only: messages can carry API responses and other internals. */}
-        {import.meta.env.DEV ? (
-          <pre className="mt-4 overflow-x-auto rounded bg-gray-100 p-3 text-left text-xs text-gray-800">
-            {error.message || String(error)}
-          </pre>
-        ) : null}
+        <pre className="mt-4 max-h-64 overflow-auto rounded bg-gray-100 p-3 text-left text-xs text-gray-800 whitespace-pre-wrap">
+          {error.message || String(error)}
+        </pre>
         <button
           type="button"
           onClick={resetError}
