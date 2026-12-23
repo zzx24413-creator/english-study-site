@@ -207,6 +207,7 @@ function StudyApp() {
   const [examReview, setExamReview] = useState<UserAnswer[]>([]);
 
   useEffect(() => { if (!storageWritable) return; try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setStorageWritable(false); setToast(copy.storageError); } }, [data, storageWritable]);
+  useEffect(() => { if (!storageWritable) setToast(copy.storageError); }, [storageWritable, copy.storageError]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 3100); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => {
     if (!examActive) return;
