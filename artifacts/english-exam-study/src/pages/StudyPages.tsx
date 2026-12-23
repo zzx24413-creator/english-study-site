@@ -262,7 +262,7 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "添加词条": {
     "en": "Add entry",
-    "ja": "単語を追加"
+    "ja": "項目を追加"
   },
   "全部词条": {
     "en": "All entries",
@@ -374,15 +374,15 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "点击翻转单词卡片": {
     "en": "Flip flashcard",
-    "ja": "Flip flashcard"
+    "ja": "単語カードをめくる"
   },
   "我的单词": {
     "en": "My word",
     "ja": "My word"
   },
   "课本重点词汇": {
-    "en": "Textbook vocabulary",
-    "ja": "Textbook vocabulary"
+    "en": "Key textbook vocabulary",
+    "ja": "教科書の重要単語"
   },
   "词库还在等你": {
     "en": "Your vocabulary list is waiting",
@@ -541,8 +541,8 @@ const uiText: Record<string, { en: string; ja: string }> = {
     "ja": "合計 "
   },
   "个词条": {
-    "en": " entries",
-    "ja": " 件"
+    "en": "entries",
+    "ja": "件"
   },
   "暂时没有找到匹配词条": {
     "en": "No matching entries",
@@ -643,6 +643,110 @@ const uiText: Record<string, { en: string; ja: string }> = {
   "匹配": {
     "en": "matching",
     "ja": "一致"
+  },
+  "今日已学习": {
+    "en": "Studied today",
+    "ja": "今日の学習"
+  },
+  "每一步积累都有意义": {
+    "en": "Every small step counts",
+    "ja": "小さな一歩が大切です"
+  },
+  "待复习词条": {
+    "en": "Entries due for review",
+    "ja": "復習が必要な項目"
+  },
+  "错题本里等待巩固的词条": {
+    "en": "Words in your review list",
+    "ja": "復習リストにある単語"
+  },
+  "课本重点词汇与自定义词条": {
+    "en": "Textbook words and custom entries",
+    "ja": "教科書の単語と追加した項目"
+  },
+  "错题本会帮你记住它们": {
+    "en": "Your review list will help you remember them",
+    "ja": "復習リストでしっかり覚えましょう"
+  },
+  "检验自己的掌握情况": {
+    "en": "Check your progress",
+    "ja": "理解度を確認"
+  },
+  "10 道限时模拟考试题目": {
+    "en": "10 timed mock exam questions",
+    "ja": "時間制限付きの模擬試験10問"
+  },
+  "认识几个新单词": {
+    "en": "Learn a few new words",
+    "ja": "新しい単語をいくつか覚える"
+  },
+  "翻看课本重点词汇卡片": {
+    "en": "Review key textbook flashcards",
+    "ja": "教科書の重要単語カードを確認"
+  },
+  "做一组巩固练习": {
+    "en": "Complete a practice set",
+    "ja": "練習問題に取り組む"
+  },
+  "在真实句子中运用词汇": {
+    "en": "Use vocabulary in real sentences",
+    "ja": "実際の文で単語を使う"
+  },
+  "复习容易忘记的词": {
+    "en": "Review words you often forget",
+    "ja": "忘れやすい単語を復習"
+  },
+  "优先级": {
+    "en": "Priority",
+    "ja": "優先度"
+  },
+  "答错": {
+    "en": "Incorrect",
+    "ja": "間違い"
+  },
+  "次": {
+    "en": "times",
+    "ja": "回"
+  },
+  "连续答对": {
+    "en": "Correct in a row",
+    "ja": "連続正解"
+  },
+  "可以复习了": {
+    "en": "Ready to review",
+    "ja": "復習できます"
+  },
+  "下次复习：": {
+    "en": "Next review: ",
+    "ja": "次回の復習："
+  },
+  "上一个单词": {
+    "en": "Previous word",
+    "ja": "前の単語"
+  },
+  "今天学习目标": {
+    "en": "Today's goal",
+    "ja": "今日の目標"
+  },
+  "最近七天的每日练习词数统计": {
+    "en": "Daily words practiced over the last seven days",
+    "ja": "過去7日間の毎日の練習単語数"
+  },
+  "页面暂时走丢了": {
+    "en": "Page not found",
+    "ja": "ページが見つかりません"
+  },
+  "你访问的页面不在学习空间中。": {
+    "en": "This page is not part of your study space.",
+    "ja": "アクセスしたページは学習スペースにありません。"
+  },
+  "返回首页": {
+    "en": "Back to home",
+    "ja": "ホームに戻る"
+  },
+  "还没有词条": {
+    "en": "No entries yet",
+    "ja": "項目はまだありません"
   }
 };
 const tr = (value: string): string => { const language=uiLanguage(); return language==='zh-CN' ? value : (uiText[value]?.[language] || value); };
@@ -666,7 +770,7 @@ export function HomePage({ data,todayLog,due,vocabularyCount }: {data:SavedData;
       <Metric title="我的词库" value={vocabularyCount} caption="课本重点词汇与自定义词条" icon={<NotebookPen/>} testId="text-vocabulary-count"/>
     </section>
     <section className="grid home-lower"><div className="panel panel-pad"><div className="section-head"><div><div className="eyebrow">{tr("你的学习节奏")}</div><h2 className="section-title">{tr("每天花几分钟，坚持就有收获")}</h2></div><Link href="/stats" className="button ghost small" data-testid="link-home-stats">{tr("查看学习统计")} <ArrowRight/></Link></div><p className="page-subtitle">{tr("不必追求完美连续打卡，随时回来继续学习就好。")}</p><div className="streak-days">{week.map(d=><div className="streak-day" key={d.key}><div className={`streak-dot ${d.done?'done':''}`} data-testid={`status-study-${d.key}`}>{d.done?<Check size={13}/>: '·'}</div>{d.label}</div>)}</div><div className="progress-line"><span style={{width:`${Math.min(100,Math.round(reviewed/10*100))}%`}}/></div><div className="progress-meta"><span>{tr("今日学习目标")}</span><span>{Math.min(reviewed,10)} / 10 {tr('个单词')}</span></div><div className="quote-strip">{tr("“千里之行，始于足下。”")}<span>{tr("— 送给今天的自己")}</span></div></div>
-      <div className="panel panel-pad"><div className="eyebrow">{tr("从这里继续")}</div><h2 className="section-title" style={{marginBottom:17}}>{tr("接下来可以做什么")}</h2><div className="quick-links"><QuickLink href="/study" title="认识几个新单词" text="翻看课本重点词汇卡片" testId="link-quick-flashcards"/><QuickLink href="/practice" title="做一组巩固练习" text="在真实句子中运用词汇" testId="link-quick-practice"/><QuickLink href="/mistakes" title="复习容易忘记的词" text={due?`${due} ready for a gentle retry`:'错题本会帮你记住它们'} testId="link-quick-review"/><QuickLink href="/mock-exam" title="检验自己的掌握情况" text="10 道限时模拟考试题目" testId="link-quick-exam"/></div></div>
+      <div className="panel panel-pad"><div className="eyebrow">{tr("从这里继续")}</div><h2 className="section-title" style={{marginBottom:17}}>{tr("接下来可以做什么")}</h2><div className="quick-links"><QuickLink href="/study" title="认识几个新单词" text="翻看课本重点词汇卡片" testId="link-quick-flashcards"/><QuickLink href="/practice" title="做一组巩固练习" text="在真实句子中运用词汇" testId="link-quick-practice"/><QuickLink href="/mistakes" title="复习容易忘记的词" text={due?`${due} ${tr('个待复习词条')}`:tr('错题本会帮你记住它们')} testId="link-quick-review"/><QuickLink href="/mock-exam" title="检验自己的掌握情况" text="10 道限时模拟考试题目" testId="link-quick-exam"/></div></div>
     </section>
   </>;
 }
@@ -684,7 +788,7 @@ export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,
       <div className="study-card-shell">
         <div className="study-card-decoration study-card-decoration-one"/>
         <div className="study-card-decoration study-card-decoration-two"/>
-        <div className="study-card-content" role="button" tabIndex={0} aria-label="点击翻转单词卡片" onClick={flip} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}}} data-testid="card-flashcard">
+        <div className="study-card-content" role="button" tabIndex={0} aria-label={tr('点击翻转单词卡片')} onClick={flip} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}}} data-testid="card-flashcard">
           <div className="study-card-top"><span>{tr(card.isCustom?'我的单词':card.category==='phrase'?'常用短语':'课本重点词')}</span><span>NO. {String(index+1).padStart(2,'0')}</span></div>
           <div className="study-illustration" aria-hidden="true"><span className="study-illustration-sun"/><span className="study-illustration-book">A+</span><span className="study-illustration-spark">✦</span></div>
           <div className="study-word-face">
@@ -695,7 +799,7 @@ export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,
         </div>
       </div>
       <div className="study-navigation">
-        <button className="study-nav-button study-nav-secondary" onClick={previous} aria-label="上一个单词"><ArrowLeft/><span>{tr("上一个")}</span></button>
+        <button className="study-nav-button study-nav-secondary" onClick={previous} aria-label={tr('上一个单词')}><ArrowLeft/><span>{tr("上一个")}</span></button>
         <button className="study-nav-button study-nav-random" onClick={random}><Shuffle/><span>{tr("随机抽一个")}</span></button>
         <button className="study-nav-button study-nav-primary" onClick={next}><span>{tr("下一个")}</span><ArrowRight/></button>
       </div>
@@ -711,7 +815,7 @@ export function PracticePage({section,setSection,question,answer,choose,next,ind
 export function MistakesPage({mistakes,vocabulary,onRetry}:{mistakes:MistakeRecord[];vocabulary:VocabularyItem[];onRetry:(item:VocabularyItem)=>void}) {
   const items=mistakes.map(record=>({record,item:vocabulary.find(v=>v.id===record.itemId)})).filter(x=>x.item).sort((a,b)=>b.record.priority-a.record.priority||a.record.nextReviewAt.localeCompare(b.record.nextReviewAt));
   const due=items.filter(x=>new Date(x.record.nextReviewAt).getTime()<=Date.now()).length;
-  return <><PageHeading eyebrow="错题复习本" title="越是容易忘记，越值得多看一眼" subtitle="每一次重新练习，都会让单词变得更熟悉。"/><section className="grid home-metrics" style={{gridTemplateColumns:'repeat(2,1fr)'}}><Metric title="错题本词条" value={items.length} caption="需要再次巩固的单词和短语" icon={<Bookmark/>} testId="text-mistake-count"/><Metric title="今日待复习" value={due} caption="科学安排复习时间" icon={<Clock3/>} testId="text-mistakes-due"/></section><div className="panel"><div className="panel-pad" style={{paddingBottom:5}}><div className="section-head"><h2 className="section-title">{tr("待复习错题")}</h2><span className="priority">{tr("优先复习最需要巩固的词条")}</span></div></div>{items.length?items.map(({record,item})=><div className="mistake-row" key={record.itemId} data-testid={`row-mistake-${record.itemId}`}><div><div className="mistake-term">{item!.term} <span style={{font:'12px var(--app-font-sans)',color:'#839087'}}>· {item!.meaningZh}</span></div><div className="mistake-meta">答错 {record.wrongCount} 次 · 连续答对 {record.correctStreak}/3 次 · {new Date(record.nextReviewAt).getTime()<=Date.now()?'可以复习了':`下次复习：${new Date(record.nextReviewAt).toLocaleDateString(locale())}`}</div></div><div style={{display:'flex',alignItems:'center',gap:10}}><span className="priority">优先级 {record.priority}</span><button className="button secondary small" onClick={()=>item&&onRetry(item)} data-testid={`button-retry-${record.itemId}`}><RotateCcw/> {tr("再练一次")}</button></div></div>):<EmptyState icon={<Sparkles/>} title="目前还没有错题" text="暂时记不住的词条会出现在这里，方便你之后再次巩固。" href="/practice" action="开始练习"/>}</div><p className="page-subtitle" style={{marginTop:16}}>{tr("答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。")}</p></>;
+  return <><PageHeading eyebrow="错题复习本" title="越是容易忘记，越值得多看一眼" subtitle="每一次重新练习，都会让单词变得更熟悉。"/><section className="grid home-metrics" style={{gridTemplateColumns:'repeat(2,1fr)'}}><Metric title="错题本词条" value={items.length} caption="需要再次巩固的单词和短语" icon={<Bookmark/>} testId="text-mistake-count"/><Metric title="今日待复习" value={due} caption="科学安排复习时间" icon={<Clock3/>} testId="text-mistakes-due"/></section><div className="panel"><div className="panel-pad" style={{paddingBottom:5}}><div className="section-head"><h2 className="section-title">{tr("待复习错题")}</h2><span className="priority">{tr("优先复习最需要巩固的词条")}</span></div></div>{items.length?items.map(({record,item})=><div className="mistake-row" key={record.itemId} data-testid={`row-mistake-${record.itemId}`}><div><div className="mistake-term">{item!.term} <span style={{font:'12px var(--app-font-sans)',color:'#839087'}}>· {item!.meaningZh}</span></div><div className="mistake-meta">{tr('答错')} {record.wrongCount} {tr('次')} · {tr('连续答对')} {record.correctStreak}/3 {tr('次')} · {new Date(record.nextReviewAt).getTime()<=Date.now()?tr('可以复习了'):`${tr('下次复习：')}${new Date(record.nextReviewAt).toLocaleDateString(locale())}`}</div></div><div style={{display:'flex',alignItems:'center',gap:10}}><span className="priority">{tr('优先级')} {record.priority}</span><button className="button secondary small" onClick={()=>item&&onRetry(item)} data-testid={`button-retry-${record.itemId}`}><RotateCcw/> {tr("再练一次")}</button></div></div>):<EmptyState icon={<Sparkles/>} title="目前还没有错题" text="暂时记不住的词条会出现在这里，方便你之后再次巩固。" href="/practice" action="开始练习"/>}</div><p className="page-subtitle" style={{marginTop:16}}>{tr("答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。")}</p></>;
 }
 
 export function ExamPage({active,seconds,questions,answers,setAnswers,start,finish,result,review}:{active:boolean;seconds:number;questions:Exercise[];answers:(string|null)[];setAnswers:(v:(string|null)[])=>void;start:()=>void;finish:()=>void;result:ExamResult|null;review:UserAnswer[]}) {
@@ -722,7 +826,7 @@ export function ExamPage({active,seconds,questions,answers,setAnswers,start,fini
 export function StatsPage({data}:{data:SavedData}) {
   const logs=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=d.toISOString().slice(0,10);return data.logs.find(l=>l.date===key)||{date:key,reviewed:0,correct:0,seconds:0};});
   const total=data.logs.reduce((s,l)=>s+l.reviewed,0),correct=data.logs.reduce((s,l)=>s+l.correct,0),accuracy=total?Math.round(correct/total*100):0,minutes=Math.round(data.logs.reduce((s,l)=>s+l.seconds,0)/60),max=Math.max(1,...logs.map(l=>l.reviewed)),history=[...data.logs].sort((a,b)=>b.date.localeCompare(a.date));
-  return <><PageHeading eyebrow="学习统计" title="看看自己已经走了多远" subtitle="进步来自一次次小小的练习，这里记录着你的努力。"/><section className="grid home-metrics"><Metric title="累计学习词数" value={total} caption="所有学习记录累计" icon={<BookOpen/>} testId="text-total-reviewed"/><Metric title="答题正确率" value={accuracy} caption={total?`${correct} 道题回答正确`:'从第一次作答开始积累'} icon={<Target/>} testId="text-accuracy"/><Metric title="累计学习时长" value={minutes} caption="当前设备记录的专注分钟数" icon={<Clock3/>} testId="text-study-minutes"/></section><div className="grid home-lower"><section className="panel panel-pad"><div className="eyebrow">{tr("最近七天")}</div><h2 className="section-title">{tr("每日练习词数")}</h2><div className="chart" role="img" aria-label="最近七天的每日练习词数统计">{logs.map((l,i)=><div className="chart-col" key={l.date} data-testid={`chart-day-${i}`}><span className="chart-value">{l.reviewed||''}</span><div className="chart-bar-wrap"><div className="chart-bar" style={{height:`${l.reviewed?Math.max(7,l.reviewed/max*100):2}%`}}/></div><span className="chart-label">{new Date(`${l.date}T12:00:00`).toLocaleDateString(locale(),{weekday:'short'}).slice(0,2)}</span></div>)}</div></section><section className="panel panel-pad"><div className="eyebrow">{tr("考试记录")}</div><div className="section-head"><h2 className="section-title">{tr("模拟考试历史")}</h2><Link className="button ghost small" href="/mock-exam" data-testid="link-progress-exam">{tr("开始模拟考试")} <ArrowRight/></Link></div>{data.exams.length?data.exams.slice(0,6).map((e,i)=><div className="history-row" key={`${e.date}-${i}`} data-testid={`row-exam-history-${i}`}><span>{new Date(e.date).toLocaleDateString(locale(),{month:'numeric',day:'numeric'})}</span><strong>{e.score} / {e.total}</strong><strong>{Math.floor(e.seconds/60)} {tr('分钟')}</strong></div>):<div className="empty-state" style={{padding:'20px 10px'}}><div className="empty-icon"><GraduationCap/></div><strong>{tr("你的第一次模拟考试还在等你")}</strong><p>{tr("准备好后，可以先做一组练习。")}</p></div>}</section></div><section className="panel panel-pad" style={{marginTop:18}}><div className="section-head"><div><div className="eyebrow">{tr("每日学习记录")}</div><h2 className="section-title">{tr("每一次学习都值得记录")}</h2></div><span className="page-subtitle">{data.logs.length} {tr('个学习日')}</span></div>{history.length?history.slice(0,14).map(l=><div className="history-row" key={l.date} data-testid={`row-daily-log-${l.date}`}><span>{new Date(`${l.date}T12:00:00`).toLocaleDateString('zh-CN',{weekday:'short',month:'short',day:'numeric'})}</span><strong>{l.reviewed} {tr('个词条')}</strong><strong>{l.reviewed?`${Math.round(l.correct/l.reviewed*100)}% ${tr('正确')}`:'—'}</strong></div>):<div className="empty-state"><strong>{tr("从今天开始，写下你的第一条学习记录")}</strong><p>{tr("学习几个单词后，这里就会显示你的每日学习记录。")}</p></div>}</section></>;
+  return <><PageHeading eyebrow="学习统计" title="看看自己已经走了多远" subtitle="进步来自一次次小小的练习，这里记录着你的努力。"/><section className="grid home-metrics"><Metric title="累计学习词数" value={total} caption="所有学习记录累计" icon={<BookOpen/>} testId="text-total-reviewed"/><Metric title="答题正确率" value={accuracy} caption={total?`${correct} 道题回答正确`:'从第一次作答开始积累'} icon={<Target/>} testId="text-accuracy"/><Metric title="累计学习时长" value={minutes} caption="当前设备记录的专注分钟数" icon={<Clock3/>} testId="text-study-minutes"/></section><div className="grid home-lower"><section className="panel panel-pad"><div className="eyebrow">{tr("最近七天")}</div><h2 className="section-title">{tr("每日练习词数")}</h2><div className="chart" role="img" aria-label={tr('最近七天的每日练习词数统计')}>{logs.map((l,i)=><div className="chart-col" key={l.date} data-testid={`chart-day-${i}`}><span className="chart-value">{l.reviewed||''}</span><div className="chart-bar-wrap"><div className="chart-bar" style={{height:`${l.reviewed?Math.max(7,l.reviewed/max*100):2}%`}}/></div><span className="chart-label">{new Date(`${l.date}T12:00:00`).toLocaleDateString(locale(),{weekday:'short'}).slice(0,2)}</span></div>)}</div></section><section className="panel panel-pad"><div className="eyebrow">{tr("考试记录")}</div><div className="section-head"><h2 className="section-title">{tr("模拟考试历史")}</h2><Link className="button ghost small" href="/mock-exam" data-testid="link-progress-exam">{tr("开始模拟考试")} <ArrowRight/></Link></div>{data.exams.length?data.exams.slice(0,6).map((e,i)=><div className="history-row" key={`${e.date}-${i}`} data-testid={`row-exam-history-${i}`}><span>{new Date(e.date).toLocaleDateString(locale(),{month:'numeric',day:'numeric'})}</span><strong>{e.score} / {e.total}</strong><strong>{Math.floor(e.seconds/60)} {tr('分钟')}</strong></div>):<div className="empty-state" style={{padding:'20px 10px'}}><div className="empty-icon"><GraduationCap/></div><strong>{tr("你的第一次模拟考试还在等你")}</strong><p>{tr("准备好后，可以先做一组练习。")}</p></div>}</section></div><section className="panel panel-pad" style={{marginTop:18}}><div className="section-head"><div><div className="eyebrow">{tr("每日学习记录")}</div><h2 className="section-title">{tr("每一次学习都值得记录")}</h2></div><span className="page-subtitle">{data.logs.length} {tr('个学习日')}</span></div>{history.length?history.slice(0,14).map(l=><div className="history-row" key={l.date} data-testid={`row-daily-log-${l.date}`}><span>{new Date(`${l.date}T12:00:00`).toLocaleDateString('zh-CN',{weekday:'short',month:'short',day:'numeric'})}</span><strong>{l.reviewed} {tr('个词条')}</strong><strong>{l.reviewed?`${Math.round(l.correct/l.reviewed*100)}% ${tr('正确')}`:'—'}</strong></div>):<div className="empty-state"><strong>{tr("从今天开始，写下你的第一条学习记录")}</strong><p>{tr("学习几个单词后，这里就会显示你的每日学习记录。")}</p></div>}</section></>;
 }
 
 export function VocabularyPage({items,search,setSearch,filter,setFilter,add,edit,remove,notify,onPhotoImport}:{items:VocabularyItem[];search:string;setSearch:(v:string)=>void;filter:string;setFilter:(v:string)=>void;add:()=>void;edit:(v:VocabularyItem)=>void;remove:(v:VocabularyItem)=>void;notify:(v:string)=>void;onPhotoImport:(items:PhotoVocabularyDraft[])=>void}) {
