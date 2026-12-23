@@ -7,7 +7,8 @@
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
-    "test:data-safety": "node --test scripts/tests/data-validation.test.mjs"
+    "test:data-safety": "node --test scripts/tests/data-validation.test.mjs",
+    "test:atlas": "node --test scripts/tests/atlas-illustrations.test.mjs"
   },
   "private": true,
   "dependencies": {

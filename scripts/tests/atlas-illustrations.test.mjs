@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const visualSource = await readFile(new URL('../../artifacts/english-exam-study/src/lib/memory-visuals.tsx', import.meta.url), 'utf8');
+const vocabulary = JSON.parse(await readFile(new URL('../../artifacts/english-exam-study/src/data/cet-vocabulary.json', import.meta.url), 'utf8'));
+const blockStart = visualSource.indexOf('const curatedAtlasSenses');
+const blockEnd = visualSource.indexOf('const wordAtlasIllustrations', blockStart);
+assert.ok(blockStart >= 0 && blockEnd > blockStart, 'curated illustration manifest must exist');
+const manifestBlock = visualSource.slice(blockStart, blockEnd);
+const entries = [...manifestBlock.matchAll(/\['([a-z-]+)',\s*'([^']+)'\]/g)].map((match) => ({ term: match[1], sense: match[2] }));
+const normalize = (value) => String(value).replace(/[，,、；;：:\s]/g, '').toLowerCase();
+
+test('curated illustration manifest has unique, well-formed word and sense pairs', () => {
+  assert.ok(entries.length >= 100, 'unexpectedly small curated illustration manifest');
+  const terms = entries.map((entry) => entry.term);
+  assert.equal(new Set(terms).size, terms.length, 'duplicate illustration terms are not allowed');
+  for (const entry of entries) {
+    assert.match(entry.term, /^[a-z]+(?:-[a-z]+)*$/);
+    assert.ok(entry.sense.trim().length > 0);
+  }
+});
+
+test('CET vocabulary senses do not conflict with curated illustration labels', () => {
+  const cetWords = new Map(vocabulary.words.map((word) => [word.term.toLowerCase(), word]));
+  const mismatches = entries.flatMap(({ term, sense }) => {
+    const word = cetWords.get(term);
+    if (!word) return [];
+    const meaning = normalize(word.meaning);
+    const label = normalize(sense);
+    return meaning.includes(label) ? [] : [{ term, sense, cetMeaning: word.meaning }];
+  });
+  assert.deepEqual(mismatches, [], 'review mismatched illustration senses before adding them');
+});
+
+test('Word Atlas attribution and fixed asset/source URL patterns remain present', () => {
+  assert.ok(visualSource.includes('url: \`https://0xlei.tech/words/atlas/img/\${id}.webp\`'));
+  assert.ok(visualSource.includes('sourceUrl: \`https://github.com/designfuchen/word-atlas/blob/main/public/atlas/img/\${id}.webp\`'));
+  assert.ok(visualSource.includes("author: 'Word Atlas contributors'"));
+  assert.ok(visualSource.includes("license: 'CC BY 4.0'"));
+});

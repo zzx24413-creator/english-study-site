@@ -103,7 +103,7 @@ const fallbackVisuals: Visual[] = [
 ];
 
 
-type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration' };
+type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration'; senseLabel?: string };
 
 // 首批真实照片：仅收录已核验为 CC0 的 Wikimedia Commons 图片。
 // 没有匹配照片的词条继续使用下方语义插画，不会拿一张照片冒充多个词。
@@ -133,7 +133,7 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
 
 // Every vocabulary item gets an on-demand Commons lookup. Results are cached per session.
 
-type MemoryAsset = MemoryPhoto & { kind?: 'photo' | 'illustration'; senseLabel?: string };
+type MemoryAsset = MemoryPhoto;
 
 // 词光插画清单：每张图绑定一个明确的中文义项，避免多义词错配。
 // 资源来自 Word Atlas，按 CC BY 4.0 使用；页面展示署名、许可和原始文件链接。
@@ -162,14 +162,14 @@ const curatedAtlasSenses: Array<[string, string]> = [
   ['plant', '植物'], ['career', '职业'], ['decade', '十年'], ['earth', '地球'],
   ['night', '夜晚'], ['air', '空气'], ['period', '一段时间'], ['television', '电视'],
   ['disease', '疾病'], ['street', '街道'], ['sport', '体育运动'], ['message', '消息'],
-  ['president', '总统'], ['heart', '心脏'], ['climate', '气候'], ['drink', '喝'],
+  ['president', '总统'], ['heart', '心'], ['climate', '气候'], ['drink', '喝'],
   ['trade', '交易'], ['exercise', '锻炼'], ['drug', '药'], ['bill', '账单'],
   ['moment', '时刻'], ['weather', '天气'], ['morning', '早晨'], ['summer', '夏天'],
   ['passenger', '乘客'], ['forest', '森林'], ['mail', '邮件'], ['pain', '痛苦'],
   ['cell', '细胞'], ['dinner', '正餐'], ['radio', '收音机'], ['diet', '饮食'],
   ['sugar', '糖'], ['ocean', '海洋'], ['vehicle', '交通工具'], ['park', '公园'],
   ['nurse', '护士'], ['dog', '狗'], ['seat', '座位'], ['signal', '信号'],
-  ['bus', '公共汽车'], ['table', '桌子'], ['airport', '机场'], ['planet', '行星'],
+  ['bus', '公车'], ['table', '桌子'], ['airport', '机场'], ['planet', '行星'],
   ['blood', '血'], ['engineer', '工程师'], ['secretary', '秘书'], ['switch', '开关'],
   ['cure', '治愈'], ['lawyer', '律师'], ['shoe', '鞋子'], ['fish', '鱼'],
   ['afternoon', '下午'], ['meat', '肉类'], ['star', '星'], ['loan', '贷款'],
@@ -179,7 +179,7 @@ const curatedAtlasSenses: Array<[string, string]> = [
   ['actor', '演员'], ['egg', '蛋'], ['winter', '冬季'], ['weekend', '周末'],
   ['bed', '床'], ['plastic', '塑料'], ['symptom', '症状'], ['protein', '蛋白质'],
   ['continent', '大陆'], ['highway', '公路'], ['document', '文档'],
-  ['apartment', '公寓'], ['plate', '盘子'], ['coach', '教练'], ['skin', '皮肤'],
+  ['apartment', '公寓'], ['plate', '盘子'], ['coach', '教练'], ['skin', '皮'],
   ['wind', '风'],
 ];
 
