@@ -92,10 +92,10 @@ const readSaved = (): SavedData => {
   } catch { return { vocabulary: seedVocabulary, mistakes: [], logs: [], exams: [] }; }
 };
 const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
-  '/': { label:'Today', icon:Home }, '/study': { label:'Flashcards', icon:BookOpen },
-  '/practice': { label:'Practice', icon:ListChecks }, '/mistakes': { label:'Review list', icon:Bookmark },
-  '/mock-exam': { label:'Mock exam', icon:GraduationCap }, '/stats': { label:'My progress', icon:BarChart3 },
-  '/vocabulary': { label:'Word bank', icon:NotebookPen },
+  '/': { label:'今日', icon:Home }, '/study': { label:'单词学习', icon:BookOpen },
+  '/practice': { label:'练习巩固', icon:ListChecks }, '/mistakes': { label:'错题复习', icon:Bookmark },
+  '/mock-exam': { label:'模拟考试', icon:GraduationCap }, '/stats': { label:'学习统计', icon:BarChart3 },
+  '/vocabulary': { label:'我的词库', icon:NotebookPen },
 };
 const speak = (text: string, notify: (value: string) => void) => {
   if (!('speechSynthesis' in window)) { notify('Pronunciation is not available in this browser.'); return; }
@@ -134,7 +134,7 @@ function StudyApp() {
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
   const [examReview, setExamReview] = useState<UserAnswer[]>([]);
 
-  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setToast('Could not save changes on this device.'); } }, [data]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { setToast('暂时无法在此设备保存，请检查浏览器存储空间。'); } }, [data]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 3100); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => {
     if (!examActive) return;
@@ -227,13 +227,13 @@ function StudyApp() {
   function saveVocabulary(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const term = form.term.trim();
-    if (!term || !form.meaningZh.trim()) { setToast('Please add an English item and its Chinese meaning.'); return; }
+    if (!term || !form.meaningZh.trim()) { setToast('请填写英文词条和中文释义。'); return; }
     if (editItem) {
       setData(prev => ({ ...prev, vocabulary:prev.vocabulary.map(item => item.id === editItem.id ? { ...item, ...form, term, meaningZh:form.meaningZh.trim() } : item) }));
-      setToast('Your word has been updated.');
+      setToast('词条已更新。');
     } else {
       const item: VocabularyItem = { ...form, term, meaningZh:form.meaningZh.trim(), id:`custom-${Date.now()}`, isCustom:true };
-      setData(prev => ({ ...prev, vocabulary:[...prev.vocabulary, item] })); setToast('Added to your word bank.');
+      setData(prev => ({ ...prev, vocabulary:[...prev.vocabulary, item] })); setToast('已添加到我的词库。');
     }
     setEditItem(null); setModalOpen(false);
   }
@@ -258,16 +258,16 @@ function StudyApp() {
       });
     });
     if (!newItems.length) {
-      setToast('No new words were added. Check that selected items have a meaning and are not duplicates.');
+      setToast('没有添加新词条。请确认已选词条填写了释义，且没有重复。');
       return;
     }
     setData(prev => ({ ...prev, vocabulary: [...prev.vocabulary, ...newItems] }));
-    setToast(`${newItems.length} ${newItems.length === 1 ? 'item' : 'items'} added to your word bank.`);
+    setToast(`已将 ${newItems.length} 个新词条添加到我的词库。`);
   }
   function deleteVocabulary(item: VocabularyItem) {
-    if (!window.confirm(`Delete “${item.term}” from your word bank?`)) return;
+    if (!window.confirm(`确定从词库中删除“${item.term}”吗？`)) return;
     setData(prev => ({ ...prev, vocabulary:prev.vocabulary.filter(v => v.id !== item.id), mistakes:prev.mistakes.filter(m => m.itemId !== item.id) }));
-    setToast('Word removed from your bank.');
+    setToast('已从词库中删除。');
   }
   function startExam() {
     const pool = [...exerciseBank].sort(() => Math.random() - .5).slice(0, 10);
@@ -280,7 +280,7 @@ function StudyApp() {
     const elapsed = 600 - examSeconds;
     const result = { date:new Date().toISOString(), score, total:examQuestions.length, seconds:elapsed };
     setExamResult(result);
-    setExamReview(examQuestions.map((q,i) => ({ prompt:q.prompt, selected:examAnswers[i] || 'No answer', answer:q.answer, explanation:q.explanation })));
+    setExamReview(examQuestions.map((q,i) => ({ prompt:q.prompt, selected:examAnswers[i] || '未作答', answer:q.answer, explanation:q.explanation })));
     setData(prev => {
       let mistakes = [...prev.mistakes];
       examQuestions.forEach((question, index) => {
@@ -313,22 +313,22 @@ function StudyApp() {
     if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
     if (location === '/stats') return <StatsPage data={data} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
-    return <EmptyState title="This page wandered off" text="The page you are looking for is not in your study notebook." href="/" action="Back to today" />;
+    return <EmptyState title="页面暂时走丢了" text="你访问的页面不在学习空间中。" href="/" action="返回首页" />;
   })();
 
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar">
-        <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">Little by little</span><span className="brand-caption">English, every day</span></span></Link>
-        <div className="nav-label">Your study space</div>
+        <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">一点一点学英语</span><span className="brand-caption">每天进步一点点</span></span></Link>
+        <div className="nav-label">学习空间</div>
         <nav className="nav-list" aria-label="Main navigation">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{meta.label}</span></Link>; })}</nav>
-        <div className="sidebar-foot"><strong>Small steps count.</strong> A few thoughtful minutes today can make exam day feel familiar.</div>
+        <div className="sidebar-foot"><strong>每天进步一点点。</strong> 今天认真学习几分钟，让考试时更加从容。</div>
       </aside>
       <div className="main-area">
-        <header className="topbar"><span className="topbar-kicker">YOUR DAILY STUDY COMPANION</span><span className="topbar-date">{new Intl.DateTimeFormat('en', { weekday:'short', month:'short', day:'numeric' }).format(new Date())}</span></header>
+        <header className="topbar"><span className="topbar-kicker">你的每日英语学习伙伴</span><span className="topbar-date">{new Intl.DateTimeFormat('zh-CN', { weekday:'short', month:'long', day:'numeric' }).format(new Date())}</span></header>
         <main className="page-wrap fade-in" key={location}>{pageContent}</main>
       </div>
-      <nav className="mobile-nav" aria-label="Mobile navigation">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link key={href} href={href} className={location === href ? 'active' : ''} data-testid={`mobile-nav-${href.slice(1) || 'today'}`}><Icon /><span>{href === '/' ? 'Today' : href === '/study' ? 'Study' : href === '/practice' ? 'Practice' : href === '/mistakes' ? 'Review' : href === '/mock-exam' ? 'Exam' : href === '/vocabulary' ? 'Words' : 'Stats'}</span></Link>; })}</nav>
+      <nav className="mobile-nav" aria-label="手机导航">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link key={href} href={href} className={location === href ? 'active' : ''} data-testid={`mobile-nav-${href.slice(1) || 'today'}`}><Icon /><span>{href === '/' ? '首页' : href === '/study' ? '学习' : href === '/practice' ? '练习' : href === '/mistakes' ? '错题' : href === '/mock-exam' ? '考试' : href === '/vocabulary' ? '词库' : '统计'}</span></Link>; })}</nav>
       {toast && <div role="status" className="toast-message" data-testid="status-toast">{toast}</div>}
       {modalOpen ? <VocabularyModal editItem={editItem} form={form} setForm={setForm} close={() => { setEditItem(null); setModalOpen(false); }} save={saveVocabulary} /> : null}
     </div>
