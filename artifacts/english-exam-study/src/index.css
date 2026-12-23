@@ -954,3 +954,41 @@ html[data-theme="dark"] .backup-storage-note { color:#f0b36e !important; }
   .backup-actions { grid-column:1/-1; flex-direction:column; }
   .backup-actions .button { width:100%; }
 }
+
+
+/* Real vocabulary photography */
+.memory-photo-visual{
+  position:relative;isolation:isolate;width:100%;height:100%;min-height:150px;
+  overflow:hidden;border-radius:inherit;background:#eaf1f8;border:1px solid #dce7f2;
+  box-shadow:0 12px 30px rgba(34,75,118,.10);
+}
+.memory-photo-visual>img{
+  display:block;width:100%;height:100%;min-height:inherit;object-fit:cover;
+  transition:transform .45s ease; background:linear-gradient(135deg,#eaf3ff,#dce9f7);
+}
+.memory-photo-visual:hover>img{transform:scale(1.035)}
+.memory-photo-caption{
+  position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:10px;padding:30px 14px 12px;color:#fff;
+  background:linear-gradient(180deg,transparent,rgba(9,27,48,.78));
+}
+.memory-photo-caption>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.memory-photo-caption strong{font-size:15px;font-weight:800;letter-spacing:.01em}
+.memory-photo-caption small{font-size:10px;opacity:.86}
+.memory-photo-caption a{flex:none;color:#fff;font-size:10px;font-weight:700;text-decoration:none;
+  padding:6px 9px;border:1px solid #ffffff70;border-radius:999px;background:#ffffff20}
+.memory-photo-caption a:hover{background:#ffffff35}
+.memory-photo-visual.is-compact{min-height:88px;border-radius:13px}
+.memory-photo-visual.is-compact .memory-photo-caption{padding:20px 7px 7px;gap:4px}
+.memory-photo-visual.is-compact .memory-photo-caption strong{font-size:11px}
+.memory-photo-visual.is-compact .memory-photo-caption small{font-size:8px}
+.memory-photo-visual.is-compact .memory-photo-caption a{font-size:8px;padding:4px 6px}
+.study-illustration .memory-photo-visual{width:100%;height:100%;min-height:0;border:0;border-radius:inherit}
+.study-illustration .memory-photo-visual>img{min-height:0}
+.visual-answer-option .memory-photo-visual{height:104px;min-height:104px;flex:none}
+.visual-answer-option .memory-photo-visual>img{height:104px;min-height:104px}
+html[data-theme="dark"] .memory-photo-visual{border-color:#3a5270}
+@media(max-width:600px){
+  .memory-photo-visual.is-compact{min-height:90px}
+  .visual-answer-option .memory-photo-visual,.visual-answer-option .memory-photo-visual>img{height:90px;min-height:90px}
+}
