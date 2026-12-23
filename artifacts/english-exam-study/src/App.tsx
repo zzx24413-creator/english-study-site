@@ -379,7 +379,7 @@ function StudyApp() {
         <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">{copy.brand}</span><span className="brand-caption">{copy.tagline}</span></span></Link>
         <div className="nav-label">{copy.space}</div>
         <nav className="nav-list" aria-label={copy.navLabel}>{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{({ '/':copy.today, '/study':copy.study, '/practice':copy.practice, '/mistakes':copy.mistakes, '/mock-exam':copy.exam, '/stats':copy.stats, '/vocabulary':copy.vocabulary, '/cet-vocabulary':copy.cet, '/settings':copy.settings } as Record<string,string>)[href]}</span></Link>; })}</nav>
-        <Link href="/settings" className={`nav-link sidebar-settings-link ${location==='/settings'?'active':''}`} aria-current={location==='/settings'?'page':undefined}><Settings/><span>{copy.settings}</span></Link><div className="sidebar-foot"><strong>{copy.footerTitle}</strong>{copy.footerText}</div>
+        <div className="sidebar-foot"><strong>{copy.footerTitle}</strong>{copy.footerText}</div>
       </aside>
       <div className="main-area">
         <header className="topbar"><span className="topbar-kicker">{copy.top}</span><div className="topbar-actions"><span className="topbar-date">{new Intl.DateTimeFormat(language, { weekday:'short', month:'long', day:'numeric' }).format(new Date())}</span></div></header>
