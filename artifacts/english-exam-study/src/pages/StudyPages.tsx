@@ -747,6 +747,10 @@ const uiText: Record<string, { en: string; ja: string }> = {
   "还没有词条": {
     "en": "No entries yet",
     "ja": "項目はまだありません"
+  },
+  "个待复习词条": {
+    "en": "entries due for review",
+    "ja": "復習が必要な項目"
   }
 };
 const tr = (value: string): string => { const language=uiLanguage(); return language==='zh-CN' ? value : (uiText[value]?.[language] || value); };
