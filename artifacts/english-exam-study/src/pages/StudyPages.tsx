@@ -9,7 +9,9 @@ export type StudyLog = { date:string; reviewed:number; correct:number; seconds:n
 export type ExamResult = { date:string; score:number; total:number; seconds:number };
 export type SavedData = { vocabulary:VocabularyItem[]; mistakes:MistakeRecord[]; logs:StudyLog[]; exams:ExamResult[] };
 export type Exercise = { section:string; prompt:string; answer:string; options:string[]; explanation:string };
-export type UserAnswer = { prompt:string; selected:string; answer:string; explanation:string };\n\ntype UiLanguage = 'zh-CN' | 'en' | 'ja';
+export type UserAnswer = { prompt:string; selected:string; answer:string; explanation:string };
+
+type UiLanguage = 'zh-CN' | 'en' | 'ja';
 const uiLanguage = (): UiLanguage => { try { const value = localStorage.getItem('english-study-language'); return value === 'en' || value === 'ja' ? value : 'zh-CN'; } catch { return 'zh-CN'; } };
 const uiText: Record<string, { en: string; ja: string }> = {
   "每天进步一点点": {
