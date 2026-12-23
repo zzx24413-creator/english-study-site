@@ -819,7 +819,9 @@ export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advanc
   const progress=total?Math.round((index+1)/total*100):0;
   const symbol=memorySymbol(card);
   const pool=vocabulary.filter(item=>item.id!==card.id);
-  const shuffled=[...pool].sort((a,b)=>a.term.localeCompare(b.term)).slice(0,3);
+  const shuffled=mode==='image-choice'
+    ? [...pool].sort((a,b)=>a.term.localeCompare(b.term)).slice(0,3)
+    : [...pool].filter(item=>memorySymbol(item)!==symbol).sort((a,b)=>memorySymbol(a).localeCompare(memorySymbol(b))).filter((item,i,all)=>all.findIndex(other=>memorySymbol(other)===memorySymbol(item))===i).slice(0,3);
   const options=mode==='image-choice'
     ? [card,...shuffled].sort((a,b)=>a.term.localeCompare(b.term))
     : [card,...shuffled].sort((a,b)=>memorySymbol(a).localeCompare(memorySymbol(b)));
@@ -833,9 +835,26 @@ export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advanc
   const saveImage=(file?:File)=>{
     if(!file)return;
     if(!file.type.startsWith('image/')){notify('请选择图片文件。');return;}
-    if(file.size>3*1024*1024){notify('图片请控制在 3 MB 以内。');return;}
+    if(file.size>5*1024*1024){notify('图片请控制在 5 MB 以内。');return;}
     const reader=new FileReader();
-    reader.onload=()=>{if(typeof reader.result==='string'){onSaveImage(card.id,reader.result);notify('单词记忆图片已保存到本机。');}};
+    reader.onload=()=>{
+      if(typeof reader.result!=='string')return;
+      const image=new Image();
+      image.onload=()=>{
+        const scale=Math.min(1,900/Math.max(image.width,image.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));
+        canvas.height=Math.max(1,Math.round(image.height*scale));
+        const context=canvas.getContext('2d');
+        if(!context){notify('图片处理失败，请重试。');return;}
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        const compressed=canvas.toDataURL('image/jpeg',0.78);
+        onSaveImage(card.id,compressed);
+        notify('单词记忆图片已压缩并保存到本机。');
+      };
+      image.onerror=()=>notify('图片无法读取，请更换一张图片。');
+      image.src=reader.result;
+    };
     reader.onerror=()=>notify('图片读取失败，请重试。');
     reader.readAsDataURL(file);
   };
