@@ -4,6 +4,7 @@ import { BarChart3, BookOpen, Bookmark, Download, GraduationCap, Home, ListCheck
 import type { PhotoVocabularyDraft } from '@/components/PhotoVocabularyImport';
 import cetData from '@/data/cet-vocabulary.json';
 import { blobToDataUrl, dataUrlToBlob, getMemoryImage, putMemoryImage, removeMemoryImage } from '@/lib/image-storage';
+import { isSavedDataShape, parseBackupPayload } from '@/lib/data-validation';
 import {
   EmptyState, ExamPage, HomePage, MistakesPage, PracticePage, StatsPage, StudyPage,
   VocabularyModal, VocabularyPage, CETVocabularyPage,
@@ -84,30 +85,6 @@ const exerciseBank: Exercise[] = [
 
 const storageKey = 'daily-english-study-v1';
 const todayKey = (date = new Date()) => { const y=date.getFullYear(); const m=String(date.getMonth()+1).padStart(2,'0'); const d=String(date.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; };
-const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
-const isVocabularyRecord = (item: unknown): item is VocabularyItem => isRecord(item)
-  && typeof item.id === 'string' && item.id.length > 0
-  && typeof item.term === 'string' && typeof item.meaningZh === 'string'
-  && typeof item.partOfSpeech === 'string' && typeof item.example === 'string'
-  && typeof item.exampleZh === 'string' && typeof item.isCustom === 'boolean'
-  && (item.category === 'word' || item.category === 'phrase')
-  && (item.memoryImage === undefined || typeof item.memoryImage === 'string');
-const isMistakeRecord = (item: unknown): item is MistakeRecord => isRecord(item)
-  && typeof item.itemId === 'string' && Number.isFinite(item.wrongCount)
-  && Number.isFinite(item.correctStreak) && Number.isFinite(item.priority)
-  && typeof item.nextReviewAt === 'string' && typeof item.lastWrongAt === 'string';
-const isStudyLog = (item: unknown): item is StudyLog => isRecord(item)
-  && typeof item.date === 'string' && Number.isFinite(item.reviewed)
-  && Number.isFinite(item.correct) && Number.isFinite(item.seconds);
-const isExamResult = (item: unknown): item is ExamResult => isRecord(item)
-  && typeof item.date === 'string' && Number.isFinite(item.score)
-  && Number.isFinite(item.total) && Number.isFinite(item.seconds);
-const isSavedDataShape = (value: unknown): value is SavedData => isRecord(value)
-  && Array.isArray(value.vocabulary) && value.vocabulary.every(isVocabularyRecord)
-  && Array.isArray(value.mistakes) && value.mistakes.every(isMistakeRecord)
-  && Array.isArray(value.logs) && value.logs.every(isStudyLog)
-  && Array.isArray(value.exams) && value.exams.every(isExamResult)
-  && (value.deletedSeedIds === undefined || (Array.isArray(value.deletedSeedIds) && value.deletedSeedIds.every(id => typeof id === 'string')));
 const readSaved = (): SavedData => {
   try {
     const raw = localStorage.getItem(storageKey);
@@ -135,22 +112,16 @@ const canPersistSavedData = (): boolean => {
 };
 const backupVersion = 1;
 const parseBackup = (input: unknown): SavedData => {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('备份文件格式不正确');
-  const wrapper = input as { app?: unknown; version?: unknown; data?: unknown };
-  if (wrapper.app !== 'english-study-site' || wrapper.version !== backupVersion || !wrapper.data || typeof wrapper.data !== 'object' || Array.isArray(wrapper.data)) throw new Error('备份文件版本不受支持');
-  const raw = wrapper.data;
-  if (!isSavedDataShape(raw)) throw new Error('备份数据结构不完整或已损坏，已取消导入');
+  const raw = parseBackupPayload(input);
   const deletedSeedIds = raw.deletedSeedIds ?? [];
-  const ids = raw.vocabulary.map(item => item.id);
-  if (new Set(ids).size !== ids.length) throw new Error('备份中存在重复词条编号，已取消导入');
-  for (const item of raw.vocabulary) {
-    if (item.memoryImage && item.memoryImage.startsWith('data:')) {
-      if (!/^data:image\/(png|jpeg|webp|gif|avif);base64,/i.test(item.memoryImage)) throw new Error('备份中包含不支持的图片格式，已取消导入');
-      if (item.memoryImage.length > 18_000_000) throw new Error('备份图片过大，请先缩小图片后重新备份');
-    }
-  }
-  const savedById = new Map(raw.vocabulary.map(item => [item.id, item]));
-  return { vocabulary: [...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item), ...raw.vocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id))], mistakes:raw.mistakes, logs:raw.logs, exams:raw.exams, deletedSeedIds };
+  const savedById = new Map(raw.vocabulary.map(item => [item.id, item as VocabularyItem]));
+  return {
+    vocabulary: [...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item), ...raw.vocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id)) as VocabularyItem[]],
+    mistakes:raw.mistakes as MistakeRecord[],
+    logs:raw.logs as StudyLog[],
+    exams:raw.exams as ExamResult[],
+    deletedSeedIds,
+  };
 };
 const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
   '/': { label:'今日', icon:Home }, '/study': { label:'单词学习', icon:BookOpen },
