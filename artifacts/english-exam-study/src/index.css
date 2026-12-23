@@ -751,3 +751,29 @@ html[data-theme="dark"] .mobile-nav a.active{color:#8dbdff!important}
  .theme-option{min-height:58px}
  .pronunciation-button:not(.compact){min-height:42px}
 }
+
+
+.exam-workspace{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;margin-top:22px}
+.exam-question-nav{padding:16px;border:1px solid var(--line,#e5ebf2);border-radius:16px;background:var(--surface-soft,#f7faff);align-self:start}
+.exam-question-nav>strong{display:block;font-size:13px;margin-bottom:13px;color:var(--ink,#29435f)}
+.exam-question-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.exam-question-number{aspect-ratio:1;border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#65758a;font-size:12px;font-weight:700}
+.exam-question-number.answered{background:#e5f1ff;border-color:#a9c9ec;color:#2866a3}
+.exam-question-number.current{outline:2px solid #4388ce;outline-offset:2px}
+.exam-question-legend{display:grid;gap:7px;margin-top:13px;color:#718198;font-size:11px}
+.exam-question-legend span{display:flex;align-items:center;gap:7px}
+.exam-question-legend i{width:8px;height:8px;border-radius:50%;background:#a9c9ec}
+.exam-question-legend .current-dot{background:#4388ce}
+.exam-current-question{min-width:0}
+.exam-current-question .question-prompt{margin:10px 0 22px}
+.exam-current-question .option-list{grid-template-columns:1fr}
+.exam-current-question .option{min-height:52px}
+.exam-page-actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.exam-submit-row{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line,#e5ebf2);padding-top:18px;margin-top:22px}
+.cet-format-panel{grid-column:1/-1}
+.cet-format-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.cet-format-grid>div{padding:14px;border:1px solid #e2eaf3;border-radius:13px;background:#f7faff}
+.cet-format-grid strong,.cet-format-grid span{display:block}
+.cet-format-grid strong{color:#315f91;font-size:14px;margin-bottom:5px}
+.cet-format-grid span{color:#718198;font-size:11px;line-height:1.5}
+@media(max-width:700px){.exam-workspace{grid-template-columns:1fr}.exam-question-nav{order:2}.exam-question-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.exam-submit-row{align-items:stretch;flex-direction:column}.exam-submit-row .button{width:100%}.cet-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
