@@ -5,6 +5,7 @@ export type MemoryVisualItem = {
   meaningZh: string;
   imageCategory?: string;
   category?: 'word' | 'phrase';
+  memoryImage?: string;
 };
 
 type Visual = { emoji: string; label: string; scene: string };
@@ -103,7 +104,7 @@ const fallbackVisuals: Visual[] = [
 ];
 
 
-type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration'; senseLabel?: string };
+type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration' | 'user'; senseLabel?: string };
 
 // 首批真实照片：仅收录已核验为 CC0 的 Wikimedia Commons 图片。
 // 没有匹配照片的词条继续使用下方语义插画，不会拿一张照片冒充多个词。
@@ -318,6 +319,9 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   const visual = getMemoryVisual(item);
   const term = item.term.trim().toLowerCase();
   const curatedPhoto = getMemoryPhoto(item);
+  const uploadedPhoto: MemoryPhoto | undefined = item.memoryImage ? { url: item.memoryImage, sourceUrl: '', author: '', license: '本地图片', alt: `${item.term} 的专属记忆图片`, kind: 'user' } : undefined;
+  const [failedUserImageUrl, setFailedUserImageUrl] = useState<string | undefined>();
+  const activeUploadedPhoto = uploadedPhoto && uploadedPhoto.url !== failedUserImageUrl ? uploadedPhoto : undefined;
   const atlasIllustration = wordAtlasIllustrations[term];
   const matchingAtlasIllustration = atlasIllustration && matchesIllustrationSense(item.meaningZh, atlasIllustration.senseLabel) ? atlasIllustration : undefined;
   const curatedAsset = curatedPhoto || matchingAtlasIllustration;
@@ -330,9 +334,9 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
     let active = true;
     setPhotoFailed(false);
     setCommonsPhoto(undefined);
-    const hasWorkingCuratedAsset = Boolean(curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed));
+    const hasWorkingCuratedAsset = Boolean(activeUploadedPhoto || curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed));
     setLookupFinished(hasWorkingCuratedAsset);
-    if (!curatedPhoto && (!matchingAtlasIllustration || atlasPhotoFailed) && term) {
+    if (!activeUploadedPhoto && !curatedPhoto && (!matchingAtlasIllustration || atlasPhotoFailed) && term) {
       findCommonsPhoto(term).then((result) => {
         if (active) {
           setCommonsPhoto(result);
@@ -341,17 +345,17 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
       });
     }
     return () => { active = false; };
-  }, [term, item.meaningZh, curatedPhoto?.url, matchingAtlasIllustration?.url, atlasPhotoFailed]);
+  }, [term, item.meaningZh, activeUploadedPhoto?.url, curatedPhoto?.url, matchingAtlasIllustration?.url, atlasPhotoFailed]);
 
-  const photo = curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed ? matchingAtlasIllustration : commonsPhoto);
+  const photo = activeUploadedPhoto || curatedPhoto || (matchingAtlasIllustration && !atlasPhotoFailed ? matchingAtlasIllustration : commonsPhoto);
 
   if (photo && !photoFailed) {
     return (
-      <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}${photo.kind === 'illustration' ? '记忆插画' : '真实图片'}`}>
-        <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => { if (photo.kind === 'illustration') setFailedAtlasUrl(photo.url); else setPhotoFailed(true); }} />
+      <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}${photo.kind === 'illustration' ? '记忆插画' : photo.kind === 'user' ? '专属图片' : '真实图片'}`}>
+        <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => { if (photo.kind === 'illustration') setFailedAtlasUrl(photo.url); else if (photo.kind === 'user') setFailedUserImageUrl(photo.url); else setPhotoFailed(true); }} />
         <div className="memory-photo-caption">
-          <span><strong>{item.term}</strong><small>{photo.kind === 'illustration' ? <>词光记忆插画 · 对应词义：{photo.senseLabel} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Word Atlas contributors</> : <>真实照片 · {photo.license} · {photo.author}</>}</small></span>
-          <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>
+          <span><strong>{item.term}</strong><small>{photo.kind === 'user' ? '我的专属图片 · 本地保存' : photo.kind === 'illustration' ? <>词光记忆插画 · 对应词义：{photo.senseLabel} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Word Atlas contributors</> : <>真实照片 · {photo.license} · {photo.author}</>}</small></span>
+          {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>}
         </div>
       </div>
     );

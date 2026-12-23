@@ -39,3 +39,11 @@ test('Word Atlas attribution and fixed asset/source URL patterns remain present'
   assert.ok(visualSource.includes("author: 'Word Atlas contributors'"));
   assert.ok(visualSource.includes("license: 'CC BY 4.0'"));
 });
+
+test('user-uploaded images are supported by the shared visual component and take priority', () => {
+  assert.match(visualSource, /memoryImage\?: string/);
+  assert.match(visualSource, /activeUploadedPhoto \|\| curatedPhoto \|\|/);
+  assert.match(visualSource, /kind === 'user'/);
+  assert.match(visualSource, /setFailedUserImageUrl\(photo\.url\)/);
+  assert.match(visualSource, /我的专属图片 · 本地保存/);
+});
