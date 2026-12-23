@@ -64,18 +64,18 @@ const seedVocabulary: VocabularyItem[] = [
   ...phraseRows.map(([term, meaningZh, example, exampleZh]) => ({ id: `seed-${term}`, term, meaningZh, partOfSpeech: 'phrase', example, exampleZh, isCustom: false, category: 'phrase' as const })),
 ];
 const exerciseBank: Exercise[] = [
-  { section:'单词应用', prompt:'The volunteers collected a small ___ from each family to support the local shelter.', answer:'donation', options:['donation','curler','embarrassment','efficiency'], explanation:'A donation is money or something given to help a person or organization. “Collected … from each family” points to a contribution.' },
-  { section:'单词应用', prompt:'After the long hike, my legs felt ___ and I needed to sit down.', answer:'sore', options:['historical','sore','ridiculous','clumsy'], explanation:'Sore means painful, especially after exercise. The sentence describes tired, aching legs.' },
-  { section:'单词应用', prompt:'The town added more recycling bins to ___ the amount of rubbish sent to the dump.', answer:'curb', options:['await','curl','curb','polish'], explanation:'To curb something is to control or reduce it. More recycling bins help reduce rubbish.' },
-  { section:'单词应用', prompt:'The children used paper, scissors, and glue to make a small ___ for the school fair.', answer:'craft', options:['strain','craft','token','band'], explanation:'A craft is an object made by hand, often as an activity.' },
-  { section:'短语应用', prompt:'Please take one worksheet ___; there are enough for everyone.', answer:'at a time', options:['with open arms','at a time','free of/from','after all'], explanation:'“One … at a time” means one by one, not all together.' },
-  { section:'短语应用', prompt:'The new student was welcomed ___ by her classmates.', answer:'with open arms', options:['keep back','throw away','with open arms','reverse oneself'], explanation:'To welcome someone with open arms is to greet them warmly and happily.' },
-  { section:'短语应用', prompt:'I ___, and realized I had read the same paragraph three times.', answer:'caught myself rereading', options:['dealt with rereading','caught myself rereading','straightened up rereading','kept back rereading'], explanation:'“Catch oneself doing something” means suddenly notice that you are doing it. In this sentence, the natural past form is “caught myself rereading.”' },
-  { section:'选词填空', prompt:'The old building is an important ___ site, so visitors should help protect it.', answer:'historical', options:['clumsy','historical','emotional','sore'], explanation:'Historical describes something connected with history. A site can be historically important.' },
-  { section:'选词填空', prompt:'When the facts became clear, the manager had to ___ and change his decision.', answer:'reverse himself', options:['throw away','reverse himself','straighten up','keep back'], explanation:'To reverse oneself is to change or undo one’s earlier decision.' },
-  { section:'选词填空', prompt:'The team planned carefully to improve the ___ of its work.', answer:'efficiency', options:['efficiency','embarrassment','donation','plague'], explanation:'Efficiency means doing work well without wasting time or effort.' },
-  { section:'选词填空', prompt:'She tried to ___ the old paint from the wooden chair before repainting it.', answer:'strip', options:['await','strip','toss','bug'], explanation:'As a verb, strip means to remove a covering or layer.' },
-  { section:'单词应用', prompt:'Please ___ the empty wrapper in the bin instead of leaving it on the table.', answer:'toss', options:['toss','curl','await','clip'], explanation:'Toss means to throw something lightly. Here it means putting the wrapper in the bin.' },
+  { section:'Words in Use', prompt:'The volunteers collected a small ___ from each family to support the local shelter.', answer:'donation', options:['donation','curler','embarrassment','efficiency'], explanation:'A donation is money or something given to help a person or organization. “Collected … from each family” points to a contribution.' },
+  { section:'Words in Use', prompt:'After the long hike, my legs felt ___ and I needed to sit down.', answer:'sore', options:['historical','sore','ridiculous','clumsy'], explanation:'Sore means painful, especially after exercise. The sentence describes tired, aching legs.' },
+  { section:'Words in Use', prompt:'The town added more recycling bins to ___ the amount of rubbish sent to the dump.', answer:'curb', options:['await','curl','curb','polish'], explanation:'To curb something is to control or reduce it. More recycling bins help reduce rubbish.' },
+  { section:'Words in Use', prompt:'The children used paper, scissors, and glue to make a small ___ for the school fair.', answer:'craft', options:['strain','craft','token','band'], explanation:'A craft is an object made by hand, often as an activity.' },
+  { section:'Expressions in Use', prompt:'Please take one worksheet ___; there are enough for everyone.', answer:'at a time', options:['with open arms','at a time','free of/from','after all'], explanation:'“One … at a time” means one by one, not all together.' },
+  { section:'Expressions in Use', prompt:'The new student was welcomed ___ by her classmates.', answer:'with open arms', options:['keep back','throw away','with open arms','reverse oneself'], explanation:'To welcome someone with open arms is to greet them warmly and happily.' },
+  { section:'Expressions in Use', prompt:'I ___, and realized I had read the same paragraph three times.', answer:'caught myself rereading', options:['dealt with rereading','caught myself rereading','straightened up rereading','kept back rereading'], explanation:'“Catch oneself doing something” means suddenly notice that you are doing it. In this sentence, the natural past form is “caught myself rereading.”' },
+  { section:'Banked Cloze', prompt:'The old building is an important ___ site, so visitors should help protect it.', answer:'historical', options:['clumsy','historical','emotional','sore'], explanation:'Historical describes something connected with history. A site can be historically important.' },
+  { section:'Banked Cloze', prompt:'When the facts became clear, the manager had to ___ and change his decision.', answer:'reverse himself', options:['throw away','reverse himself','straighten up','keep back'], explanation:'To reverse oneself is to change or undo one’s earlier decision.' },
+  { section:'Banked Cloze', prompt:'The team planned carefully to improve the ___ of its work.', answer:'efficiency', options:['efficiency','embarrassment','donation','plague'], explanation:'Efficiency means doing work well without wasting time or effort.' },
+  { section:'Banked Cloze', prompt:'She tried to ___ the old paint from the wooden chair before repainting it.', answer:'strip', options:['await','strip','toss','bug'], explanation:'As a verb, strip means to remove a covering or layer.' },
+  { section:'Words in Use', prompt:'Please ___ the empty wrapper in the bin instead of leaving it on the table.', answer:'toss', options:['toss','curl','await','clip'], explanation:'Toss means to throw something lightly. Here it means putting the wrapper in the bin.' },
 ];
 
 const storageKey = 'daily-english-study-v1';
@@ -121,7 +121,7 @@ function StudyApp() {
   const [filter, setFilter] = useState('all');
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [practiceSection, setPracticeSection] = useState('单词应用');
+  const [practiceSection, setPracticeSection] = useState('Words in Use');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
   const [editItem, setEditItem] = useState<VocabularyItem | null>(null);
@@ -157,7 +157,7 @@ function StudyApp() {
       .filter(other => other.id !== item.id && other.meaningZh.trim() && other.meaningZh.trim() !== item.meaningZh.trim())
       .map(other => other.meaningZh.trim()))].slice(0, 3);
     return {
-      section: item.category === 'phrase' ? '短语应用' : '单词应用',
+      section: item.category === 'phrase' ? 'Expressions in Use' : 'Words in Use',
       prompt: `What does “${item.term}” mean?`,
       answer: item.meaningZh.trim(),
       options: [item.meaningZh.trim(), ...distractors],
