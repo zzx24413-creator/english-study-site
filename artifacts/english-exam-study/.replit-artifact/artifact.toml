@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "英语期末冲刺"
+description = "A mobile-first Chinese-English final-exam study app with vocabulary practice, textbook exercises, spaced review, timed mock exams, learning statistics, and locally saved custom words and progress."
+version = "1.0.0"
+id = "artifacts/english-exam-study"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19134
+
+[services.development]
+run = "pnpm --filter @workspace/english-exam-study run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/english-exam-study", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/english-exam-study/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19134"
+BASE_PATH = "/"
