@@ -14,47 +14,47 @@ const uiLanguage = (): UiLanguage => { try { const value = localStorage.getItem(
 const uiText: Record<string, { en: string; ja: string }> = {
   "每天进步一点点": {
     "en": "Small steps every day",
-    "ja": "Small steps every day"
+    "ja": "毎日少しずつ前進"
   },
   "从今天开始，稳稳提升考试信心。": {
     "en": "Build your confidence, one day at a time.",
-    "ja": "Build your confidence, one day at a time."
+    "ja": "毎日少しずつ、試験への自信をつけましょう。"
   },
   "每天记住一个实用单词，积累一点小小的进步。": {
     "en": "Learn a useful word each day and let small gains add up.",
-    "ja": "Learn a useful word each day and let small gains add up."
+    "ja": "毎日使える単語を一つ覚えて、小さな成長を積み重ねましょう。"
   },
   "开始今天的学习": {
     "en": "Start today's study",
-    "ja": "Start today's study"
+    "ja": "今日の学習を始める"
   },
   "词汇": {
     "en": "Vocabulary",
-    "ja": "Vocabulary"
+    "ja": "単語帳"
   },
   "记忆": {
     "en": "Memory",
-    "ja": "Memory"
+    "ja": "記憶"
   },
   "你的学习节奏": {
     "en": "YOUR LEARNING RHYTHM",
-    "ja": "YOUR LEARNING RHYTHM"
+    "ja": "学習のリズム"
   },
   "每天花几分钟，坚持就有收获": {
     "en": "A few minutes a day make a difference",
-    "ja": "A few minutes a day make a difference"
+    "ja": "毎日数分の積み重ねが力になります"
   },
   "查看学习统计": {
     "en": "View statistics",
-    "ja": "View statistics"
+    "ja": "学習統計を見る"
   },
   "不必追求完美连续打卡，随时回来继续学习就好。": {
     "en": "No need for a perfect streak. Just come back whenever you're ready.",
-    "ja": "No need for a perfect streak. Just come back whenever you're ready."
+    "ja": "毎日続けられなくても大丈夫。いつでも戻ってきてください。"
   },
   "今日学习目标": {
     "en": "Today's goal",
-    "ja": "Today's goal"
+    "ja": "今日の目標"
   },
   "“千里之行，始于足下。”": {
     "en": "“A journey of a thousand miles begins with a single step.”",
@@ -66,19 +66,19 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "从这里继续": {
     "en": "KEEP GOING",
-    "ja": "KEEP GOING"
+    "ja": "この調子で続けよう"
   },
   "接下来可以做什么": {
     "en": "What would you like to do next?",
-    "ja": "What would you like to do next?"
+    "ja": "次は何をしますか？"
   },
   "学习进度": {
     "en": "Study progress",
-    "ja": "Study progress"
+    "ja": "学習の進捗"
   },
   "想一想：这个单词是什么意思？": {
     "en": "Think: what does this word mean?",
-    "ja": "Think: what does this word mean?"
+    "ja": "この単語の意味を考えてみましょう。"
   },
   "✦ 每天进步一点点": {
     "en": "✦ A little progress every day",
@@ -86,71 +86,71 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "上一个": {
     "en": "Previous",
-    "ja": "Previous"
+    "ja": "前へ"
   },
   "随机抽一个": {
     "en": "Random",
-    "ja": "Random"
+    "ja": "ランダム"
   },
   "下一个": {
     "en": "Next",
-    "ja": "Next"
+    "ja": "次へ"
   },
   "听发音": {
     "en": "Listen",
-    "ja": "Listen"
+    "ja": "発音を聞く"
   },
   "也可以点击卡片翻转查看释义": {
     "en": "Tap the card to reveal its meaning",
-    "ja": "Tap the card to reveal its meaning"
+    "ja": "カードをタップして意味を確認"
   },
   "记忆自测": {
     "en": "QUICK SELF-CHECK",
-    "ja": "QUICK SELF-CHECK"
+    "ja": "記憶チェック"
   },
   "这次记住了吗？": {
     "en": "Did you remember it?",
-    "ja": "Did you remember it?"
+    "ja": "覚えましたか？"
   },
   "如实选择，系统会帮你安排复习。": {
     "en": "Be honest — your review plan will adapt to your answer.",
-    "ja": "Be honest — your review plan will adapt to your answer."
+    "ja": "正直に選んでください。復習計画に反映します。"
   },
   "记住了": {
     "en": "Got it",
-    "ja": "Got it"
+    "ja": "覚えた"
   },
   "还不熟悉": {
     "en": "Need practice",
-    "ja": "Need practice"
+    "ja": "もう少し練習"
   },
   "单词应用": {
     "en": "Word use",
-    "ja": "Word use"
+    "ja": "単語の使い方"
   },
   "短语应用": {
     "en": "Phrase use",
-    "ja": "Phrase use"
+    "ja": "フレーズの使い方"
   },
   "选词填空": {
     "en": "Banked cloze",
-    "ja": "Banked cloze"
+    "ja": "語句補充"
   },
   "提交试卷": {
     "en": "Submit exam",
-    "ja": "Submit exam"
+    "ja": "試験を提出"
   },
   "待复习错题": {
     "en": "Mistakes to review",
-    "ja": "Mistakes to review"
+    "ja": "復習する間違い"
   },
   "优先复习最需要巩固的词条": {
     "en": "Prioritize the words that need more practice",
-    "ja": "Prioritize the words that need more practice"
+    "ja": "復習が必要な単語を優先しましょう"
   },
   "再练一次": {
     "en": "Try again",
-    "ja": "Try again"
+    "ja": "もう一度"
   },
   "答错的词条会在几小时后、一天后和几天后再次出现。连续答对三次后，将从错题本中移除。": {
     "en": "Mistakes return for review after a few hours, then a day, then a few days. Three correct answers in a row remove a word from this list.",
@@ -158,39 +158,39 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "考试进行中": {
     "en": "EXAM IN PROGRESS",
-    "ja": "EXAM IN PROGRESS"
+    "ja": "試験中"
   },
   "提交前可以随时修改答案。": {
     "en": "You can change your answers before submitting.",
-    "ja": "You can change your answers before submitting."
+    "ja": "提出前に回答を変更できます。"
   },
   "本次成绩": {
     "en": "Result",
-    "ja": "Result"
+    "ja": "今回の結果"
   },
   "成绩不错！你的努力正在积累。": {
     "en": "Great work! Your effort is adding up.",
-    "ja": "Great work! Your effort is adding up."
+    "ja": "よくできました！努力が実を結んでいます。"
   },
   "这次检测很有价值，看看解析，继续进步。": {
     "en": "This attempt is useful too. Review the explanations and keep improving.",
-    "ja": "This attempt is useful too. Review the explanations and keep improving."
+    "ja": "今回の結果も大切な一歩です。解説を確認して次に進みましょう。"
   },
   "再测一次": {
     "en": "Try again",
-    "ja": "Try again"
+    "ja": "もう一度"
   },
   "收起答案解析": {
     "en": "Hide answers",
-    "ja": "Hide answers"
+    "ja": "解説を閉じる"
   },
   "查看答案解析": {
     "en": "Review answers",
-    "ja": "Review answers"
+    "ja": "解答と解説を見る"
   },
   "练习，是安心试错的地方。": {
     "en": "Practice is a safe place to make mistakes.",
-    "ja": "Practice is a safe place to make mistakes."
+    "ja": "練習では安心して間違えることができます。"
   },
   "本次模拟考试包含词汇、短语和选词填空题，题目来自课本词库。成绩仅保存在当前设备。": {
     "en": "This mock exam includes vocabulary, phrases, and cloze questions from your study list. Results are saved on this device only.",
@@ -198,19 +198,19 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "开始模拟考试": {
     "en": "Start mock exam",
-    "ja": "Start mock exam"
+    "ja": "模擬試験を始める"
   },
   "先去热身练习": {
     "en": "Warm up with practice",
-    "ja": "Warm up with practice"
+    "ja": "練習でウォームアップ"
   },
   "开始前的小提示": {
     "en": "A QUICK TIP BEFORE YOU START",
-    "ja": "A QUICK TIP BEFORE YOU START"
+    "ja": "始める前のヒント"
   },
   "不必紧张，把它当作一次练习。": {
     "en": "No pressure. Treat this as practice.",
-    "ja": "No pressure. Treat this as practice."
+    "ja": "緊張せず、練習だと思って取り組みましょう。"
   },
   "倒计时结束后会自动交卷。完成后可以查看每道题的解析。": {
     "en": "Your answers are submitted when the timer ends. You can review each explanation afterward.",
@@ -218,35 +218,35 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "最近七天": {
     "en": "LAST 7 DAYS",
-    "ja": "LAST 7 DAYS"
+    "ja": "過去7日間"
   },
   "每日练习词数": {
     "en": "Words practiced each day",
-    "ja": "Words practiced each day"
+    "ja": "毎日の練習単語数"
   },
   "考试记录": {
     "en": "EXAM HISTORY",
-    "ja": "EXAM HISTORY"
+    "ja": "試験履歴"
   },
   "模拟考试历史": {
     "en": "Mock exam history",
-    "ja": "Mock exam history"
+    "ja": "模擬試験の履歴"
   },
   "你的第一次模拟考试还在等你": {
     "en": "Your first mock exam is waiting",
-    "ja": "Your first mock exam is waiting"
+    "ja": "初めての模擬試験に挑戦しましょう"
   },
   "准备好后，可以先做一组练习。": {
     "en": "Warm up with a practice set when you're ready.",
-    "ja": "Warm up with a practice set when you're ready."
+    "ja": "準備ができたら、まず練習問題に挑戦しましょう。"
   },
   "每日学习记录": {
     "en": "DAILY STUDY LOG",
-    "ja": "DAILY STUDY LOG"
+    "ja": "毎日の学習記録"
   },
   "每一次学习都值得记录": {
     "en": "Every study session counts",
-    "ja": "Every study session counts"
+    "ja": "すべての学習に意味があります"
   },
   "从今天开始，写下你的第一条学习记录": {
     "en": "Start your first study log today",
@@ -258,87 +258,87 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "拍照导入": {
     "en": "Import photo",
-    "ja": "Import photo"
+    "ja": "写真から取り込む"
   },
   "添加词条": {
     "en": "Add entry",
-    "ja": "Add entry"
+    "ja": "単語を追加"
   },
   "全部词条": {
     "en": "All entries",
-    "ja": "All entries"
+    "ja": "すべて"
   },
   "单词": {
     "en": "Words",
-    "ja": "Words"
+    "ja": "単語"
   },
   "常用短语": {
     "en": "Common phrase",
-    "ja": "Common phrase"
+    "ja": "よく使うフレーズ"
   },
   "我添加的": {
     "en": "Custom",
-    "ja": "Custom"
+    "ja": "自分で追加"
   },
   "英文单词或短语 *": {
     "en": "English word or phrase *",
-    "ja": "English word or phrase *"
+    "ja": "英単語またはフレーズ *"
   },
   "中文释义 *": {
     "en": "Meaning *",
-    "ja": "Meaning *"
+    "ja": "意味 *"
   },
   "词条类型": {
     "en": "Entry type",
-    "ja": "Entry type"
+    "ja": "項目の種類"
   },
   "短语": {
     "en": "Phrase",
-    "ja": "Phrase"
+    "ja": "フレーズ"
   },
   "词性": {
     "en": "Part of speech",
-    "ja": "Part of speech"
+    "ja": "品詞"
   },
   "英文例句": {
     "en": "Example sentence",
-    "ja": "Example sentence"
+    "ja": "例文"
   },
   "例句翻译": {
     "en": "Example translation",
-    "ja": "Example translation"
+    "ja": "例文の翻訳"
   },
   "取消": {
     "en": "Cancel",
-    "ja": "Cancel"
+    "ja": "キャンセル"
   },
   "保存修改": {
     "en": "Save changes",
-    "ja": "Save changes"
+    "ja": "変更を保存"
   },
   "添加到我的词库": {
     "en": "Add to my vocabulary",
-    "ja": "Add to my vocabulary"
+    "ja": "単語帳に追加"
   },
   "编辑词条": {
     "en": "Edit entry",
-    "ja": "Edit entry"
+    "ja": "項目を編集"
   },
   "关闭表单": {
     "en": "Close form",
-    "ja": "Close form"
+    "ja": "フォームを閉じる"
   },
   "搜索英文或中文": {
     "en": "Search English or Chinese",
-    "ja": "Search English or Chinese"
+    "ja": "英語または中国語で検索"
   },
   "搜索我的词库": {
     "en": "Search my vocabulary",
-    "ja": "Search my vocabulary"
+    "ja": "単語帳を検索"
   },
   "筛选词库": {
     "en": "Filter vocabulary",
-    "ja": "Filter vocabulary"
+    "ja": "単語帳を絞り込む"
   },
   "课本词库": {
     "en": "VOCABULARY",
@@ -398,15 +398,15 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "每日单词 · FLASHCARDS": {
     "en": "DAILY WORDS · FLASHCARDS",
-    "ja": "DAILY WORDS · FLASHCARDS"
+    "ja": "今日の単語 · フラッシュカード"
   },
   "今天也来记住几个单词吧": {
     "en": "Let's learn a few words today",
-    "ja": "Let's learn a few words today"
+    "ja": "今日も単語を覚えましょう"
   },
   "先看英文，试着回忆中文意思，再翻开卡片核对。": {
     "en": "Read the word, recall its meaning, then flip the card to check.",
-    "ja": "Read the word, recall its meaning, then flip the card to check."
+    "ja": "英単語を見て意味を思い出し、カードをめくって確認しましょう。"
   },
   "学习巩固": {
     "en": "Practice",
@@ -414,67 +414,67 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "练习巩固": {
     "en": "PRACTICE",
-    "ja": "PRACTICE"
+    "ja": "練習"
   },
   "把单词放进句子里": {
     "en": "Put words into context",
-    "ja": "Put words into context"
+    "ja": "単語を文脈の中で使う"
   },
   "结合语境理解词汇，让记忆更加牢固。": {
     "en": "Understand vocabulary in context to make it stick.",
-    "ja": "Understand vocabulary in context to make it stick."
+    "ja": "文脈と一緒に理解すると、記憶に残りやすくなります。"
   },
   "练习分类": {
     "en": "Practice categories",
-    "ja": "Practice categories"
+    "ja": "練習の種類"
   },
   "第": {
     "en": "Question",
-    "ja": "Question"
+    "ja": "問題"
   },
   "回答正确，做得好！": {
     "en": "Correct! Well done!",
-    "ja": "Correct! Well done!"
+    "ja": "正解です！よくできました！"
   },
   "差一点点，再记住这个知识点！": {
     "en": "Almost! Remember this point for next time.",
-    "ja": "Almost! Remember this point for next time."
+    "ja": "あと少し！次回のためにこのポイントを覚えておきましょう。"
   },
   "下一题": {
     "en": "Next question",
-    "ja": "Next question"
+    "ja": "次の問題"
   },
   "选择最符合句意的单词或短语。": {
     "en": "Choose the word or phrase that best fits the sentence.",
-    "ja": "Choose the word or phrase that best fits the sentence."
+    "ja": "文に最も合う単語またはフレーズを選んでください。"
   },
   "错题复习本": {
     "en": "Mistakes",
-    "ja": "Mistakes"
+    "ja": "間違いノート"
   },
   "越是容易忘记，越值得多看一眼": {
     "en": "The words you forget deserve another look",
-    "ja": "The words you forget deserve another look"
+    "ja": "忘れやすい単語こそ、もう一度確認しましょう"
   },
   "每一次重新练习，都会让单词变得更熟悉。": {
     "en": "Every review makes a word more familiar.",
-    "ja": "Every review makes a word more familiar."
+    "ja": "復習するたびに、単語が身近になります。"
   },
   "错题本词条": {
     "en": "Words in review",
-    "ja": "Words in review"
+    "ja": "復習する項目"
   },
   "需要再次巩固的单词和短语": {
     "en": "Words and phrases to reinforce",
-    "ja": "Words and phrases to reinforce"
+    "ja": "もう一度覚えたい単語とフレーズ"
   },
   "今日待复习": {
     "en": "Due today",
-    "ja": "Due today"
+    "ja": "今日の復習"
   },
   "科学安排复习时间": {
     "en": "Review at the right time",
-    "ja": "Review at the right time"
+    "ja": "適切なタイミングで復習"
   },
   "暂时记不住的词条会出现在这里，方便你之后再次巩固。": {
     "en": "Words you haven't mastered yet will appear here for another review.",
@@ -482,19 +482,19 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "目前还没有错题": {
     "en": "No mistakes yet",
-    "ja": "No mistakes yet"
+    "ja": "間違いはまだありません"
   },
   "开始练习": {
     "en": "Start practicing",
-    "ja": "Start practicing"
+    "ja": "練習を始める"
   },
   "模拟考试": {
     "en": "Mock exam",
-    "ja": "Mock exam"
+    "ja": "模擬試験"
   },
   "检验一下自己的掌握程度": {
     "en": "Check what you've learned",
-    "ja": "Check what you've learned"
+    "ja": "学習の成果を確認しましょう"
   },
   "10 道课本风格题目，限时 10 分钟。把它当作一次练习就好。": {
     "en": "10 textbook-style questions in 10 minutes. Treat it as a practice session.",
@@ -502,71 +502,71 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "学习统计": {
     "en": "Statistics",
-    "ja": "Statistics"
+    "ja": "学習統計"
   },
   "看看自己已经走了多远": {
     "en": "Look how far you've come",
-    "ja": "Look how far you've come"
+    "ja": "ここまでの成長を振り返りましょう"
   },
   "进步来自一次次小小的练习，这里记录着你的努力。": {
     "en": "Progress comes from small, repeated efforts. Here's your journey.",
-    "ja": "Progress comes from small, repeated efforts. Here's your journey."
+    "ja": "小さな努力の積み重ねが成長につながります。学習の記録を見てみましょう。"
   },
   "累计学习词数": {
     "en": "Words reviewed",
-    "ja": "Words reviewed"
+    "ja": "学習した単語数"
   },
   "答题正确率": {
     "en": "Accuracy",
-    "ja": "Accuracy"
+    "ja": "正答率"
   },
   "累计学习时长": {
     "en": "Study time",
-    "ja": "Study time"
+    "ja": "学習時間"
   },
   "所有学习记录累计": {
     "en": "Across all study sessions",
-    "ja": "Across all study sessions"
+    "ja": "すべての学習記録の合計"
   },
   "从第一次作答开始积累": {
     "en": "Your progress starts with your first answer",
-    "ja": "Your progress starts with your first answer"
+    "ja": "最初の回答から記録が始まります"
   },
   "当前设备记录的专注分钟数": {
     "en": "Focused minutes on this device",
-    "ja": "Focused minutes on this device"
+    "ja": "この端末で記録された学習時間（分）"
   },
   "共 ": {
     "en": "Total ",
-    "ja": "Total "
+    "ja": "合計 "
   },
   "个词条": {
     "en": " entries",
-    "ja": " entries"
+    "ja": " 件"
   },
   "暂时没有找到匹配词条": {
     "en": "No matching entries",
-    "ja": "No matching entries"
+    "ja": "一致する項目がありません"
   },
   "这里还没有词条": {
     "en": "No entries yet",
-    "ja": "No entries yet"
+    "ja": "項目はまだありません"
   },
   "试试缩短关键词，或切换筛选条件查看完整词库。": {
     "en": "Try a shorter search or change the filter.",
-    "ja": "Try a shorter search or change the filter."
+    "ja": "検索語を短くするか、絞り込み条件を変更してください。"
   },
   "可以手动添加单词，或导入课本照片来建立词库。": {
     "en": "Add words manually or import a photo of your textbook.",
-    "ja": "Add words manually or import a photo of your textbook."
+    "ja": "単語を手動で追加するか、教科書の写真を取り込んでください。"
   },
   "播放": {
     "en": "Play",
-    "ja": "Play"
+    "ja": "再生"
   },
   "的发音": {
     "en": " pronunciation",
-    "ja": " pronunciation"
+    "ja": " の発音"
   },
   "编辑": {
     "en": "Edit",
@@ -574,11 +574,11 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "删除": {
     "en": "Delete",
-    "ja": "Delete"
+    "ja": "削除"
   },
   "课本词条": {
     "en": "Textbook entry",
-    "ja": "Textbook entry"
+    "ja": "教科書の項目"
   },
   "英文单词或短语": {
     "en": "English word or phrase",
@@ -586,7 +586,7 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "例如：坚持；持续做某事": {
     "en": "e.g. persist; keep doing something",
-    "ja": "e.g. persist; keep doing something"
+    "ja": "例：persist（続ける）"
   },
   "noun, verb, phrase": {
     "en": "noun, verb, phrase",
@@ -594,19 +594,19 @@ const uiText: Record<string, { en: string; ja: string }> = {
   },
   "你的答案：": {
     "en": "Your answer: ",
-    "ja": "Your answer: "
+    "ja": "あなたの回答："
   },
   "正确答案：": {
     "en": "Correct answer: ",
-    "ja": "Correct answer: "
+    "ja": "正解："
   },
   "我的词库": {
     "en": "My vocabulary",
-    "ja": "My vocabulary"
+    "ja": "自分の単語帳"
   },
   "单词学习": {
     "en": "Word study",
-    "ja": "Word study"
+    "ja": "単語学習"
   }
 };
 const tr = (value: string): string => { const language=uiLanguage(); return language==='zh-CN' ? value : (uiText[value]?.[language] || value); };
