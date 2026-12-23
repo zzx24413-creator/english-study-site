@@ -45,6 +45,9 @@ jobs:
       - name: Test data safety and backup validation
         run: pnpm run test:data-safety
 
+      - name: Test illustration-to-sense mappings
+        run: pnpm run test:atlas
+
       - name: Build website
         run: pnpm --filter @workspace/english-exam-study build
         env:
