@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import { BarChart3, BookOpen, Bookmark, GraduationCap, Home, ListChecks, NotebookPen, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Bookmark, Download, GraduationCap, Home, ListChecks, NotebookPen, Settings, Upload } from 'lucide-react';
 import type { PhotoVocabularyDraft } from '@/components/PhotoVocabularyImport';
 import cetData from '@/data/cet-vocabulary.json';
 import {
@@ -116,6 +116,21 @@ const canPersistSavedData = (): boolean => {
     return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
   } catch { return false; }
 };
+const backupVersion = 1;
+const parseBackup = (input: unknown): SavedData => {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('备份文件格式不正确');
+  const wrapper = input as { app?: unknown; version?: unknown; data?: unknown };
+  if (wrapper.app !== 'english-study-site' || wrapper.version !== backupVersion || !wrapper.data || typeof wrapper.data !== 'object' || Array.isArray(wrapper.data)) throw new Error('备份文件版本不受支持');
+  const raw = wrapper.data as Partial<SavedData>;
+  if (!Array.isArray(raw.vocabulary) || !Array.isArray(raw.mistakes) || !Array.isArray(raw.logs) || !Array.isArray(raw.exams)) throw new Error('备份缺少必要的数据');
+  if (!raw.vocabulary.every(item => item && typeof item.id === 'string' && typeof item.term === 'string' && typeof item.meaningZh === 'string')) throw new Error('词库数据不完整，已取消导入');
+  if (!raw.mistakes.every(item => item && typeof item.itemId === 'string' && Number.isFinite(item.wrongCount) && Number.isFinite(item.correctStreak))) throw new Error('错题数据格式不正确，已取消导入');
+  if (!raw.logs.every(item => item && typeof item.date === 'string' && Number.isFinite(item.reviewed) && Number.isFinite(item.correct) && Number.isFinite(item.seconds))) throw new Error('学习统计数据格式不正确，已取消导入');
+  if (!raw.exams.every(item => item && typeof item.date === 'string' && Number.isFinite(item.score) && Number.isFinite(item.total) && Number.isFinite(item.seconds))) throw new Error('考试记录格式不正确，已取消导入');
+  const deletedSeedIds = Array.isArray(raw.deletedSeedIds) ? raw.deletedSeedIds.filter((id): id is string => typeof id === 'string') : [];
+  const savedById = new Map(raw.vocabulary.map(item => [item.id, item]));
+  return { vocabulary: [...seedVocabulary.filter(item => !deletedSeedIds.includes(item.id)).map(item => savedById.get(item.id) ?? item), ...raw.vocabulary.filter(item => item.isCustom && !seedVocabulary.some(seed => seed.id === item.id))], mistakes: raw.mistakes, logs: raw.logs, exams: raw.exams, deletedSeedIds };
+};
 const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
   '/': { label:'今日', icon:Home }, '/study': { label:'单词学习', icon:BookOpen },
   '/practice': { label:'练习巩固', icon:ListChecks }, '/mistakes': { label:'错题复习', icon:Bookmark },
@@ -133,13 +148,14 @@ const shellCopy: Record<Language, Record<string, string>> = {
   en: { today:'Today', study:'Word study', practice:'Practice', mistakes:'Mistakes', exam:'Mock exam', stats:'Statistics', vocabulary:'Vocabulary', cet:'CET Vocabulary', space:'Study space', tagline:'A little progress every day', top:'Your daily English study partner', settings:'Settings', themeLight:'Light', themeDark:'Dark', themeSystem:'System', themeMode:'Theme', themeHint:'The entire study space updates as soon as you choose.', language:'Interface language', languageHint:'Choose your preferred interface language. Your choice is saved automatically.', appearance:'Appearance', appearanceHint:'A calm blue-and-white palette with less visual noise.', chinese:'简体中文', english:'English', japanese:'日本語', back:'Back to home', saved:'Language preference saved.', footerTitle:'Small steps every day.', footerText:'A few focused minutes today can build confidence for your exams.', navLabel:'Main navigation', homeShort:'Home', studyShort:'Study', practiceShort:'Practice', mistakesShort:'Review', examShort:'Exam', statsShort:'Stats', cetShort:'CET', brand:'Little by Little English', storageError:'This device could not save your data. Please check available browser storage.', required:'Please enter an English word or phrase and its Chinese meaning.', updated:'Entry updated.', added:'Added to your vocabulary.', noneAdded:'No new entries were added. Check that selected entries have meanings and are not duplicates.', importedPrefix:'Added ', importedSuffix:' new entries to your vocabulary.', confirmDelete:'Delete “', confirmDeleteEnd:'” from your vocabulary?', deleted:'Entry deleted.', pageMissing:'Page not found', pageMissingText:'This page is not part of your study space.', backHome:'Back to home' },
   ja: { today:'今日', study:'単語学習', practice:'練習', mistakes:'間違い復習', exam:'模擬試験', stats:'学習統計', vocabulary:'単語帳', cet:'四・六級単語', space:'学習スペース', tagline:'毎日少しずつ前進', top:'毎日の英語学習パートナー', settings:'設定', themeLight:'ライト', themeDark:'ダーク', themeSystem:'システム設定', themeMode:'テーマ', themeHint:'選択すると学習スペース全体にすぐ反映されます。', language:'表示言語', languageHint:'使用する表示言語を選択してください。選択は自動保存されます。', appearance:'外観', appearanceHint:'目に優しい、すっきりしたブルーとホワイトの配色です。', chinese:'简体中文', english:'English', japanese:'日本語', back:'ホームに戻る', saved:'言語設定を保存しました。', footerTitle:'毎日少しずつ前進。', footerText:'今日の数分の学習が、試験への自信につながります。', navLabel:'メインナビゲーション', homeShort:'ホーム', studyShort:'学習', practiceShort:'練習', mistakesShort:'復習', examShort:'試験', statsShort:'統計', cetShort:'四・六級', brand:'少しずつ英語学習', storageError:'この端末にデータを保存できません。ブラウザーの空き容量を確認してください。', required:'英単語またはフレーズと中国語の意味を入力してください。', updated:'項目を更新しました。', added:'単語帳に追加しました。', noneAdded:'新しい項目は追加されませんでした。意味が入力されているか、重複していないか確認してください。', importedPrefix:'単語帳に新しい項目を ', importedSuffix:' 件追加しました。', confirmDelete:'単語帳から「', confirmDeleteEnd:'」を削除しますか？', deleted:'項目を削除しました。', pageMissing:'ページが見つかりません', pageMissingText:'アクセスしたページは学習スペースにありません。', backHome:'ホームに戻る' },
 };
-function SettingsPage({ language, onLanguageChange, theme, onThemeChange, installAvailable, installed, onInstall }: { language: Language; onLanguageChange: (value: Language) => void; theme: ThemeMode; onThemeChange:(value:ThemeMode)=>void; installAvailable:boolean; installed:boolean; onInstall:()=>void }) {
+function SettingsPage({ language, onLanguageChange, theme, onThemeChange, installAvailable, installed, onInstall, onExport, onImport, storageWritable }: { language: Language; onLanguageChange: (value: Language) => void; theme: ThemeMode; onThemeChange:(value:ThemeMode)=>void; installAvailable:boolean; installed:boolean; onInstall:()=>void; onExport:()=>void; onImport:(file:File)=>void; storageWritable:boolean }) {
   const copy = shellCopy[language];
   const themeOptions:[ThemeMode,string,string][]=[['light',copy.themeLight,'☀'],['dark',copy.themeDark,'☾'],['system',copy.themeSystem,'◐']];
   return <section className="settings-page fade-in">
     <div className="settings-heading"><span className="settings-kicker">{copy.space.toUpperCase()}</span><h1>{copy.settings}</h1><p>{copy.languageHint}</p></div>
     <div className="settings-panel"><div className="settings-panel-icon"><Settings size={21}/></div><div className="settings-panel-copy"><h2>{copy.language}</h2><p>{copy.languageHint}</p></div><div className="language-options" role="group" aria-label={copy.language}>{([{value:'zh-CN',label:copy.chinese,mark:'中'},{value:'en',label:copy.english,mark:'EN'},{value:'ja',label:copy.japanese,mark:'あ'}] as const).map(option=><button type="button" key={option.value} className={`language-option ${language===option.value?'selected':''}`} onClick={()=>onLanguageChange(option.value)} aria-pressed={language===option.value}><span className="language-mark">{option.mark}</span><span>{option.label}</span><span className="language-check">{language===option.value?'✓':''}</span></button>)}</div></div>
     <div className="settings-panel settings-theme-panel"><div className="settings-panel-icon"><span className="palette-dot"/></div><div className="settings-panel-copy"><h2>{copy.themeMode}</h2><p>{copy.themeHint}</p></div><div className="theme-options" role="group" aria-label={copy.themeMode}>{themeOptions.map(([value,label,mark])=><button type="button" key={value} className={`theme-option ${theme===value?'selected':''}`} onClick={()=>onThemeChange(value)} aria-pressed={theme===value}><span className={`theme-preview theme-preview-${value}`}>{mark}</span><strong>{label}</strong><span className="theme-check">{theme===value?'✓':''}</span></button>)}</div></div>
+    <div className="settings-panel data-backup-panel"><div className="settings-panel-icon"><Download size={21}/></div><div className="settings-panel-copy"><h2>{language==='zh-CN'?'学习数据备份':language==='ja'?'学習データのバックアップ':'Study data backup'}</h2><p>{language==='zh-CN'?'导出词库、错题、学习统计和考试记录为 JSON 文件。导入会替换当前学习数据，请先备份。':language==='ja'?'単語帳、間違い、学習統計、試験記録を JSON ファイルに保存します。インポートすると現在のデータが置き換わります。':'Export vocabulary, mistakes, study statistics and exam records as a JSON file. Import replaces current study data; export a backup first.'}</p>{!storageWritable && <p className="backup-storage-note">{language==='zh-CN'?'当前存储状态异常，请导入有效备份以恢复保存。':'Storage is unavailable. Import a valid backup to restore saving.'}</p>}</div><div className="install-settings-action backup-actions"><button type="button" className="button" onClick={onExport} disabled={!storageWritable}><Download size={16}/>{language==='zh-CN'?'导出备份':language==='ja'?'バックアップをエクスポート':'Export backup'}</button><label className="button button-secondary backup-import-button"><Upload size={16}/>{language==='zh-CN'?'导入恢复':language==='ja'?'バックアップをインポート':'Import backup'}<input type="file" accept="application/json,.json" aria-label={language==='zh-CN'?'选择备份文件':'Choose backup file'} onChange={event=>{const file=event.currentTarget.files?.[0];if(file)onImport(file);event.currentTarget.value='';}} /></label></div></div>
     <div className="settings-panel install-settings-panel"><div className="settings-panel-icon"><BookOpen size={21}/></div><div className="settings-panel-copy"><h2>{language==='zh-CN'?'安装为桌面应用':language==='ja'?'デスクトップアプリとしてインストール':'Install as an app'}</h2><p>{language==='zh-CN'?'安装后可从桌面或开始菜单独立打开，也可固定到任务栏。':language==='ja'?'インストールすると、デスクトップやスタートメニューから単独で起動できます。':'Install it to launch independently from your desktop or Start menu.'}</p></div><div className="install-settings-action">{installed?<span className="install-status">✓ {language==='zh-CN'?'已安装':language==='ja'?'インストール済み':'Installed'}</span>:installAvailable?<button type="button" className="button" onClick={onInstall}>{language==='zh-CN'?'立即安装':language==='ja'?'今すぐインストール':'Install now'}</button>:<p>{language==='zh-CN'?'电脑：在 Edge 地址栏右侧点击安装图标，或打开「…」→「应用」→「将此站点安装为应用」。手机：在浏览器菜单中选择「安装应用」或「添加到主屏幕」。':language==='ja'?'ブラウザーのメニューから「アプリをインストール」または「ホーム画面に追加」を選択してください。':'Use your browser menu: choose “Install this site as an app” or “Add to Home Screen”.'}</p>}</div></div>
     <a className="settings-back" href={import.meta.env.BASE_URL}>{copy.back} →</a></section>;
 }
@@ -438,6 +454,30 @@ function StudyApp() {
     });
   }
 
+  function exportBackup() {
+    if (!storageWritable) { setToast(copy.storageError); return; }
+    try {
+      const payload = { app: 'english-study-site', version: backupVersion, exportedAt: new Date().toISOString(), data };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'english-study-backup-' + todayKey() + '.json';
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+      setToast(language==='zh-CN'?'备份文件已生成，请妥善保存。':language==='ja'?'バックアップファイルを作成しました。安全に保管してください。':'Backup created. Keep the file somewhere safe.');
+    } catch { setToast(language==='zh-CN'?'导出失败，请重试。':'Could not export backup. Please try again.'); }
+  }
+
+  async function importBackup(file: File) {
+    try {
+      const restored = parseBackup(JSON.parse(await file.text()));
+      const confirmed = window.confirm(language==='zh-CN'?'导入将替换当前词库、错题、学习统计和考试记录。建议先导出当前备份。确定继续吗？':language==='ja'?'インポートすると現在の学習データが置き換わります。先にバックアップしてください。続行しますか？':'Importing replaces your current study data. Export a backup first. Continue?');
+      if (!confirmed) return;
+      setStorageWritable(true); setData(restored); setCardIndex(0); setFlipped(false);
+      setToast(language==='zh-CN'?'备份已导入，正在保存。请稍后刷新确认。':language==='ja'?'バックアップを読み込みました。保存中です。':'Backup imported and is being saved. Refresh after a moment to verify.');
+    } catch (error) { setToast(error instanceof Error ? error.message : (language==='zh-CN'?'导入失败，请检查文件。':'Import failed. Check the backup file.')); }
+  }
+
   const nav = Object.entries(pageMeta);
   const pageContent = (() => {
     if (location === '/') return <HomePage data={data} todayLog={todayLog} due={dueMistakes.length} vocabularyCount={vocab.length} />;
@@ -448,7 +488,7 @@ function StudyApp() {
     if (location === '/stats') return <StatsPage data={data} />;
     if (location === '/cet-vocabulary') return <CETVocabularyPage words={cetData.words as CETWord[]} onAdd={word => importCETWords([word])} onImportLevel={level=>importCETWords((cetData.words as CETWord[]).filter(word=>level==='cet6'?word.six:!word.six))} existingTerms={vocab.map(item=>item.term.toLowerCase())} onStartExam={level => { startExam(level); setLocation('/mock-exam'); }} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
-    if (location === '/settings') return <SettingsPage language={language} onLanguageChange={changeLanguage} theme={theme} onThemeChange={changeTheme} installAvailable={Boolean(installPrompt)} installed={appInstalled} onInstall={installApp} />;
+    if (location === '/settings') return <SettingsPage language={language} onLanguageChange={changeLanguage} theme={theme} onThemeChange={changeTheme} installAvailable={Boolean(installPrompt)} installed={appInstalled} onInstall={installApp} onExport={exportBackup} onImport={importBackup} storageWritable={storageWritable} />;
     return <EmptyState title={copy.pageMissing} text={copy.pageMissingText} href="/" action={copy.backHome} />;
   })();
 
