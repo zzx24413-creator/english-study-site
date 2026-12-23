@@ -130,7 +130,8 @@ function StudyApp() {
   const [data, setData] = useState<SavedData>(readSaved);
   const [language, setLanguage] = useState<Language>(() => { try { const saved = localStorage.getItem(languageKey); return saved === 'en' || saved === 'ja' ? saved : 'zh-CN'; } catch { return 'zh-CN'; } });
   const copy = shellCopy[language];
-  useEffect(() => { try { localStorage.setItem(languageKey, language); document.documentElement.lang = language; document.documentElement.dataset.language = language; } catch { /* local storage may be unavailable */ } }, [language]);
+  const changeLanguage = (value: Language) => { try { localStorage.setItem(languageKey, value); } catch { /* local storage may be unavailable */ } setLanguage(value); };
+  useEffect(() => { try { document.documentElement.lang = language; document.documentElement.dataset.language = language; } catch { /* document metadata may be unavailable */ } }, [language]);
   const [toast, setToast] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
@@ -328,7 +329,7 @@ function StudyApp() {
     if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
     if (location === '/stats') return <StatsPage data={data} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
-    if (location === '/settings') return <SettingsPage language={language} onLanguageChange={setLanguage} />;
+    if (location === '/settings') return <SettingsPage language={language} onLanguageChange={changeLanguage} />;
     return <EmptyState title={copy.pageMissing} text={copy.pageMissingText} href="/" action={copy.backHome} />;
   })();
 
