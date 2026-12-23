@@ -274,7 +274,8 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   const curatedAsset = curatedPhoto || atlasIllustration;
   const [commonsPhoto, setCommonsPhoto] = useState<MemoryAsset | undefined>();
   const [photoFailed, setPhotoFailed] = useState(false);
-  const [atlasPhotoFailed, setAtlasPhotoFailed] = useState(false);
+  const [failedAtlasUrl, setFailedAtlasUrl] = useState<string | undefined>();
+  const atlasPhotoFailed = Boolean(atlasIllustration && atlasIllustration.url === failedAtlasUrl);
   const [lookupFinished, setLookupFinished] = useState(Boolean(curatedAsset));
   useEffect(() => {
     let active = true;
@@ -298,7 +299,7 @@ export function MemoryVisual({ item, compact = false }: { item: MemoryVisualItem
   if (photo && !photoFailed) {
     return (
       <div className={`memory-photo-visual ${compact ? 'is-compact' : ''}`} role="group" aria-label={`${item.term}${photo.kind === 'illustration' ? '记忆插画' : '真实图片'}`}>
-        <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => { if (photo.kind === 'illustration') setAtlasPhotoFailed(true); else setPhotoFailed(true); }} />
+        <img src={photo.url} alt={photo.alt} loading="lazy" onError={() => { if (photo.kind === 'illustration') setFailedAtlasUrl(photo.url); else setPhotoFailed(true); }} />
         <div className="memory-photo-caption">
           <span><strong>{item.term}</strong><small>{photo.kind === 'illustration' ? <>词光记忆插画 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Word Atlas contributors</> : <>真实照片 · {photo.license} · {photo.author}</>}</small></span>
           <a href={photo.sourceUrl} target="_blank" rel="noreferrer" aria-label="查看图片来源与授权">图片来源 ↗</a>
