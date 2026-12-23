@@ -110,11 +110,11 @@ function SettingsPage({ language, onLanguageChange }: { language: Language; onLa
   return <section className="settings-page fade-in"><div className="settings-heading"><span className="settings-kicker">{copy.space.toUpperCase()}</span><h1>{copy.settings}</h1><p>{copy.languageHint}</p></div><div className="settings-panel"><div className="settings-panel-icon"><Settings size={21}/></div><div className="settings-panel-copy"><h2>{copy.language}</h2><p>{copy.languageHint}</p></div><div className="language-options" role="group" aria-label={copy.language}>{([{value:'zh-CN',label:copy.chinese,mark:'中'},{value:'en',label:copy.english,mark:'EN'},{value:'ja',label:copy.japanese,mark:'あ'}] as const).map(option=><button type="button" key={option.value} className={`language-option ${language===option.value?'selected':''}`} onClick={()=>onLanguageChange(option.value)} aria-pressed={language===option.value}><span className="language-mark">{option.mark}</span><span>{option.label}</span><span className="language-check">{language===option.value?'✓':''}</span></button>)}</div></div><div className="settings-panel appearance-panel"><div className="settings-panel-icon"><span className="palette-dot"/></div><div className="settings-panel-copy"><h2>{copy.appearance}</h2><p>{copy.appearanceHint}</p></div><div className="palette-preview"><i/><i/><i/><i/></div></div><a className="settings-back" href={import.meta.env.BASE_URL}>{copy.back} →</a></section>;
 }
 const speak = (text: string, notify: (value: string) => void) => {
-  if (!('speechSynthesis' in window)) { notify('Pronunciation is not available in this browser.'); return; }
+  if (!('speechSynthesis' in window)) { const language=localStorage.getItem('english-study-language'); notify(language==='zh-CN'?'当前浏览器不支持语音朗读。':language==='ja'?'このブラウザーでは音声読み上げを利用できません。':'Pronunciation is not available in this browser.'); return; }
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'en-US';
-  utterance.onerror = () => notify('Could not play pronunciation. Please try again.');
+  utterance.onerror = () => { const language=localStorage.getItem('english-study-language'); notify(language==='zh-CN'?'发音播放失败，请重试。':language==='ja'?'発音を再生できませんでした。もう一度お試しください。':'Could not play pronunciation. Please try again.'); };
   window.speechSynthesis.speak(utterance);
 };
 const dailyLog = (logs: StudyLog[], reviewed: number, correct: number, seconds: number) => {
