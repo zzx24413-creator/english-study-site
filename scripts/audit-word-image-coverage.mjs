@@ -19,7 +19,7 @@ function extractPairs(source, declaration, endDeclaration) {
   const end = source.indexOf(endDeclaration, start);
   if (start < 0 || end <= start) throw new Error(`Cannot locate visual manifest: ${declaration}`);
   const block = source.slice(start, end);
-  return [...block.matchAll(/\\['([a-z-]+)',\\s*'([^']+)'\\]/g)]
+  return [...block.matchAll(/\['([a-z-]+)',\s*'([^']+)'\]/g)]
     .map((match) => [match[1], match[2]]);
 }
 
@@ -28,13 +28,13 @@ function extractRecordKeys(source, declaration, endDeclaration) {
   const end = source.indexOf(endDeclaration, start);
   if (start < 0 || end <= start) throw new Error(`Cannot locate asset record: ${declaration}`);
   const block = source.slice(start, end);
-  return [...block.matchAll(/^\\s{2}([a-z][a-z-]*):\\s*\\{/gm)].map((match) => match[1]);
+  return [...block.matchAll(/^\s{2}([a-z][a-z-]*):\s*\{/gm)].map((match) => match[1]);
 }
 
 const atlasPairs = extractPairs(visualSource, 'const curatedAtlasSenses', 'const wordAtlasIllustrations');
 const photoKeys = new Set(extractRecordKeys(visualSource, 'const memoryPhotos', 'Every vocabulary item gets'));
 const atlasMap = new Map(atlasPairs);
-const normalize = (value) => String(value ?? '').replace(/[，,、；;：:\\s]/g, '').toLowerCase();
+const normalize = (value) => String(value ?? '').replace(/[，,、；;：:\s]/g, '').toLowerCase();
 
 const reportWords = words.map((word) => {
   const term = String(word.term ?? '').toLowerCase();
@@ -88,7 +88,7 @@ const output = JSON.stringify(summary, null, 2);
 if (process.argv.includes('--write')) {
   const outputPath = resolve(root, 'artifacts/english-exam-study/public/data/image-coverage-report.json');
   await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, output + '\\n', 'utf8');
-  process.stdout.write(`Wrote ${outputPath}\\n`);
+  await writeFile(outputPath, output + '\n', 'utf8');
+  process.stdout.write(`Wrote ${outputPath}\n`);
 }
-process.stdout.write(JSON.stringify({ totalWords: summary.totalWords, cet4Words: summary.cet4Words, cet6Words: summary.cet6Words, staticAssetCounts: summary.staticAssetCounts, outputMode: process.argv.includes('--write') ? 'written' : 'stdout' }, null, 2) + '\\n');
+process.stdout.write(JSON.stringify({ totalWords: summary.totalWords, cet4Words: summary.cet4Words, cet6Words: summary.cet6Words, staticAssetCounts: summary.staticAssetCounts, outputMode: process.argv.includes('--write') ? 'written' : 'stdout' }, null, 2) + '\n');
