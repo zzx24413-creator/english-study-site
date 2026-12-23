@@ -387,3 +387,68 @@ h1 { font: 500 clamp(30px,4vw,44px)/1.1 var(--app-font-serif); letter-spacing:-.
   .photo-delete { margin-left:0; }
   .photo-modal-actions { bottom:calc(-1 * (16px + env(safe-area-inset-bottom))); padding-bottom:env(safe-area-inset-bottom); }
 }
+
+/* Chinese-first playful flashcard study experience */
+.study-experience { max-width:980px; margin:0 auto; }
+.study-experience .page-heading { margin-bottom:20px; }
+.study-experience .page-heading h1 { color:#34275f; font-weight:800; letter-spacing:-.035em; }
+.study-experience .eyebrow { color:#8a69d8; font-weight:800; letter-spacing:.12em; }
+.study-progress { max-width:720px; margin:0 auto 18px; padding:0 4px; }
+.study-progress-copy { display:flex; justify-content:space-between; color:#766d8b; font-size:13px; margin-bottom:8px; }
+.study-progress-copy strong { color:#5b43a0; font-variant-numeric:tabular-nums; }
+.study-progress-track { height:9px; border-radius:20px; background:#e9e3f7; overflow:hidden; }
+.study-progress-track span { display:block; height:100%; border-radius:20px; background:linear-gradient(90deg,#9b7bea,#f2a4c4); transition:width .3s ease; }
+.study-stage { max-width:720px; margin:0 auto; }
+.study-card-shell { position:relative; padding:10px; border-radius:30px; background:linear-gradient(135deg,#e8dcff,#ffe2ee); box-shadow:0 18px 48px rgba(87,62,145,.13); }
+.study-card-content { position:relative; z-index:1; min-height:430px; padding:23px 28px 19px; overflow:hidden; border-radius:23px; background:linear-gradient(155deg,#fff 0%,#fffaf2 100%); cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; outline-offset:4px; }
+.study-card-decoration { position:absolute; border-radius:50%; pointer-events:none; }
+.study-card-decoration-one { width:150px;height:150px;right:-40px;top:-35px;background:#f5eaff; }
+.study-card-decoration-two { width:105px;height:105px;left:-40px;bottom:30px;background:#fff0e3; }
+.study-card-top,.study-card-bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#a397b8; font-size:12px; position:relative; z-index:2; }
+.study-card-top span:first-child { padding:7px 11px; border-radius:30px; background:#f1eaff; color:#7657bd; font-weight:700; }
+.study-illustration { position:relative; width:100px; height:78px; margin:14px auto 0; border-radius:28px; background:#fff0c9; display:grid; place-items:center; transform:rotate(-4deg); }
+.study-illustration-sun { position:absolute; width:44px;height:44px;right:-13px;top:-10px;border-radius:50%;background:#ffd77d; }
+.study-illustration-book { position:relative; z-index:1; width:48px;height:54px;display:grid;place-items:center;border-radius:8px 12px 12px 8px;background:linear-gradient(90deg,#8d73d5 48%,#a68be9 49%);color:white;font-size:22px;font-weight:900;box-shadow:4px 5px 0 #d8c7ff; }
+.study-illustration-spark { position:absolute;left:-15px;bottom:3px;color:#ed9bb8;font-size:25px; }
+.study-word-face { text-align:center; position:relative; z-index:2; padding:10px 0 18px; }
+.study-word-face h2 { margin:0 0 9px; color:#382767; font-size:clamp(38px,7vw,60px); line-height:1.1; font-weight:850; letter-spacing:-.04em; overflow-wrap:anywhere; }
+.study-word-face .word-pos { display:inline-block; padding:5px 10px; border-radius:30px; background:#f5f0ff; color:#8a75bd; font-size:11px; }
+.study-recall-hint { color:#a89db9; font-size:14px; margin:25px 0 0; }
+.study-answer { margin-top:16px; }
+.study-answer .word-meaning { color:#6749b2; font-size:24px; font-weight:800; margin:0 0 12px; }
+.study-answer .word-example { color:#655d72; font-size:14px; }
+.study-answer .word-example-zh { color:#a096aa; font-size:12px; }
+.study-card-bottom { border-top:1px dashed #eee5f6; padding-top:14px; }
+.study-card-bottom>span { color:#b1a5c2; font-size:11px; }
+.study-flip-button { border:0; border-radius:30px; padding:10px 16px; background:#f0e9ff; color:#7050b5; font-size:13px; font-weight:800; cursor:pointer; }
+.study-navigation { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:16px; }
+.study-nav-button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:49px; border:0; border-radius:15px; font-size:14px; font-weight:800; cursor:pointer; transition:transform .15s,filter .15s; }
+.study-nav-button:hover { transform:translateY(-2px); filter:brightness(.98); }
+.study-nav-button svg { width:17px;height:17px; }
+.study-nav-secondary { background:#f0edf7; color:#71628f; }
+.study-nav-random { background:#fff0e2; color:#bb8151; }
+.study-nav-primary { background:linear-gradient(110deg,#8061d0,#a17ee8); color:white; box-shadow:0 7px 16px #9272d333; }
+.study-pronounce-row { display:flex; justify-content:center; align-items:center; gap:12px; margin:13px 0 0; color:#a39aaf; font-size:11px; }
+.study-pronounce { border:0; background:transparent; display:flex; align-items:center; gap:6px; color:#8b70c7; font-weight:700; cursor:pointer; }
+.study-pronounce svg { width:16px;height:16px; }
+.study-feedback-panel { display:flex; justify-content:space-between; align-items:center; gap:20px; max-width:720px; margin:20px auto 0; padding:18px 21px; border:1px solid #eee8f8; border-radius:19px; background:#fff; }
+.study-feedback-panel strong { display:block; margin:3px 0 4px; color:#44336c; font-size:17px; }
+.study-feedback-panel p { margin:0; color:#a098ac; font-size:12px; }
+.study-feedback-actions { display:flex; gap:9px; flex-wrap:wrap; }
+.study-feedback-actions .button { min-height:43px; border-radius:13px; padding:10px 15px; font-weight:800; }
+.study-known { background:#8063cf; color:white; }
+.study-again { background:#fff0e7; color:#bd7954; }
+@media(max-width:700px) {
+  .study-experience .page-heading { gap:6px; }
+  .study-experience .page-heading h1 { font-size:28px; }
+  .study-experience .page-heading .page-subtitle { font-size:12px; }
+  .study-card-shell { padding:7px; border-radius:24px; }
+  .study-card-content { min-height:390px; padding:18px 17px 15px; border-radius:19px; }
+  .study-illustration { margin-top:8px; transform:scale(.88) rotate(-4deg); }
+  .study-navigation { gap:7px; }
+  .study-nav-button { min-height:48px; gap:5px; border-radius:13px; font-size:12px; }
+  .study-feedback-panel { display:block; padding:16px; }
+  .study-feedback-actions { display:grid; grid-template-columns:1fr 1fr; margin-top:13px; }
+  .study-feedback-actions .button { padding:9px 7px; font-size:12px; }
+  .study-pronounce-row { flex-direction:column; gap:5px; }
+}
