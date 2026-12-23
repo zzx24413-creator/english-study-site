@@ -103,7 +103,7 @@ const fallbackVisuals: Visual[] = [
 ];
 
 
-type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration' };
+type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration'; senseLabel?: string };
 
 // 首批真实照片：仅收录已核验为 CC0 的 Wikimedia Commons 图片。
 // 没有匹配照片的词条继续使用下方语义插画，不会拿一张照片冒充多个词。
@@ -133,7 +133,7 @@ const memoryPhotos: Record<string, MemoryPhoto> = {
 
 // Every vocabulary item gets an on-demand Commons lookup. Results are cached per session.
 
-type MemoryAsset = MemoryPhoto & { kind?: 'photo' | 'illustration'; senseLabel?: string };
+type MemoryAsset = MemoryPhoto;
 
 // 词光插画清单：每张图绑定一个明确的中文义项，避免多义词错配。
 // 资源来自 Word Atlas，按 CC BY 4.0 使用；页面展示署名、许可和原始文件链接。
