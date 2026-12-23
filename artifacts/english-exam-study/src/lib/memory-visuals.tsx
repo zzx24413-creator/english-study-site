@@ -103,7 +103,7 @@ const fallbackVisuals: Visual[] = [
 ];
 
 
-type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string };
+type MemoryPhoto = { url: string; sourceUrl: string; author: string; license: string; alt: string; kind?: 'photo' | 'illustration' };
 
 // 首批真实照片：仅收录已核验为 CC0 的 Wikimedia Commons 图片。
 // 没有匹配照片的词条继续使用下方语义插画，不会拿一张照片冒充多个词。
