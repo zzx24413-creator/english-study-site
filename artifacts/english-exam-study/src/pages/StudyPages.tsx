@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, CircleHelp, Clock3, GraduationCap, NotebookPen, Plus, RotateCcw, Search, Shuffle, Sparkles, Target, Trash2, Volume2, X, Pencil, Camera } from 'lucide-react';
 import { PhotoVocabularyImport, type PhotoVocabularyDraft } from '../components/PhotoVocabularyImport';
 
-export type VocabularyItem = { id:string; term:string; meaningZh:string; partOfSpeech:string; example:string; exampleZh:string; isCustom:boolean; category:'word'|'phrase' };
+export type VocabularyItem = { id:string; term:string; meaningZh:string; partOfSpeech:string; example:string; exampleZh:string; isCustom:boolean; category:'word'|'phrase'; memoryImage?:string };
 export type MistakeRecord = { itemId:string; wrongCount:number; correctStreak:number; priority:number; nextReviewAt:string; lastWrongAt:string };
 export type StudyLog = { date:string; reviewed:number; correct:number; seconds:number };
 export type ExamResult = { date:string; score:number; total:number; seconds:number };
@@ -792,35 +792,97 @@ export function HomePage({ data,todayLog,due,vocabularyCount }: {data:SavedData;
 function Metric({title,value,caption,icon,testId}:{title:string;value:number;caption:string;icon:ReactNode;testId:string}){return <div className="panel metric"><div className="metric-top"><span>{tr(title)}</span><span className="metric-icon">{icon}</span></div><div className="metric-value" data-testid={testId}>{value}</div><div className="metric-caption">{tr(caption)}</div></div>}
 function QuickLink({href,title,text,testId}:{href:string;title:string;text:string;testId:string}){return <Link href={href} className="quick-link" data-testid={testId}><span><strong>{tr(title)}</strong><span>{tr(text)}</span></span><ArrowRight/></Link>}
 
-export function StudyPage({card,index,total,flipped,setFlipped,advance,previous,next,random,notify,reviewingDue=false}:{card?:VocabularyItem;index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void;reviewingDue?:boolean}) {
+function memorySymbol(item: VocabularyItem) {
+  const source = `${item.term} ${item.meaningZh}`.toLowerCase();
+  const rules: Array<[RegExp,string]> = [
+    [/apple|fruit|苹果|水果/,'🍎'],[/animal|dog|cat|rabbit|frog|动物|狗|猫|兔|青蛙/,'🐾'],[/bird|鸟/,'🐦'],
+    [/flower|rose|lily|花|玫瑰|百合/,'🌷'],[/tree|forest|wood|树|森林|木材/,'🌳'],[/water|river|lake|海|水|河|湖/,'💧'],
+    [/rain|storm|weather|雨|天气|风暴/,'🌦️'],[/sun|light|bright|太阳|阳光|光明/,'☀️'],[/book|read|paper|书|阅读|纸/,'📚'],
+    [/school|student|study|education|学校|学生|学习|教育/,'🎓'],[/music|song|band|guitar|音乐|歌曲|乐队|吉他/,'🎵'],
+    [/food|eat|bread|meal|食物|吃|面包|饮食/,'🍞'],[/house|home|room|building|房子|家|房间|建筑/,'🏠'],
+    [/car|train|bus|traffic|transport|汽车|火车|公交|交通/,'🚆'],[/money|bank|price|cost|financial|钱|银行|价格|金融/,'💰'],
+    [/computer|internet|technology|软件|网络|计算机|技术/,'💻'],[/heart|love|emotion|情感|爱/,'❤️'],[/clock|time|date|时间|日期/,'⏰'],
+    [/work|job|career|工作|职业/,'🧰'],[/medicine|health|doctor|medical|健康|医生|医疗/,'🩺'],[/mountain|hill|山/,'⛰️'],
+    [/sport|game|football|baseball|运动|体育|比赛/,'🏅'],[/travel|trip|journey|旅行|旅程/,'🧭'],[/clean|wash|清洁|洗/,'🧼'],
+    [/danger|risk|warning|危险|风险/,'⚠️'],[/fire|flame|burn|火|燃烧/,'🔥'],[/star|space|planet|星星|太空|行星/,'🪐'],
+    [/computer|digital|数据|数字/,'🖥️'],[/plant|grow|seed|植物|生长|种子/,'🌱'],[/friend|people|person|朋友|人们|人物/,'🧑‍🤝‍🧑']
+  ];
+  return rules.find(([pattern])=>pattern.test(source))?.[1] || (item.category === 'phrase' ? '💬' : '🔎');
+}
+export function StudyPage({card,vocabulary,index,total,flipped,setFlipped,advance,previous,next,random,notify,reviewingDue=false,onSaveImage}:{card?:VocabularyItem;vocabulary:VocabularyItem[];index:number;total:number;flipped:boolean;setFlipped:(v:boolean)=>void;advance:(v:boolean)=>void;previous:()=>void;next:()=>void;random:()=>void;notify:(v:string)=>void;reviewingDue?:boolean;onSaveImage:(itemId:string,dataUrl:string)=>void}) {
+  const [mode,setMode]=useState<'flashcard'|'image-first'|'image-choice'|'word-choice'>('flashcard');
+  const [choice,setChoice]=useState<string|null>(null);
+  const [revealed,setRevealed]=useState(false);
+  useEffect(()=>{setChoice(null);setRevealed(false);},[card?.id,mode]);
   if(!card)return <EmptyState icon={<BookOpen/>} title="词库还在等你" text="先添加一些单词，就可以开始学习啦。" href="/vocabulary" action="打开我的词库"/>;
   const flip=()=>setFlipped(!flipped);
   const progress=total?Math.round((index+1)/total*100):0;
+  const symbol=memorySymbol(card);
+  const pool=vocabulary.filter(item=>item.id!==card.id);
+  const shuffled=mode==='image-choice'
+    ? [...pool].sort((a,b)=>a.term.localeCompare(b.term)).slice(0,3)
+    : [...pool].filter(item=>memorySymbol(item)!==symbol).sort((a,b)=>memorySymbol(a).localeCompare(memorySymbol(b))).filter((item,i,all)=>all.findIndex(other=>memorySymbol(other)===memorySymbol(item))===i).slice(0,3);
+  const options=mode==='image-choice'
+    ? [card,...shuffled].sort((a,b)=>a.term.localeCompare(b.term))
+    : [card,...shuffled].sort((a,b)=>memorySymbol(a).localeCompare(memorySymbol(b)));
+  const answer=choice===null?null:(mode==='image-choice'?choice===card.term:choice===memorySymbol(card));
+  const submitChoice=(value:string)=>{
+    if(choice!==null)return;
+    setChoice(value);
+    const correct=mode==='image-choice'?value===card.term:value===memorySymbol(card);
+    window.setTimeout(()=>{advance(correct);setChoice(null);},850);
+  };
+  const saveImage=(file?:File)=>{
+    if(!file)return;
+    if(!file.type.startsWith('image/')){notify('请选择图片文件。');return;}
+    if(file.size>5*1024*1024){notify('图片请控制在 5 MB 以内。');return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      if(typeof reader.result!=='string')return;
+      const image=new Image();
+      image.onload=()=>{
+        const scale=Math.min(1,900/Math.max(image.width,image.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));
+        canvas.height=Math.max(1,Math.round(image.height*scale));
+        const context=canvas.getContext('2d');
+        if(!context){notify('图片处理失败，请重试。');return;}
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        const compressed=canvas.toDataURL('image/jpeg',0.78);
+        onSaveImage(card.id,compressed);
+        notify('单词记忆图片已压缩并保存到本机。');
+      };
+      image.onerror=()=>notify('图片无法读取，请更换一张图片。');
+      image.src=reader.result;
+    };
+    reader.onerror=()=>notify('图片读取失败，请重试。');
+    reader.readAsDataURL(file);
+  };
+  const visual=card.memoryImage
+    ? <img src={card.memoryImage} alt={`${card.term} 的记忆图片`} className="memory-photo"/>
+    : <div className="memory-symbol" role="img" aria-label="语义联想图形提示">{symbol}</div>;
   return <div className="study-experience">
-    <PageHeading eyebrow="每日单词 · FLASHCARDS" title="今天也来记住几个单词吧" subtitle="先看英文，试着回忆中文意思，再翻开卡片核对。"/>
+    <PageHeading eyebrow="每日单词 · IMAGE MEMORY" title="用画面，把单词记得更牢" subtitle="先建立画面联想，再回忆英文和中文含义；练习结果会进入每日复习计划。"/>
+    <div className="study-mode-tabs" role="group" aria-label="学习模式">
+      {([['flashcard','经典单词卡'],['image-first','看图记单词'],['image-choice','看图选单词'],['word-choice','看词选图片']] as const).map(([value,label])=><button key={value} className={mode===value?'active':''} onClick={()=>setMode(value)}>{label}</button>)}
+    </div>
     <div className="study-progress"><div className="study-progress-copy"><span>{tr("学习进度")}</span><strong>{index+1} / {total}</strong></div><div className="study-progress-track"><span style={{width:`${progress}%`}}/></div></div>
     <div className="study-stage">
-      <div className="study-card-shell">
-        <div className="study-card-decoration study-card-decoration-one"/>
-        <div className="study-card-decoration study-card-decoration-two"/>
+      {mode==='flashcard'&&<div className="study-card-shell"><div className="study-card-decoration study-card-decoration-one"/><div className="study-card-decoration study-card-decoration-two"/>
         <div className="study-card-content" role="button" tabIndex={0} aria-label={tr('点击翻转单词卡片')} onClick={flip} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}}} data-testid="card-flashcard">
           <div className="study-card-top"><span>{reviewingDue?tr('今日复习'):tr(card.isCustom?'我的单词':card.category==='phrase'?'常用短语':'课本重点词')}</span><span>NO. {String(index+1).padStart(2,'0')}</span></div>
-          <div className="study-illustration" aria-hidden="true"><span className="study-illustration-sun"/><span className="study-illustration-book">A+</span><span className="study-illustration-spark">✦</span></div>
-          <div className="study-word-face">
-            <h2 data-testid="text-flashcard-term">{card.term}</h2><span className="word-pos">{card.partOfSpeech}</span>
+          <div className="study-illustration">{visual}</div>
+          <div className="study-word-face"><h2 data-testid="text-flashcard-term">{card.term}</h2><span className="word-pos">{card.partOfSpeech}</span>
             {flipped?<div className="study-answer fade-in"><div className="word-meaning" data-testid="text-flashcard-meaning">{card.meaningZh}</div>{card.example&&<div className="word-example">{card.example}</div>}{card.exampleZh&&<div className="word-example-zh">{card.exampleZh}</div>}</div>:<p className="study-recall-hint">{tr("想一想：这个单词是什么意思？")}</p>}
           </div>
           <div className="study-card-bottom"><span>{tr("✦ 每天进步一点点")}</span><button className="study-flip-button" type="button" onClick={e=>{e.stopPropagation();flip();}} data-testid="button-flip-card">{tr(flipped?'收起释义':'点击揭晓答案')} <span>↗</span></button></div>
-        </div>
-      </div>
-      <div className="study-navigation">
-        <button className="study-nav-button study-nav-secondary" onClick={previous} aria-label={tr('上一个单词')}><ArrowLeft/><span>{tr("上一个")}</span></button>
-        <button className="study-nav-button study-nav-random" onClick={random}><Shuffle/><span>{tr("随机抽一个")}</span></button>
-        <button className="study-nav-button study-nav-primary" onClick={next}><span>{tr("下一个")}</span><ArrowRight/></button>
-      </div>
+        </div></div>}
+      {mode==='image-first'&&<section className="panel image-memory-panel"><div className="image-memory-kicker">PICTURE FIRST · 先看画面</div><div className="image-memory-art">{visual}</div><h2>这个画面让你想到哪个英文单词？</h2><p>先在脑海里说出答案，再揭晓单词和释义。</p>{revealed?<div className="image-memory-reveal"><h3>{card.term}</h3><p>{card.meaningZh}</p>{card.example&&<blockquote>{card.example}<br/>{card.exampleZh}</blockquote>}<PronunciationButton word={card.term} notify={notify}/></div>:<button className="button" onClick={()=>setRevealed(true)}>揭晓单词与释义</button>}<label className="memory-upload-button"><Camera size={16}/> {card.memoryImage?'更换这张记忆图片':'上传这道单词的专属图片'}<input type="file" accept="image/*" onChange={e=>saveImage(e.target.files?.[0])}/></label><small>未上传专属图片时，会显示按词义匹配的图形联想提示；图形不是实拍照片。</small></section>}
+      {(mode==='image-choice'||mode==='word-choice')&&<section className="panel image-memory-panel"><div className="image-memory-kicker">{mode==='image-choice'?'IMAGE → WORD':'WORD → IMAGE'}</div><h2>{mode==='image-choice'?'看图，选出对应的英文单词':'看英文，选出对应的画面'}</h2>{mode==='image-choice'?<div className="image-memory-art compact-art">{visual}</div>:<div className="image-word-prompt">{card.term}<span>{card.meaningZh}</span></div>}<div className="image-choice-grid">{options.map((item,i)=>{const value=mode==='image-choice'?item.term:memorySymbol(item);const correct=value===(mode==='image-choice'?card.term:symbol);return <button key={item.id} disabled={choice!==null} className={`image-choice-option ${choice!==null&&correct?'correct':''} ${choice===value&&!correct?'incorrect':''}`} onClick={()=>submitChoice(value)}>{mode==='image-choice'?<><span>{String.fromCharCode(65+i)}</span>{item.term}</>:<><strong>{value}</strong><small>{item.meaningZh}</small></>}</button>;})}</div>{choice!==null&&<p className={`image-choice-feedback ${answer?'correct':'incorrect'}`}>{answer?'回答正确！已记入学习记录。':`正确答案：${mode==='image-choice'?card.term:symbol}`}</p>}</section>}
+      <div className="study-navigation"><button className="study-nav-button study-nav-secondary" onClick={previous} aria-label={tr('上一个单词')}><ArrowLeft/><span>{tr("上一个")}</span></button><button className="study-nav-button study-nav-random" onClick={random}><Shuffle/><span>{tr("随机抽一个")}</span></button><button className="study-nav-button study-nav-primary" onClick={next}><span>{tr("下一个")}</span><ArrowRight/></button></div>
       <div className="study-pronounce-row"><PronunciationButton word={card.term} notify={notify}/><span>{tr("也可以点击卡片翻转查看释义")}</span></div>
     </div>
-    <aside className="study-feedback-panel"><div><div className="eyebrow">{tr("记忆自测")}</div><strong>{tr("这次记住了吗？")}</strong><p>{tr("如实选择，系统会帮你安排复习。")}</p></div><div className="study-feedback-actions"><button className="button study-known" data-testid="button-mark-remembered" onClick={()=>advance(true)}><Check/> {tr("记住了")}</button><button className="button study-again" data-testid="button-mark-review" onClick={()=>advance(false)}><RotateCcw/> {tr("还不熟悉")}</button></div></aside>
+    {mode!=='image-choice'&&mode!=='word-choice'&&<aside className="study-feedback-panel"><div><div className="eyebrow">{tr("记忆自测")}</div><strong>{tr("这次记住了吗？")}</strong><p>{tr("如实选择，系统会帮你安排复习。")}</p></div><div className="study-feedback-actions"><button className="button study-known" data-testid="button-mark-remembered" onClick={()=>advance(true)}><Check/> {tr("记住了")}</button><button className="button study-again" data-testid="button-mark-review" onClick={()=>advance(false)}><RotateCcw/> {tr("还不熟悉")}</button></div></aside>}
   </div>;
 }
 export function PracticePage({section,setSection,question,answer,choose,next,index}:{section:string;setSection:(v:string)=>void;question?:Exercise;answer:string|null;choose:(v:string)=>void;next:()=>void;index:number}) {

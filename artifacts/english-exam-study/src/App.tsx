@@ -10,7 +10,7 @@ import {
 
 type VocabularyItem = {
   id: string; term: string; meaningZh: string; partOfSpeech: string;
-  example: string; exampleZh: string; isCustom: boolean; category: 'word' | 'phrase';
+  example: string; exampleZh: string; isCustom: boolean; category: 'word' | 'phrase'; memoryImage?:string;
 };
 type MistakeRecord = { itemId: string; wrongCount: number; correctStreak: number; priority: number; nextReviewAt: string; lastWrongAt: string };
 type StudyLog = { date: string; reviewed: number; correct: number; seconds: number };
@@ -224,6 +224,9 @@ function StudyApp() {
       return { ...prev, mistakes, logs: dailyLog(prev.logs, 1, correct ? 1 : 0, 25) };
     });
   }
+  function saveMemoryImage(itemId:string,dataUrl:string) {
+    setData(prev=>({...prev,vocabulary:prev.vocabulary.map(item=>item.id===itemId?{...item,memoryImage:dataUrl}:item)}));
+  }
   function previousStudy() {
     setCardIndex(i => (i - 1 + Math.max(1, words.length)) % Math.max(1, words.length));
     setFlipped(false);
@@ -367,7 +370,7 @@ function StudyApp() {
   const nav = Object.entries(pageMeta);
   const pageContent = (() => {
     if (location === '/') return <HomePage data={data} todayLog={todayLog} due={dueMistakes.length} vocabularyCount={vocab.length} />;
-    if (location === '/study') return <StudyPage card={currentCard} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} reviewingDue={currentCardDue} />;
+    if (location === '/study') return <StudyPage card={currentCard} vocabulary={words} index={cardIndex} total={words.length} flipped={flipped} setFlipped={setFlipped} advance={advanceStudy} previous={previousStudy} next={nextStudy} random={randomStudy} notify={setToast} reviewingDue={currentCardDue} onSaveImage={saveMemoryImage} />;
     if (location === '/practice') return <PracticePage section={practiceSection} setSection={v => { setPracticeSection(v); setQuestionIndex(0); setAnswer(null); }} question={currentExercise} answer={answer} choose={answerPractice} next={nextPractice} index={questionIndex} />;
     if (location === '/mistakes') return <MistakesPage mistakes={data.mistakes} vocabulary={vocab} onRetry={item => { const i = words.findIndex(w => w.id === item.id); setCardIndex(Math.max(0,i)); setFlipped(false); setLocation('/study'); }} />;
     if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} duration={examDuration} mode={examMode} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
