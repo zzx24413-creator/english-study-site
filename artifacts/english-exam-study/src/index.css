@@ -679,3 +679,75 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @media(max-width:900px){.mobile-nav{justify-content:space-between !important;padding-inline:4px !important}.mobile-nav a{min-width:0;flex:1;font-size:10px}.mobile-nav svg{width:18px;height:18px}}
+
+/* Functional appearance controls and a consistent pronunciation control */
+.sidebar-settings-link{margin-top:12px;border-top:1px solid #edf1f7;padding-top:16px}
+.settings-theme-panel{grid-template-columns:44px minmax(0,1fr)}
+.theme-options{grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:9px}
+.theme-option{position:relative;display:flex;align-items:center;gap:10px;min-height:68px;padding:10px 12px;border:1px solid #e2eaf4;border-radius:13px;background:#fbfdff;color:#5d718b;text-align:left;cursor:pointer}
+.theme-option:hover{border-color:#b7d0ef;background:#f3f8ff}
+.theme-option.selected{border-color:#76a9e7;background:#edf5ff;color:#2e6fc4;box-shadow:inset 0 0 0 1px #b7d2f2}
+.theme-preview{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;font-size:20px}
+.theme-preview-light{background:#edf4ff;color:#3978d7}
+.theme-preview-dark{background:#26354b;color:#f4d88a}
+.theme-preview-system{background:linear-gradient(135deg,#edf4ff 50%,#26354b 50%);color:#5688c8}
+.theme-option strong{font-size:13px}
+.theme-check{margin-left:auto;color:#3478ce;font-weight:800}
+.pronunciation-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:92px;height:42px;padding:0 14px;border:1px solid #dce8f7;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f2f7ff 100%);color:#3978c8;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 3px 10px rgba(54,105,170,.07);transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.pronunciation-button:hover{transform:translateY(-1px);border-color:#a9c9ee;box-shadow:0 6px 15px rgba(54,105,170,.13)}
+.pronunciation-button:active{transform:scale(.97)}
+.pronunciation-button svg{flex:none;stroke-width:2.1}
+.pronunciation-button.compact{min-width:38px;width:38px;height:38px;padding:0;border-radius:12px;background:#f1f6fd;border-color:#e3ebf5;box-shadow:none}
+.pronunciation-button.is-playing{background:#e6f2ff;border-color:#8db9eb;color:#2369bd;box-shadow:0 0 0 4px rgba(67,132,211,.10)}
+.pronunciation-button.is-playing svg{animation:pronounce-pulse .9s ease-in-out infinite}
+.pronunciation-button i{display:none;width:5px;height:5px;border-radius:50%;background:currentColor}
+.pronunciation-button.is-playing i{display:block}
+@keyframes pronounce-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+.cet-import-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;margin:16px 0 20px;border:1px solid #dce8f6;border-radius:17px;background:linear-gradient(115deg,#f1f7ff,#fff)}
+.cet-import-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cet-import-copy strong{font-size:15px;color:#29466d}
+.cet-import-copy span{font-size:12px;color:#71839a;line-height:1.5}
+.cet-import-copy small{font-size:11px;color:#4c82c1}
+.cet-import-button{flex:none;min-width:215px}
+.cet-import-button:disabled{opacity:.65;cursor:default}
+html[data-theme="dark"] body,html[data-theme="dark"] .app-shell,html[data-theme="dark"] .main-area{background:#111b2a!important;color:#dce7f5}
+html[data-theme="dark"] .desktop-sidebar,html[data-theme="dark"] .topbar,html[data-theme="dark"] .mobile-nav{background:#172438!important;border-color:#293950!important}
+html[data-theme="dark"] .brand-name,html[data-theme="dark"] .page-heading h1,html[data-theme="dark"] .hero-copy h1,html[data-theme="dark"] .section-title,html[data-theme="dark"] .settings-heading h1,html[data-theme="dark"] .settings-panel-copy h2,html[data-theme="dark"] .cet-import-copy strong{color:#e3edfa!important}
+html[data-theme="dark"] .nav-link,html[data-theme="dark"] .topbar-kicker,html[data-theme="dark"] .page-subtitle,html[data-theme="dark"] .settings-heading p,html[data-theme="dark"] .settings-panel-copy p,html[data-theme="dark"] .metric-caption{color:#9fb0c7!important}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .metric,html[data-theme="dark"] .question-card,html[data-theme="dark"] .vocab-row,html[data-theme="dark"] .settings-panel,html[data-theme="dark"] .modal,html[data-theme="dark"] .cet-word-row{background:#1a2940!important;border-color:#30435d!important;color:#dce7f5!important}
+html[data-theme="dark"] .hero-panel,html[data-theme="dark"] .cet-hero,html[data-theme="dark"] .cet-import-panel{background:linear-gradient(120deg,#1d3553,#1a2940)!important;border-color:#304a69!important}
+html[data-theme="dark"] .cet-hero h2,html[data-theme="dark"] .cet-word-main strong,html[data-theme="dark"] .vocab-term,html[data-theme="dark"] .mistake-term{color:#e2edfb!important}
+html[data-theme="dark"] .cet-hero p,html[data-theme="dark"] .cet-word-row p,html[data-theme="dark"] .vocab-meaning{color:#b2c1d4!important}
+html[data-theme="dark"] .language-option,html[data-theme="dark"] .theme-option,html[data-theme="dark"] .cet-level-tabs button,html[data-theme="dark"] .cet-exam-choice{background:#1d2d44!important;border-color:#344a66!important;color:#dce7f5!important}
+html[data-theme="dark"] .language-option.selected,html[data-theme="dark"] .theme-option.selected,html[data-theme="dark"] .cet-level-tabs button.active{background:#203d60!important;border-color:#5b91cc!important;color:#e5f1ff!important}
+html[data-theme="dark"] .search-input,html[data-theme="dark"] .select-control,html[data-theme="dark"] .field input,html[data-theme="dark"] .field textarea,html[data-theme="dark"] .field select{background:#142238!important;border-color:#354b67!important;color:#e1ebf8!important}
+html[data-theme="dark"] .option{background:#1b2b42!important;border-color:#354b67!important;color:#dce7f5!important}
+html[data-theme="dark"] .pronunciation-button{background:#203b5b;border-color:#3b5b7e;color:#a9d0ff}
+html[data-theme="dark"] .pronunciation-button.compact{background:#20334d;border-color:#344b67}
+html[data-theme="dark"] .study-card-content{background:linear-gradient(150deg,#20334d,#19283e)!important}
+html[data-theme="dark"] .study-word-face h2,html[data-theme="dark"] .study-feedback-panel strong{color:#e3edfa!important}
+html[data-theme="dark"] .study-card-shell{background:linear-gradient(135deg,#263e5b,#21334d)!important}
+html[data-theme="dark"] .sidebar-foot{background:#1d2d44!important;border-color:#34465e!important;color:#a9bad0!important}
+html[data-theme="dark"] .mobile-nav a{color:#9aadc5!important}
+html[data-theme="dark"] .mobile-nav a.active{color:#8dbdff!important}
+@media(prefers-color-scheme:dark){
+ html[data-theme="system"] body,html[data-theme="system"] .app-shell,html[data-theme="system"] .main-area{background:#111b2a!important;color:#dce7f5}
+ html[data-theme="system"] .desktop-sidebar,html[data-theme="system"] .topbar,html[data-theme="system"] .mobile-nav{background:#172438!important;border-color:#293950!important}
+ html[data-theme="system"] .brand-name,html[data-theme="system"] .page-heading h1,html[data-theme="system"] .hero-copy h1,html[data-theme="system"] .section-title,html[data-theme="system"] .settings-heading h1,html[data-theme="system"] .settings-panel-copy h2,html[data-theme="system"] .cet-import-copy strong{color:#e3edfa!important}
+ html[data-theme="system"] .nav-link,html[data-theme="system"] .topbar-kicker,html[data-theme="system"] .page-subtitle,html[data-theme="system"] .settings-heading p,html[data-theme="system"] .settings-panel-copy p,html[data-theme="system"] .metric-caption{color:#9fb0c7!important}
+ html[data-theme="system"] .panel,html[data-theme="system"] .metric,html[data-theme="system"] .question-card,html[data-theme="system"] .vocab-row,html[data-theme="system"] .settings-panel,html[data-theme="system"] .modal,html[data-theme="system"] .cet-word-row{background:#1a2940!important;border-color:#30435d!important;color:#dce7f5!important}
+ html[data-theme="system"] .hero-panel,html[data-theme="system"] .cet-hero,html[data-theme="system"] .cet-import-panel{background:linear-gradient(120deg,#1d3553,#1a2940)!important;border-color:#304a69!important}
+ html[data-theme="system"] .cet-hero h2,html[data-theme="system"] .cet-word-main strong,html[data-theme="system"] .vocab-term{color:#e2edfb!important}
+ html[data-theme="system"] .cet-hero p,html[data-theme="system"] .cet-word-row p,html[data-theme="system"] .vocab-meaning{color:#b2c1d4!important}
+ html[data-theme="system"] .language-option,html[data-theme="system"] .theme-option,html[data-theme="system"] .cet-level-tabs button,html[data-theme="system"] .cet-exam-choice{background:#1d2d44!important;border-color:#344a66!important;color:#dce7f5!important}
+ html[data-theme="system"] .language-option.selected,html[data-theme="system"] .theme-option.selected,html[data-theme="system"] .cet-level-tabs button.active{background:#203d60!important;border-color:#5b91cc!important;color:#e5f1ff!important}
+ html[data-theme="system"] .search-input,html[data-theme="system"] .select-control,html[data-theme="system"] .field input,html[data-theme="system"] .field textarea,html[data-theme="system"] .field select{background:#142238!important;border-color:#354b67!important;color:#e1ebf8!important}
+ html[data-theme="system"] .pronunciation-button{background:#203b5b;border-color:#3b5b7e;color:#a9d0ff}
+}
+@media(max-width:700px){
+ .cet-import-panel{align-items:stretch;flex-direction:column;padding:16px}
+ .cet-import-button{width:100%;min-width:0}
+ .theme-options{grid-template-columns:1fr}
+ .theme-option{min-height:58px}
+ .pronunciation-button:not(.compact){min-height:42px}
+}
