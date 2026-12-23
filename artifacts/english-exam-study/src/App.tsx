@@ -113,7 +113,7 @@ function SettingsPage({ language, onLanguageChange, theme, onThemeChange }: { la
   const copy = shellCopy[language];
   const [theme,setTheme] = useState<ThemeMode>(()=>{ try { const saved=localStorage.getItem(themeKey); return saved==='dark'||saved==='system'?saved:'light'; } catch { return 'light'; } });
   const changeTheme=(value:ThemeMode)=>{ try { localStorage.setItem(themeKey,value); } catch { /* storage unavailable */ } setTheme(value); };
-  useEffect(()=>{ document.documentElement.dataset.theme=theme; document.documentElement.style.colorScheme=theme==='dark'?'dark':'light'; },[theme]);
+  useEffect(()=>{ document.documentElement.dataset.theme=theme; document.documentElement.style.colorScheme=theme==='dark'?'dark':theme==='system'?'light dark':'light'; },[theme]);
   const themeOptions:[ThemeMode,string,string][]=[['light',copy.themeLight,'☀'],['dark',copy.themeDark,'☾'],['system',copy.themeSystem,'◐']];
   return <section className="settings-page fade-in">
     <div className="settings-heading"><span className="settings-kicker">{copy.space.toUpperCase()}</span><h1>{copy.settings}</h1><p>{copy.languageHint}</p></div>
