@@ -111,9 +111,6 @@ const shellCopy: Record<Language, Record<string, string>> = {
 };
 function SettingsPage({ language, onLanguageChange, theme, onThemeChange }: { language: Language; onLanguageChange: (value: Language) => void; theme: ThemeMode; onThemeChange:(value:ThemeMode)=>void }) {
   const copy = shellCopy[language];
-  const [theme,setTheme] = useState<ThemeMode>(()=>{ try { const saved=localStorage.getItem(themeKey); return saved==='dark'||saved==='system'?saved:'light'; } catch { return 'light'; } });
-  const changeTheme=(value:ThemeMode)=>{ try { localStorage.setItem(themeKey,value); } catch { /* storage unavailable */ } setTheme(value); };
-  useEffect(()=>{ document.documentElement.dataset.theme=theme; document.documentElement.style.colorScheme=theme==='dark'?'dark':theme==='system'?'light dark':'light'; },[theme]);
   const themeOptions:[ThemeMode,string,string][]=[['light',copy.themeLight,'☀'],['dark',copy.themeDark,'☾'],['system',copy.themeSystem,'◐']];
   return <section className="settings-page fade-in">
     <div className="settings-heading"><span className="settings-kicker">{copy.space.toUpperCase()}</span><h1>{copy.settings}</h1><p>{copy.languageHint}</p></div>
@@ -142,6 +139,9 @@ function StudyApp() {
   const [data, setData] = useState<SavedData>(readSaved);
   const [language, setLanguage] = useState<Language>(() => { try { const saved = localStorage.getItem(languageKey); return saved === 'en' || saved === 'ja' ? saved : 'zh-CN'; } catch { return 'zh-CN'; } });
   const copy = shellCopy[language];
+  const [theme,setTheme] = useState<ThemeMode>(()=>{ try { const saved=localStorage.getItem(themeKey); return saved==='dark'||saved==='system'?saved:'light'; } catch { return 'light'; } });
+  const changeTheme=(value:ThemeMode)=>{ try { localStorage.setItem(themeKey,value); } catch { /* storage unavailable */ } setTheme(value); };
+  useEffect(()=>{ document.documentElement.dataset.theme=theme; document.documentElement.style.colorScheme=theme==='dark'?'dark':theme==='system'?'light dark':'light'; },[theme]);
   const changeLanguage = (value: Language) => { try { localStorage.setItem(languageKey, value); } catch { /* local storage may be unavailable */ } setLanguage(value); };
   useEffect(() => { try { document.documentElement.lang = language; document.documentElement.dataset.language = language; } catch { /* document metadata may be unavailable */ } }, [language]);
   const [toast, setToast] = useState('');
