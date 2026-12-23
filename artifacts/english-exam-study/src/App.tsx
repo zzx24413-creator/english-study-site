@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import { BarChart3, BookOpen, Bookmark, GraduationCap, Home, ListChecks, NotebookPen } from 'lucide-react';
+import { BarChart3, BookOpen, Bookmark, GraduationCap, Home, ListChecks, NotebookPen, Settings } from 'lucide-react';
 import type { PhotoVocabularyDraft } from '@/components/PhotoVocabularyImport';
 import {
   EmptyState, ExamPage, HomePage, MistakesPage, PracticePage, StatsPage, StudyPage,
@@ -97,6 +97,18 @@ const pageMeta: Record<string, { label: string; icon: typeof Home }> = {
   '/mock-exam': { label:'模拟考试', icon:GraduationCap }, '/stats': { label:'学习统计', icon:BarChart3 },
   '/vocabulary': { label:'我的词库', icon:NotebookPen },
 };
+
+type Language = 'zh-CN' | 'en' | 'ja';
+const languageKey = 'english-study-language';
+const shellCopy: Record<Language, Record<string, string>> = {
+  'zh-CN': { today:'今日', study:'单词学习', practice:'练习巩固', mistakes:'错题复习', exam:'模拟考试', stats:'学习统计', vocabulary:'我的词库', space:'学习空间', tagline:'每天进步一点点', top:'你的每日英语学习伙伴', settings:'设置', language:'界面语言', languageHint:'选择你希望使用的界面语言。选择会自动保存。', appearance:'外观', appearanceHint:'清爽蓝白配色，减少视觉干扰。', chinese:'简体中文', english:'English', japanese:'日本語', back:'返回首页', saved:'语言偏好已保存。' },
+  en: { today:'Today', study:'Word study', practice:'Practice', mistakes:'Mistakes', exam:'Mock exam', stats:'Statistics', vocabulary:'Vocabulary', space:'Study space', tagline:'A little progress every day', top:'Your daily English study partner', settings:'Settings', language:'Interface language', languageHint:'Choose your preferred interface language. Your choice is saved automatically.', appearance:'Appearance', appearanceHint:'A calm blue-and-white palette with less visual noise.', chinese:'简体中文', english:'English', japanese:'日本語', back:'Back to home', saved:'Language preference saved.' },
+  ja: { today:'今日', study:'単語学習', practice:'練習', mistakes:'間違い復習', exam:'模擬試験', stats:'学習統計', vocabulary:'単語帳', space:'学習スペース', tagline:'毎日少しずつ前進', top:'毎日の英語学習パートナー', settings:'設定', language:'表示言語', languageHint:'使用する表示言語を選択してください。選択は自動保存されます。', appearance:'外観', appearanceHint:'目に優しい、すっきりしたブルーとホワイトの配色です。', chinese:'简体中文', english:'English', japanese:'日本語', back:'ホームに戻る', saved:'言語設定を保存しました。' },
+};
+function SettingsPage({ language, onLanguageChange }: { language: Language; onLanguageChange: (value: Language) => void }) {
+  const copy = shellCopy[language];
+  return <section className="settings-page fade-in"><div className="settings-heading"><span className="settings-kicker">PERSONALIZE YOUR SPACE</span><h1>{copy.settings}</h1><p>{copy.languageHint}</p></div><div className="settings-panel"><div className="settings-panel-icon"><Settings size={21}/></div><div className="settings-panel-copy"><h2>{copy.language}</h2><p>{copy.languageHint}</p></div><div className="language-options" role="group" aria-label={copy.language}>{([{value:'zh-CN',label:copy.chinese,mark:'中'},{value:'en',label:copy.english,mark:'EN'},{value:'ja',label:copy.japanese,mark:'あ'}] as const).map(option=><button type="button" key={option.value} className={`language-option ${language===option.value?'selected':''}`} onClick={()=>onLanguageChange(option.value)} aria-pressed={language===option.value}><span className="language-mark">{option.mark}</span><span>{option.label}</span><span className="language-check">{language===option.value?'✓':''}</span></button>)}</div></div><div className="settings-panel appearance-panel"><div className="settings-panel-icon"><span className="palette-dot"/></div><div className="settings-panel-copy"><h2>{copy.appearance}</h2><p>{copy.appearanceHint}</p></div><div className="palette-preview"><i/><i/><i/><i/></div></div><a className="settings-back" href={import.meta.env.BASE_URL}>{copy.back} →</a></section>;
+}
 const speak = (text: string, notify: (value: string) => void) => {
   if (!('speechSynthesis' in window)) { notify('Pronunciation is not available in this browser.'); return; }
   window.speechSynthesis.cancel();
@@ -116,6 +128,9 @@ const dailyLog = (logs: StudyLog[], reviewed: number, correct: number, seconds: 
 function StudyApp() {
   const [location, setLocation] = useLocation();
   const [data, setData] = useState<SavedData>(readSaved);
+  const [language, setLanguage] = useState<Language>(() => { try { const saved = localStorage.getItem(languageKey); return saved === 'en' || saved === 'ja' ? saved : 'zh-CN'; } catch { return 'zh-CN'; } });
+  const copy = shellCopy[language];
+  useEffect(() => { try { localStorage.setItem(languageKey, language); document.documentElement.lang = language; document.documentElement.dataset.language = language; } catch { /* local storage may be unavailable */ } }, [language]);
   const [toast, setToast] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
@@ -313,22 +328,23 @@ function StudyApp() {
     if (location === '/mock-exam') return <ExamPage active={examActive} seconds={examSeconds} questions={examQuestions} answers={examAnswers} setAnswers={setExamAnswers} start={startExam} finish={finishExam} result={examResult} review={examReview} />;
     if (location === '/stats') return <StatsPage data={data} />;
     if (location === '/vocabulary') return <VocabularyPage items={filteredVocab} search={search} setSearch={setSearch} filter={filter} setFilter={setFilter} add={() => openAdd()} edit={openAdd} remove={deleteVocabulary} notify={setToast} onPhotoImport={savePhotoVocabulary} />;
+    if (location === '/settings') return <SettingsPage language={language} onLanguageChange={setLanguage} />;
     return <EmptyState title="页面暂时走丢了" text="你访问的页面不在学习空间中。" href="/" action="返回首页" />;
   })();
 
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar">
-        <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">一点一点学英语</span><span className="brand-caption">每天进步一点点</span></span></Link>
-        <div className="nav-label">学习空间</div>
-        <nav className="nav-list" aria-label="Main navigation">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{meta.label}</span></Link>; })}</nav>
+        <Link href="/" className="brand" data-testid="link-home-brand"><span className="brand-mark">字</span><span><span className="brand-name">一点一点学英语</span><span className="brand-caption">{copy.tagline}</span></span></Link>
+        <div className="nav-label">{copy.space}</div>
+        <nav className="nav-list" aria-label="Main navigation">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link href={href} className={`nav-link ${location === href ? 'active' : ''}`} key={href} data-testid={`link-nav-${href.slice(1) || 'today'}`} aria-current={location === href ? 'page' : undefined}><Icon /><span>{({ '/':copy.today, '/study':copy.study, '/practice':copy.practice, '/mistakes':copy.mistakes, '/mock-exam':copy.exam, '/stats':copy.stats, '/vocabulary':copy.vocabulary } as Record<string,string>)[href]}</span></Link>; })}</nav>
         <div className="sidebar-foot"><strong>每天进步一点点。</strong> 今天认真学习几分钟，让考试时更加从容。</div>
       </aside>
       <div className="main-area">
-        <header className="topbar"><span className="topbar-kicker">你的每日英语学习伙伴</span><span className="topbar-date">{new Intl.DateTimeFormat('zh-CN', { weekday:'short', month:'long', day:'numeric' }).format(new Date())}</span></header>
+        <header className="topbar"><span className="topbar-kicker">{copy.top}</span><div className="topbar-actions"><span className="topbar-date">{new Intl.DateTimeFormat(language, { weekday:'short', month:'long', day:'numeric' }).format(new Date())}</span><Link href="/settings" className={`topbar-settings ${location==='/settings'?'active':''}`} aria-label={copy.settings}><Settings size={17}/><span>{copy.settings}</span></Link></div></header>
         <main className="page-wrap fade-in" key={location}>{pageContent}</main>
       </div>
-      <nav className="mobile-nav" aria-label="手机导航">{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link key={href} href={href} className={location === href ? 'active' : ''} data-testid={`mobile-nav-${href.slice(1) || 'today'}`}><Icon /><span>{href === '/' ? '首页' : href === '/study' ? '学习' : href === '/practice' ? '练习' : href === '/mistakes' ? '错题' : href === '/mock-exam' ? '考试' : href === '/vocabulary' ? '词库' : '统计'}</span></Link>; })}</nav>
+      <nav className="mobile-nav" aria-label={copy.space}>{nav.map(([href, meta]) => { const Icon = meta.icon; return <Link key={href} href={href} className={location === href ? 'active' : ''} data-testid={`mobile-nav-${href.slice(1) || 'today'}`}><Icon /><span>{href === '/' ? '首页' : href === '/study' ? '学习' : href === '/practice' ? '练习' : href === '/mistakes' ? '错题' : href === '/mock-exam' ? '考试' : href === '/vocabulary' ? '词库' : '统计'}</span></Link>; })}</nav>
       {toast && <div role="status" className="toast-message" data-testid="status-toast">{toast}</div>}
       {modalOpen ? <VocabularyModal editItem={editItem} form={form} setForm={setForm} close={() => { setEditItem(null); setModalOpen(false); }} save={saveVocabulary} /> : null}
     </div>
@@ -344,6 +360,7 @@ function App() {
     <Route path="/mock-exam" component={StudyApp} />
     <Route path="/stats" component={StudyApp} />
     <Route path="/vocabulary" component={StudyApp} />
+    <Route path="/settings" component={StudyApp} />
     <Route component={StudyApp} />
   </Switch></WouterRouter>;
 }
